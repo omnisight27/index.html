@@ -521,9 +521,14 @@
     // conf_raw (their confidence IS raw), so fall back to confidence.
     function barConf(p) { return (p.conf_raw !== undefined && p.conf_raw !== null) ? p.conf_raw : (p.confidence || 0); }
 
-    // BUY — intraday signals, then aligned swing longs, then hot movers
+    // BUY — intraday signals, then aligned swing longs, then hot movers.
+    // A BUY verdict fires only for something Nic can actually buy
+    // (isTradable: Coinbase/Crypto.com listing, or an equity via
+    // Schwab) — the same gate the nexintel alerts and the SMS
+    // selector already apply. An untradable asset that clears the
+    // bar stays a mover/research card, never a BUY.
     intraLongs.forEach(function (s) {
-      if (barConf(s) >= 60 && !newsFlagged[s.asset]) {
+      if (barConf(s) >= 60 && isTradable(s) && !newsFlagged[s.asset]) {
         var t = s.thesis || {};
         push(buys, { verdict: 'BUY', asset: s.asset, name: s.name, info_url: s.info_url, 'class': s['class'], tradable: s.tradable,
           reason: 'Intraday signal at ' + barConf(s) + '% confidence — past the 60% buy bar.',
@@ -533,7 +538,7 @@
     });
     swingLongs.forEach(function (p) {
       var agree = tfAgree(p);
-      if (barConf(p) >= 60 && agree !== null && agree >= 4 && !newsFlagged[p.asset]) {
+      if (barConf(p) >= 60 && agree !== null && agree >= 4 && isTradable(p) && !newsFlagged[p.asset]) {
         var t = p.thesis || {};
         push(buys, { verdict: 'BUY', asset: p.asset, name: p.name, info_url: p.info_url, 'class': p['class'], tradable: p.tradable,
           reason: barConf(p) + '% confidence with ' + agree + ' of 5 timeframes agreeing — clears the buy bar.',
@@ -542,7 +547,7 @@
       }
     });
     movers.forEach(function (m) {
-      if (m.plan && (m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15) {
+      if (m.plan && isTradable(m) && (m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15) {
         push(buys, { verdict: 'BUY', asset: m.asset, name: m.name, info_url: m.info_url, 'class': m['class'], tradable: m.tradable,
           reason: 'Mover still climbing: +' + m.chg_24h + '% in 24h and +' + m.chg_1h + '% this hour, with a plan attached.',
           plan: m.plan, detail: detailFor(m.asset) });

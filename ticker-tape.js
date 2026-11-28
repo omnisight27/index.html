@@ -136,6 +136,18 @@
     return m ? parseInt(m[1], 10) : null;
   }
 
+  // Mirror of picks.js isTradable: equities trade via Schwab; crypto
+  // needs a Coinbase/Crypto.com listing. A BUY verdict fires only for
+  // something Nic can actually buy.
+  function isTradable(p) {
+    var cls = ((p && p['class']) || '').toLowerCase();
+    if (cls === 'equity') return true;
+    if (cls === 'crypto' || (p && p.info_url && p.info_url.indexOf('coingecko') > -1)) {
+      return ((p && p.tradable) || []).length > 0;
+    }
+    return true;
+  }
+
   // Mirror of the Picks page verdict gates (picks.js computeVerdicts).
   function computeVerdicts(swing, intra) {
     swing = swing || {}; intra = intra || {};
@@ -151,7 +163,7 @@
     // conf_raw (their confidence IS raw), so fall back to confidence.
     function barConf(p) { return (p.conf_raw !== undefined && p.conf_raw !== null) ? p.conf_raw : (p.confidence || 0); }
     (intra.longs || []).filter(function (s) { return !s.direction || s.direction === 'LONG'; }).forEach(function (s) {
-      if (barConf(s) >= 60 && !newsFlagged[s.asset]) {
+      if (barConf(s) >= 60 && isTradable(s) && !newsFlagged[s.asset]) {
         var t = s.thesis || {};
         push(buys, { asset: s.asset, name: s.name, 'class': s['class'], tradable: s.tradable,
           plan: t.entry !== undefined ? { entry: t.entry, take_profit: t.take_profit, stop_loss: t.stop_loss, exit_by: t.exit_by } : null });
@@ -159,14 +171,14 @@
     });
     (swing.longs || []).forEach(function (p) {
       var agree = tfAgree(p);
-      if (barConf(p) >= 60 && agree !== null && agree >= 4 && !newsFlagged[p.asset]) {
+      if (barConf(p) >= 60 && agree !== null && agree >= 4 && isTradable(p) && !newsFlagged[p.asset]) {
         var t = p.thesis || {};
         push(buys, { asset: p.asset, name: p.name, 'class': p['class'], tradable: p.tradable,
           plan: { entry: p.price, take_profit: t.take_profit, stop_loss: t.stop_loss, exit_by: t.projected_exit } });
       }
     });
     (intra.movers || []).forEach(function (m) {
-      if (m.plan && (m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15) {
+      if (m.plan && isTradable(m) && (m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15) {
         push(buys, { asset: m.asset, name: m.name, 'class': m['class'], tradable: m.tradable, plan: m.plan });
       }
     });
