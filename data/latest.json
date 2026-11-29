@@ -1,15 +1,15 @@
 {
-  "generated": "2026-11-28T23:08:02.371104+00:00",
-  "data_pulled_at": "2026-11-28T23:08:00.710641+00:00",
-  "published_at": "2026-11-28T23:08:02.371104+00:00",
-  "fear_greed": 10,
+  "generated": "2026-11-29T04:42:27.332076+00:00",
+  "data_pulled_at": "2026-11-29T04:41:28.469316+00:00",
+  "published_at": "2026-11-29T04:42:27.332076+00:00",
+  "fear_greed": 11,
   "longs": [
     {
       "asset": "WLFI",
-      "price": 0.016977,
-      "score": 2.6,
-      "confidence": 48,
-      "reason": "WLFI -53.7% (24h), -60.8% (7d) @ $0.016977. Ensemble score +2.6 (w\u00b7x + geo -0.05 + RISK_OFF).",
+      "price": 0.016722,
+      "score": 1.9,
+      "confidence": 47,
+      "reason": "WLFI -35.8% (24h), -61.5% (7d) @ $0.016722. Ensemble score +1.9 (w\u00b7x + geo -0.05 + RISK_OFF).",
       "class": "crypto",
       "market": "crypto",
       "coin_id": "world-liberty-financial",
@@ -25,24 +25,24 @@
         "kraken",
         "okx"
       ],
-      "tf_align": "1/5 timeframes agree",
+      "tf_align": "0/5 timeframes agree",
       "tf_vector": [
-        3.13,
-        -53.664,
-        -60.819,
-        -62.805,
-        -66.402
+        -0.419,
+        -35.758,
+        -61.516,
+        -63.669,
+        -66.755
       ],
       "features": [
-        -80.495,
-        21.465,
+        -53.638,
+        14.303,
         25.0,
-        -0.8,
-        -0.1,
-        5.366,
-        -8.995,
+        -0.78,
+        0.05,
+        3.576,
+        -5.394,
         -1.0,
-        -1.0,
+        -0.999,
         1.0,
         -3.0,
         1.0,
@@ -54,16 +54,16 @@
         3.0,
         2.0,
         -3.0,
-        3.0,
+        2.235,
         -3.0
       ],
-      "geo_edge": -0.055,
+      "geo_edge": -0.046,
       "econ_features": [
-        0.026,
-        1.0,
-        0.331,
+        0.464,
+        0.0,
+        0.087,
         5,
-        0.566,
+        null,
         0.0,
         0.0,
         null,
@@ -71,7 +71,7 @@
         null,
         0.257,
         0.25,
-        -0.329
+        -0.347
       ],
       "thesis": {
         "direction": "LONG",
@@ -79,27 +79,122 @@
           "extreme fear \u2014 contrarian tailwind"
         ],
         "bear_case": [
-          "sharp 24h selloff (-53.7%)",
+          "sharp 24h selloff (-35.8%)",
           "trend alignment across timeframes"
         ],
-        "stop_loss": 0.014855,
-        "take_profit": 0.025465,
+        "stop_loss": 0.014632,
+        "take_profit": 0.025083,
         "risk_reward": 4.0,
         "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
         "expected_return_pct": 50.0,
         "max_loss_pct": 12.5
       },
-      "position_pct": 9.1,
+      "position_pct": 8.8,
       "regime": "RISK_OFF",
       "f_verdict": "BUY",
       "f_why": "b",
       "f_terms": {
-        "a": -1.135,
-        "b": 2.906,
-        "c": 0.725,
-        "d": 0.153,
+        "a": -0.823,
+        "b": 1.928,
+        "c": 0.724,
+        "d": 0.092,
+        "fe": null,
+        "unknown": null
+      },
+      "conf_raw": 47,
+      "conf_v2": 47
+    },
+    {
+      "asset": "DGAI",
+      "price": 0.835933,
+      "score": 0.9,
+      "confidence": 48,
+      "reason": "DGAI -9.4% (24h), +6.8% (7d) @ $0.835933. Ensemble score +0.9 (w\u00b7x + geo -0.02 + RISK_OFF).",
+      "class": "crypto",
+      "market": "crypto",
+      "coin_id": "dgrid-ai",
+      "name": "DGrid AI",
+      "info_url": "https://www.coingecko.com/en/coins/dgrid-ai",
+      "tradable": [],
+      "venues": [
+        "kraken"
+      ],
+      "tf_align": "4/5 timeframes agree",
+      "tf_vector": [
+        0.311,
+        -9.38,
+        6.797,
+        23.47,
+        13.795
+      ],
+      "features": [
+        -6.566,
+        3.752,
+        25.0,
+        -0.78,
+        0.05,
+        0.938,
+        -2.07,
+        -0.625,
+        -0.998,
+        -1.0,
+        -3.0,
+        -1.0,
+        -1.172,
+        -1.996,
+        -2.588,
+        -1.563,
+        -0.438,
+        1.294,
+        0.876,
+        -1.876,
+        0.586,
+        -3.0
+      ],
+      "geo_edge": -0.022,
+      "econ_features": [
+        0.519,
+        0.0,
+        null,
+        5,
+        5,
+        0.0,
+        0.0,
+        null,
+        null,
+        null,
+        0.257,
+        0.25,
+        -0.347
+      ],
+      "thesis": {
+        "direction": "LONG",
+        "bull_case": [
+          "extreme fear \u2014 contrarian tailwind"
+        ],
+        "bear_case": [
+          "sharp 24h selloff (-9.4%)"
+        ],
+        "stop_loss": 0.757525,
+        "take_profit": 1.1496,
+        "risk_reward": 4.0,
+        "time_horizon": "1-5 days (swing)",
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
+        "expected_return_pct": 37.52,
+        "max_loss_pct": 9.38
+      },
+      "position_pct": 8.8,
+      "regime": "RISK_OFF",
+      "f_verdict": "BUY",
+      "f_why": "c",
+      "f_terms": {
+        "a": -0.38,
+        "b": 0.506,
+        "c": 0.724,
+        "d": 0.035,
         "fe": null,
         "unknown": null
       },
@@ -107,209 +202,11 @@
       "conf_v2": 48
     },
     {
-      "asset": "M",
-      "price": 0.704369,
-      "score": 1.0,
-      "confidence": 45,
-      "reason": "M -15.4% (24h), -6.9% (7d) @ $0.704369. Ensemble score +1.0 (w\u00b7x + geo -0.05 + RISK_OFF).",
-      "class": "crypto",
-      "market": "crypto",
-      "coin_id": "memecore",
-      "name": "MemeCore",
-      "info_url": "https://www.coingecko.com/en/coins/memecore",
-      "tradable": [],
-      "venues": [
-        "kraken"
-      ],
-      "tf_align": "1/5 timeframes agree",
-      "tf_vector": [
-        2.013,
-        -15.44,
-        -6.936,
-        -10.398,
-        -30.409
-      ],
-      "features": [
-        -23.16,
-        6.176,
-        25.0,
-        -0.8,
-        -0.1,
-        1.544,
-        -2.89,
-        -1.0,
-        -0.999,
-        1.0,
-        -3.0,
-        1.0,
-        -1.93,
-        -1.997,
-        -3.0,
-        -2.573,
-        -0.5,
-        2.054,
-        2.0,
-        -3.0,
-        0.965,
-        -3.0
-      ],
-      "geo_edge": -0.049,
-      "econ_features": [
-        0.402,
-        0.0,
-        null,
-        5,
-        1.278,
-        0.0,
-        0.0,
-        null,
-        null,
-        null,
-        0.257,
-        0.25,
-        -0.329
-      ],
-      "thesis": {
-        "direction": "LONG",
-        "bull_case": [
-          "extreme fear \u2014 contrarian tailwind"
-        ],
-        "bear_case": [
-          "sharp 24h selloff (-15.4%)",
-          "trend alignment across timeframes"
-        ],
-        "stop_loss": 0.616323,
-        "take_profit": 1.0566,
-        "risk_reward": 4.0,
-        "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
-        "expected_return_pct": 50.0,
-        "max_loss_pct": 12.5
-      },
-      "position_pct": 9.1,
-      "regime": "RISK_OFF",
-      "f_verdict": "BUY",
-      "f_why": "c",
-      "f_terms": {
-        "a": -0.424,
-        "b": 0.639,
-        "c": 0.725,
-        "d": 0.049,
-        "fe": null,
-        "unknown": null
-      },
-      "conf_raw": 45,
-      "conf_v2": 45
-    },
-    {
-      "asset": "TRUMP",
-      "price": 0.752211,
+      "asset": "SKY",
+      "price": 0.046606,
       "score": 0.9,
       "confidence": 45,
-      "reason": "TRUMP -14.1% (24h), -14.2% (7d) @ $0.752211. Ensemble score +0.9 (w\u00b7x + geo -0.05 + RISK_OFF).",
-      "class": "crypto",
-      "market": "crypto",
-      "coin_id": "official-trump",
-      "name": "Official Trump",
-      "info_url": "https://www.coingecko.com/en/coins/official-trump",
-      "tradable": [
-        "coinbase",
-        "cryptocom"
-      ],
-      "venues": [
-        "coinbase",
-        "cryptocom",
-        "kraken",
-        "okx"
-      ],
-      "tf_align": "1/5 timeframes agree",
-      "tf_vector": [
-        0.561,
-        -14.073,
-        -14.246,
-        -17.741,
-        -51.806
-      ],
-      "features": [
-        -21.11,
-        5.629,
-        25.0,
-        -0.8,
-        -0.1,
-        1.407,
-        -2.408,
-        -0.938,
-        -0.999,
-        1.0,
-        -3.0,
-        1.0,
-        -1.759,
-        -1.997,
-        -3.0,
-        -2.346,
-        -0.5,
-        2.014,
-        1.815,
-        -2.815,
-        0.88,
-        -3.0
-      ],
-      "geo_edge": -0.048,
-      "econ_features": [
-        0.209,
-        1.0,
-        0.31,
-        5,
-        0.397,
-        0.0,
-        1.0,
-        null,
-        null,
-        null,
-        0.257,
-        0.25,
-        -0.329
-      ],
-      "thesis": {
-        "direction": "LONG",
-        "bull_case": [
-          "extreme fear \u2014 contrarian tailwind"
-        ],
-        "bear_case": [
-          "sharp 24h selloff (-14.1%)",
-          "trend alignment across timeframes"
-        ],
-        "stop_loss": 0.658185,
-        "take_profit": 1.1283,
-        "risk_reward": 4.0,
-        "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
-        "expected_return_pct": 50.0,
-        "max_loss_pct": 12.5
-      },
-      "position_pct": 9.1,
-      "regime": "RISK_OFF",
-      "f_verdict": "BUY",
-      "f_why": "c",
-      "f_terms": {
-        "a": -0.394,
-        "b": 0.548,
-        "c": 0.725,
-        "d": 0.041,
-        "fe": null,
-        "unknown": null
-      },
-      "conf_raw": 45,
-      "conf_v2": 45
-    },
-    {
-      "asset": "SKY",
-      "price": 0.046954,
-      "score": 0.8,
-      "confidence": 48,
-      "reason": "SKY -9.2% (24h), +6.2% (7d) @ $0.046954. Ensemble score +0.8 (w\u00b7x + geo -0.03 + RISK_OFF).",
+      "reason": "SKY -9.0% (24h), +4.9% (7d) @ $0.046606. Ensemble score +0.9 (w\u00b7x + geo -0.02 + RISK_OFF).",
       "class": "crypto",
       "market": "crypto",
       "coin_id": "sky",
@@ -325,42 +222,42 @@
         "kraken",
         "okx"
       ],
-      "tf_align": "2/5 timeframes agree",
+      "tf_align": "1/5 timeframes agree",
       "tf_vector": [
-        0.237,
-        -9.209,
-        6.195,
-        -9.641,
-        -27.802
+        -2.755,
+        -9.021,
+        4.918,
+        -12.748,
+        -27.133
       ],
       "features": [
-        -6.446,
-        3.684,
+        -6.315,
+        3.608,
         25.0,
-        -0.8,
-        -0.1,
-        0.921,
-        -2.019,
-        -0.614,
+        -0.78,
+        0.05,
+        0.902,
+        -1.945,
+        -0.601,
         -0.998,
         -1.0,
         -3.0,
         -1.0,
-        -1.151,
+        -1.128,
         -1.996,
-        -2.523,
-        -1.535,
-        -0.421,
-        1.262,
-        0.842,
-        -1.842,
-        0.576,
-        -3.0
+        -2.431,
+        -1.503,
+        -0.402,
+        1.215,
+        0.804,
+        -1.804,
+        0.564,
+        -2.977
       ],
-      "geo_edge": -0.028,
+      "geo_edge": -0.022,
       "econ_features": [
-        0.106,
-        1.0,
+        0.937,
+        0.0,
         null,
         5,
         5,
@@ -371,7 +268,7 @@
         null,
         0.257,
         0.25,
-        -0.329
+        -0.347
       ],
       "thesis": {
         "direction": "LONG",
@@ -379,43 +276,335 @@
           "extreme fear \u2014 contrarian tailwind"
         ],
         "bear_case": [
-          "sharp 24h selloff (-9.2%)"
+          "sharp 24h selloff (-9.0%)"
         ],
-        "stop_loss": 0.04263,
-        "take_profit": 0.06425,
+        "stop_loss": 0.042402,
+        "take_profit": 0.063423,
         "risk_reward": 4.0,
         "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
-        "expected_return_pct": 36.84,
-        "max_loss_pct": 9.21
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
+        "expected_return_pct": 36.08,
+        "max_loss_pct": 9.02
       },
-      "position_pct": 9.1,
+      "position_pct": 8.8,
       "regime": "RISK_OFF",
       "f_verdict": "BUY",
       "f_why": "c",
       "f_terms": {
-        "a": -0.359,
-        "b": 0.437,
-        "c": 0.725,
+        "a": -0.373,
+        "b": 0.488,
+        "c": 0.724,
+        "d": 0.033,
+        "fe": null,
+        "unknown": null
+      },
+      "conf_raw": 45,
+      "conf_v2": 45
+    },
+    {
+      "asset": "TRUMP",
+      "price": 0.753132,
+      "score": 0.9,
+      "confidence": 45,
+      "reason": "TRUMP -12.0% (24h), -13.7% (7d) @ $0.753132. Ensemble score +0.9 (w\u00b7x + geo -0.04 + RISK_OFF).",
+      "class": "crypto",
+      "market": "crypto",
+      "coin_id": "official-trump",
+      "name": "Official Trump",
+      "info_url": "https://www.coingecko.com/en/coins/official-trump",
+      "tradable": [
+        "coinbase",
+        "cryptocom"
+      ],
+      "venues": [
+        "coinbase",
+        "cryptocom",
+        "kraken",
+        "okx"
+      ],
+      "tf_align": "0/5 timeframes agree",
+      "tf_vector": [
+        -0.056,
+        -11.962,
+        -13.729,
+        -20.757,
+        -50.052
+      ],
+      "features": [
+        -17.943,
+        4.785,
+        25.0,
+        -0.78,
+        0.05,
+        1.196,
+        -2.0,
+        -0.797,
+        -0.998,
+        1.0,
+        -3.0,
+        1.0,
+        -1.495,
+        -1.997,
+        -2.5,
+        -1.994,
+        -0.5,
+        1.74,
+        1.392,
+        -2.392,
+        0.748,
+        -3.0
+      ],
+      "geo_edge": -0.038,
+      "econ_features": [
+        0.348,
+        0.0,
+        0.509,
+        5,
+        null,
+        0.0,
+        0.0,
+        null,
+        null,
+        null,
+        0.257,
+        0.25,
+        -0.347
+      ],
+      "thesis": {
+        "direction": "LONG",
+        "bull_case": [
+          "extreme fear \u2014 contrarian tailwind"
+        ],
+        "bear_case": [
+          "sharp 24h selloff (-12.0%)",
+          "trend alignment across timeframes"
+        ],
+        "stop_loss": 0.663041,
+        "take_profit": 1.1135,
+        "risk_reward": 4.0,
+        "time_horizon": "1-5 days (swing)",
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
+        "expected_return_pct": 47.85,
+        "max_loss_pct": 11.96
+      },
+      "position_pct": 8.8,
+      "regime": "RISK_OFF",
+      "f_verdict": "BUY",
+      "f_why": "c",
+      "f_terms": {
+        "a": -0.371,
+        "b": 0.48,
+        "c": 0.724,
         "d": 0.034,
         "fe": null,
         "unknown": null
       },
-      "conf_raw": 48,
-      "conf_v2": 48
+      "conf_raw": 45,
+      "conf_v2": 45
     },
     {
-      "asset": "WIF",
-      "price": 0.135434,
-      "score": 0.7,
-      "confidence": 48,
-      "reason": "WIF -5.5% (24h), +14.9% (7d) @ $0.135434. Ensemble score +0.7 (w\u00b7x + geo -0.03 + RISK_OFF).",
+      "asset": "RAIN",
+      "price": 0.00202524,
+      "score": 0.8,
+      "confidence": 45,
+      "reason": "RAIN -12.0% (24h), -42.0% (7d) @ $0.00202524. Ensemble score +0.8 (w\u00b7x + geo -0.04 + RISK_OFF).",
       "class": "crypto",
       "market": "crypto",
-      "coin_id": "dogwifcoin",
-      "name": "dogwifhat",
-      "info_url": "https://www.coingecko.com/en/coins/dogwifcoin",
+      "coin_id": "rain",
+      "name": "Rain",
+      "info_url": "https://www.coingecko.com/en/coins/rain",
+      "tradable": [],
+      "venues": [],
+      "tf_align": "0/5 timeframes agree",
+      "tf_vector": [
+        -0.116,
+        -12.041,
+        -41.988,
+        -43.142,
+        -68.423
+      ],
+      "features": [
+        -18.062,
+        4.816,
+        25.0,
+        -0.78,
+        0.05,
+        1.204,
+        -1.209,
+        -0.803,
+        -0.998,
+        1.0,
+        -2.014,
+        1.0,
+        -1.505,
+        -1.997,
+        -1.511,
+        -2.007,
+        -0.5,
+        2.255,
+        1.408,
+        -2.408,
+        0.753,
+        -3.0
+      ],
+      "geo_edge": -0.039,
+      "econ_features": [
+        1.035,
+        0.0,
+        null,
+        5,
+        null,
+        0.0,
+        0.0,
+        null,
+        null,
+        null,
+        0.257,
+        0.25,
+        -0.347
+      ],
+      "thesis": {
+        "direction": "LONG",
+        "bull_case": [
+          "extreme fear \u2014 contrarian tailwind"
+        ],
+        "bear_case": [
+          "sharp 24h selloff (-12.0%)",
+          "trend alignment across timeframes"
+        ],
+        "stop_loss": 0.00178138,
+        "take_profit": 0.00300068,
+        "risk_reward": 4.0,
+        "time_horizon": "1-5 days (swing)",
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
+        "expected_return_pct": 48.16,
+        "max_loss_pct": 12.04
+      },
+      "position_pct": 8.8,
+      "regime": "RISK_OFF",
+      "f_verdict": "BUY",
+      "f_why": "c",
+      "f_terms": {
+        "a": -0.356,
+        "b": 0.443,
+        "c": 0.724,
+        "d": 0.021,
+        "fe": null,
+        "unknown": null
+      },
+      "conf_raw": 45,
+      "conf_v2": 45
+    },
+    {
+      "asset": "M",
+      "price": 0.73865,
+      "score": 0.7,
+      "confidence": 45,
+      "reason": "M -9.2% (24h), -1.1% (7d) @ $0.73865. Ensemble score +0.7 (w\u00b7x + geo -0.04 + RISK_OFF).",
+      "class": "crypto",
+      "market": "crypto",
+      "coin_id": "memecore",
+      "name": "MemeCore",
+      "info_url": "https://www.coingecko.com/en/coins/memecore",
+      "tradable": [],
+      "venues": [
+        "kraken"
+      ],
+      "tf_align": "0/5 timeframes agree",
+      "tf_vector": [
+        -0.186,
+        -9.169,
+        -1.089,
+        -9.968,
+        -26.877
+      ],
+      "features": [
+        -13.753,
+        3.668,
+        25.0,
+        -0.78,
+        0.05,
+        0.917,
+        -1.803,
+        -0.611,
+        -0.998,
+        1.0,
+        -3.0,
+        1.0,
+        -1.146,
+        -1.996,
+        -2.253,
+        -1.528,
+        -0.417,
+        1.166,
+        0.834,
+        -1.834,
+        0.573,
+        -3.0
+      ],
+      "geo_edge": -0.035,
+      "econ_features": [
+        0.199,
+        1.0,
+        null,
+        5,
+        null,
+        0.0,
+        0.0,
+        null,
+        null,
+        null,
+        0.257,
+        0.25,
+        -0.347
+      ],
+      "thesis": {
+        "direction": "LONG",
+        "bull_case": [
+          "extreme fear \u2014 contrarian tailwind"
+        ],
+        "bear_case": [
+          "sharp 24h selloff (-9.2%)",
+          "trend alignment across timeframes"
+        ],
+        "stop_loss": 0.670924,
+        "take_profit": 1.0096,
+        "risk_reward": 4.0,
+        "time_horizon": "1-5 days (swing)",
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
+        "expected_return_pct": 36.68,
+        "max_loss_pct": 9.17
+      },
+      "position_pct": 8.8,
+      "regime": "RISK_OFF",
+      "f_verdict": "BUY",
+      "f_why": "c",
+      "f_terms": {
+        "a": -0.316,
+        "b": 0.299,
+        "c": 0.724,
+        "d": 0.031,
+        "fe": null,
+        "unknown": null
+      },
+      "conf_raw": 45,
+      "conf_v2": 45
+    },
+    {
+      "asset": "ICP",
+      "price": 1.9,
+      "score": 0.7,
+      "confidence": 48,
+      "reason": "ICP -5.4% (24h), +0.5% (7d) @ $1.90. Ensemble score +0.7 (w\u00b7x + geo -0.02 + RISK_OFF).",
+      "class": "crypto",
+      "market": "crypto",
+      "coin_id": "internet-computer",
+      "name": "Internet Computer",
+      "info_url": "https://www.coingecko.com/en/coins/internet-computer",
       "tradable": [
         "coinbase",
         "cryptocom"
@@ -428,41 +617,140 @@
       ],
       "tf_align": "2/5 timeframes agree",
       "tf_vector": [
-        -0.521,
-        -5.486,
-        14.932,
-        6.801,
-        -19.583
+        0.047,
+        -5.363,
+        0.547,
+        -14.245,
+        -20.883
       ],
       "features": [
-        -3.84,
+        -3.754,
         0.0,
         25.0,
-        -0.8,
-        -0.1,
-        0.549,
-        -1.524,
-        -0.366,
+        -0.78,
+        0.05,
+        0.536,
+        -1.088,
+        -0.358,
         -0.996,
         -1.0,
-        -2.54,
+        -1.814,
         -1.0,
-        -0.686,
+        -0.67,
         -1.993,
-        -1.905,
-        -0.914,
-        -0.049,
-        0.952,
-        0.097,
-        -1.097,
+        -1.36,
+        -0.894,
+        -0.036,
+        0.68,
+        0.073,
+        -1.073,
         0.0,
-        -1.81
+        -1.77
       ],
-      "geo_edge": -0.026,
+      "geo_edge": -0.021,
       "econ_features": [
-        5,
         0.0,
-        0.76,
+        1.0,
+        0.502,
+        5,
+        1.014,
+        0.0,
+        0.0,
+        null,
+        null,
+        null,
+        0.257,
+        0.25,
+        -0.347
+      ],
+      "thesis": {
+        "direction": "LONG",
+        "bull_case": [
+          "extreme fear \u2014 contrarian tailwind"
+        ],
+        "bear_case": [
+          "sharp 24h selloff (-5.4%)"
+        ],
+        "stop_loss": 1.7981,
+        "take_profit": 2.3076,
+        "risk_reward": 4.0,
+        "time_horizon": "1-5 days (swing)",
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
+        "expected_return_pct": 21.45,
+        "max_loss_pct": 5.36
+      },
+      "position_pct": 8.8,
+      "regime": "RISK_OFF",
+      "f_verdict": "BUY",
+      "f_why": "c",
+      "f_terms": {
+        "a": -0.285,
+        "b": 0.207,
+        "c": 0.724,
+        "d": 0.019,
+        "fe": null,
+        "unknown": null
+      },
+      "conf_raw": 48,
+      "conf_v2": 48
+    },
+    {
+      "asset": "JUP",
+      "price": 0.235393,
+      "score": 0.7,
+      "confidence": 45,
+      "reason": "JUP -4.3% (24h), +8.1% (7d) @ $0.235393. Ensemble score +0.7 (w\u00b7x + geo -0.02 + RISK_OFF).",
+      "class": "crypto",
+      "market": "crypto",
+      "coin_id": "jupiter-exchange-solana",
+      "name": "Jupiter",
+      "info_url": "https://www.coingecko.com/en/coins/jupiter-exchange-solana",
+      "tradable": [
+        "cryptocom"
+      ],
+      "venues": [
+        "cryptocom",
+        "kraken",
+        "okx"
+      ],
+      "tf_align": "1/5 timeframes agree",
+      "tf_vector": [
+        -0.502,
+        -4.317,
+        8.129,
+        -10.452,
+        -4.769
+      ],
+      "features": [
+        -3.022,
+        0.0,
+        25.0,
+        -0.78,
+        0.05,
+        0.432,
+        -1.096,
+        -0.288,
+        -0.995,
+        -1.0,
+        -1.826,
+        -1.0,
+        -0.54,
+        -1.991,
+        -1.37,
+        -0.719,
+        0.068,
+        0.685,
+        -0.137,
+        -0.863,
+        0.0,
+        -1.425
+      ],
+      "geo_edge": -0.019,
+      "econ_features": [
+        4.534,
+        0.0,
+        0.404,
         5,
         5,
         0.0,
@@ -472,7 +760,108 @@
         null,
         0.257,
         0.25,
-        -0.329
+        -0.347
+      ],
+      "thesis": {
+        "direction": "LONG",
+        "bull_case": [
+          "extreme fear \u2014 contrarian tailwind"
+        ],
+        "bear_case": [
+          "sharp 24h selloff (-4.3%)"
+        ],
+        "stop_loss": 0.225232,
+        "take_profit": 0.276038,
+        "risk_reward": 4.0,
+        "time_horizon": "1-5 days (swing)",
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
+        "expected_return_pct": 17.27,
+        "max_loss_pct": 4.32
+      },
+      "position_pct": 8.8,
+      "regime": "RISK_OFF",
+      "f_verdict": "BUY",
+      "f_why": "c",
+      "f_terms": {
+        "a": -0.28,
+        "b": 0.191,
+        "c": 0.724,
+        "d": 0.019,
+        "fe": null,
+        "unknown": null
+      },
+      "conf_raw": 45,
+      "conf_v2": 45
+    },
+    {
+      "asset": "RENDER",
+      "price": 1.31,
+      "score": 0.7,
+      "confidence": 45,
+      "reason": "RENDER -5.5% (24h), +0.5% (7d) @ $1.31. Ensemble score +0.7 (w\u00b7x + geo -0.02 + RISK_OFF).",
+      "class": "crypto",
+      "market": "crypto",
+      "coin_id": "render-token",
+      "name": "Render",
+      "info_url": "https://www.coingecko.com/en/coins/render-token",
+      "tradable": [
+        "coinbase",
+        "cryptocom"
+      ],
+      "venues": [
+        "coinbase",
+        "cryptocom",
+        "kraken",
+        "okx"
+      ],
+      "tf_align": "1/5 timeframes agree",
+      "tf_vector": [
+        -0.232,
+        -5.545,
+        0.51,
+        -5.955,
+        -13.407
+      ],
+      "features": [
+        -3.882,
+        0.0,
+        25.0,
+        -0.78,
+        0.05,
+        0.555,
+        -1.124,
+        -0.37,
+        -0.996,
+        -1.0,
+        -1.873,
+        -1.0,
+        -0.693,
+        -1.993,
+        -1.405,
+        -0.924,
+        -0.055,
+        0.702,
+        0.109,
+        -1.109,
+        0.0,
+        -1.83
+      ],
+      "geo_edge": -0.021,
+      "econ_features": [
+        1.377,
+        0.0,
+        0.442,
+        5,
+        0.915,
+        0.0,
+        0.0,
+        null,
+        null,
+        null,
+        0.257,
+        0.25,
+        -0.347
       ],
       "thesis": {
         "direction": "LONG",
@@ -482,80 +871,81 @@
         "bear_case": [
           "sharp 24h selloff (-5.5%)"
         ],
-        "stop_loss": 0.128005,
-        "take_profit": 0.165152,
+        "stop_loss": 1.2374,
+        "take_profit": 1.6006,
         "risk_reward": 4.0,
         "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
-        "expected_return_pct": 21.94,
-        "max_loss_pct": 5.49
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
+        "expected_return_pct": 22.18,
+        "max_loss_pct": 5.55
       },
-      "position_pct": 9.1,
+      "position_pct": 8.8,
       "regime": "RISK_OFF",
       "f_verdict": "BUY",
       "f_why": "c",
       "f_terms": {
-        "a": -0.279,
-        "b": 0.178,
-        "c": 0.725,
-        "d": 0.026,
+        "a": -0.286,
+        "b": 0.211,
+        "c": 0.724,
+        "d": 0.019,
         "fe": null,
         "unknown": null
       },
-      "conf_raw": 48,
-      "conf_v2": 48
+      "conf_raw": 45,
+      "conf_v2": 45
     },
     {
-      "asset": "DGAI",
-      "price": 0.861679,
+      "asset": "LIT",
+      "price": 2.54,
       "score": 0.7,
-      "confidence": 48,
-      "reason": "DGAI -6.0% (24h), +11.0% (7d) @ $0.861679. Ensemble score +0.7 (w\u00b7x + geo -0.03 + RISK_OFF).",
+      "confidence": 45,
+      "reason": "LIT -5.5% (24h), +10.6% (7d) @ $2.54. Ensemble score +0.7 (w\u00b7x + geo -0.02 + RISK_OFF).",
       "class": "crypto",
       "market": "crypto",
-      "coin_id": "dgrid-ai",
-      "name": "DGrid AI",
-      "info_url": "https://www.coingecko.com/en/coins/dgrid-ai",
+      "coin_id": "lighter",
+      "name": "Lighter",
+      "info_url": "https://www.coingecko.com/en/coins/lighter",
       "tradable": [],
       "venues": [
-        "kraken"
+        "kraken",
+        "okx"
       ],
-      "tf_align": "4/5 timeframes agree",
+      "tf_align": "1/5 timeframes agree",
       "tf_vector": [
-        0.406,
-        -6.046,
-        10.984,
-        26.401,
-        12.123
+        -0.235,
+        -5.474,
+        10.567,
+        -15.818,
+        -9.581
       ],
       "features": [
-        -4.232,
+        -3.832,
         0.0,
         25.0,
-        -0.8,
-        -0.1,
-        0.605,
-        -1.523,
-        -0.403,
-        -0.997,
+        -0.78,
+        0.05,
+        0.547,
+        -1.397,
+        -0.365,
+        -0.996,
         -1.0,
-        -2.538,
+        -2.328,
         -1.0,
-        -0.756,
+        -0.684,
         -1.993,
-        -1.904,
-        -1.008,
-        -0.105,
-        0.952,
-        0.209,
-        -1.209,
+        -1.746,
+        -0.912,
+        -0.047,
+        0.873,
+        0.095,
+        -1.095,
         0.0,
-        -1.995
+        -1.807
       ],
-      "geo_edge": -0.027,
+      "geo_edge": -0.021,
       "econ_features": [
-        0.322,
+        2.877,
         0.0,
         null,
         5,
@@ -567,7 +957,7 @@
         null,
         0.257,
         0.25,
-        -0.329
+        -0.347
       ],
       "thesis": {
         "direction": "LONG",
@@ -575,444 +965,40 @@
           "extreme fear \u2014 contrarian tailwind"
         ],
         "bear_case": [
-          "sharp 24h selloff (-6.0%)"
+          "sharp 24h selloff (-5.5%)"
         ],
-        "stop_loss": 0.809582,
-        "take_profit": 1.0701,
+        "stop_loss": 2.4009,
+        "take_profit": 3.0962,
         "risk_reward": 4.0,
         "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
-        "expected_return_pct": 24.18,
-        "max_loss_pct": 6.05
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
+        "expected_return_pct": 21.9,
+        "max_loss_pct": 5.47
       },
-      "position_pct": 9.1,
+      "position_pct": 8.8,
       "regime": "RISK_OFF",
       "f_verdict": "BUY",
       "f_why": "c",
       "f_terms": {
-        "a": -0.281,
-        "b": 0.186,
-        "c": 0.725,
-        "d": 0.026,
+        "a": -0.291,
+        "b": 0.222,
+        "c": 0.724,
+        "d": 0.024,
         "fe": null,
         "unknown": null
       },
-      "conf_raw": 48,
-      "conf_v2": 48
-    },
-    {
-      "asset": "JTO",
-      "price": 0.222818,
-      "score": 0.7,
-      "confidence": 48,
-      "reason": "JTO -7.5% (24h), +0.3% (7d) @ $0.222818. Ensemble score +0.7 (w\u00b7x + geo -0.03 + RISK_OFF).",
-      "class": "crypto",
-      "market": "crypto",
-      "coin_id": "jito-governance-token",
-      "name": "Jito",
-      "info_url": "https://www.coingecko.com/en/coins/jito-governance-token",
-      "tradable": [
-        "coinbase",
-        "cryptocom"
-      ],
-      "venues": [
-        "coinbase",
-        "cryptocom",
-        "kraken",
-        "okx"
-      ],
-      "tf_align": "2/5 timeframes agree",
-      "tf_vector": [
-        0.435,
-        -7.52,
-        0.287,
-        -15.444,
-        -41.261
-      ],
-      "features": [
-        -5.264,
-        0.0,
-        25.0,
-        -0.8,
-        -0.1,
-        0.752,
-        -1.512,
-        -0.501,
-        -0.997,
-        -1.0,
-        -2.52,
-        -1.0,
-        -0.94,
-        -1.995,
-        -1.89,
-        -1.253,
-        -0.252,
-        0.945,
-        0.504,
-        -1.504,
-        0.0,
-        -2.481
-      ],
-      "geo_edge": -0.029,
-      "econ_features": [
-        1.682,
-        0.0,
-        0.257,
-        5,
-        0.577,
-        0.0,
-        0.0,
-        null,
-        null,
-        null,
-        0.257,
-        0.25,
-        -0.329
-      ],
-      "thesis": {
-        "direction": "LONG",
-        "bull_case": [
-          "extreme fear \u2014 contrarian tailwind"
-        ],
-        "bear_case": [
-          "sharp 24h selloff (-7.5%)"
-        ],
-        "stop_loss": 0.206063,
-        "take_profit": 0.289838,
-        "risk_reward": 4.0,
-        "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
-        "expected_return_pct": 30.08,
-        "max_loss_pct": 7.52
-      },
-      "position_pct": 9.1,
-      "regime": "RISK_OFF",
-      "f_verdict": "BUY",
-      "f_why": "c",
-      "f_terms": {
-        "a": -0.287,
-        "b": 0.207,
-        "c": 0.725,
-        "d": 0.026,
-        "fe": null,
-        "unknown": null
-      },
-      "conf_raw": 48,
-      "conf_v2": 48
-    },
-    {
-      "asset": "XRP",
-      "price": 0.939476,
-      "score": 0.6,
-      "confidence": 48,
-      "reason": "XRP -0.6% (24h), +1.1% (7d) @ $0.939476. Ensemble score +0.6 (w\u00b7x + geo -0.02 + RISK_OFF).",
-      "class": "crypto",
-      "market": "crypto",
-      "coin_id": "ripple",
-      "name": "XRP",
-      "info_url": "https://www.coingecko.com/en/coins/ripple",
-      "tradable": [
-        "coinbase",
-        "cryptocom"
-      ],
-      "venues": [
-        "coinbase",
-        "cryptocom",
-        "kraken",
-        "okx"
-      ],
-      "tf_align": "3/5 timeframes agree",
-      "tf_vector": [
-        0.38,
-        -0.633,
-        1.139,
-        3.443,
-        -24.974
-      ],
-      "features": [
-        -0.443,
-        0.0,
-        25.0,
-        -0.8,
-        -0.1,
-        0.063,
-        -0.159,
-        -0.042,
-        -0.969,
-        -1.0,
-        -0.265,
-        -1.0,
-        -0.079,
-        -1.938,
-        -0.199,
-        -0.105,
-        0.437,
-        0.099,
-        -0.873,
-        -0.127,
-        0.0,
-        -0.209
-      ],
-      "geo_edge": -0.018,
-      "econ_features": [
-        0.186,
-        1.0,
-        0.318,
-        5,
-        5,
-        0.0,
-        0.0,
-        null,
-        null,
-        null,
-        0.257,
-        0.25,
-        -0.329
-      ],
-      "thesis": {
-        "direction": "LONG",
-        "bull_case": [
-          "extreme fear \u2014 contrarian tailwind"
-        ],
-        "bear_case": [
-          "no strong bearish factors"
-        ],
-        "stop_loss": 0.920686,
-        "take_profit": 1.0146,
-        "risk_reward": 4.0,
-        "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
-        "expected_return_pct": 8.0,
-        "max_loss_pct": 2.0
-      },
-      "position_pct": 9.1,
-      "regime": "RISK_OFF",
-      "f_verdict": "BUY",
-      "f_why": "c",
-      "f_terms": {
-        "a": -0.236,
-        "b": 0.059,
-        "c": 0.725,
-        "d": 0.003,
-        "fe": null,
-        "unknown": null
-      },
-      "conf_raw": 48,
-      "conf_v2": 48
-    },
-    {
-      "asset": "SOL",
-      "price": 70.59,
-      "score": 0.6,
-      "confidence": 48,
-      "reason": "SOL -1.4% (24h), +0.3% (7d) @ $70.59. Ensemble score +0.6 (w\u00b7x + geo -0.02 + RISK_OFF).",
-      "class": "crypto",
-      "market": "crypto",
-      "coin_id": "solana",
-      "name": "Solana",
-      "info_url": "https://www.coingecko.com/en/coins/solana",
-      "tradable": [
-        "coinbase",
-        "cryptocom"
-      ],
-      "venues": [
-        "coinbase",
-        "cryptocom",
-        "kraken",
-        "okx"
-      ],
-      "tf_align": "3/5 timeframes agree",
-      "tf_vector": [
-        0.482,
-        -1.358,
-        0.33,
-        1.042,
-        -27.58
-      ],
-      "features": [
-        -0.951,
-        0.0,
-        25.0,
-        -0.8,
-        -0.1,
-        0.136,
-        -0.281,
-        -0.091,
-        -0.985,
-        -1.0,
-        -0.468,
-        -1.0,
-        -0.17,
-        -1.971,
-        -0.351,
-        -0.226,
-        0.364,
-        0.176,
-        -0.728,
-        -0.272,
-        0.0,
-        -0.448
-      ],
-      "geo_edge": -0.019,
-      "econ_features": [
-        1.936,
-        0.0,
-        0.361,
-        5,
-        3.437,
-        0.0,
-        0.0,
-        null,
-        null,
-        null,
-        0.257,
-        0.25,
-        -0.329
-      ],
-      "thesis": {
-        "direction": "LONG",
-        "bull_case": [
-          "extreme fear \u2014 contrarian tailwind"
-        ],
-        "bear_case": [
-          "no strong bearish factors"
-        ],
-        "stop_loss": 69.1782,
-        "take_profit": 76.2372,
-        "risk_reward": 4.0,
-        "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
-        "expected_return_pct": 8.0,
-        "max_loss_pct": 2.0
-      },
-      "position_pct": 9.1,
-      "regime": "RISK_OFF",
-      "f_verdict": "BUY",
-      "f_why": "c",
-      "f_terms": {
-        "a": -0.241,
-        "b": 0.074,
-        "c": 0.725,
-        "d": 0.005,
-        "fe": null,
-        "unknown": null
-      },
-      "conf_raw": 48,
-      "conf_v2": 48
-    },
-    {
-      "asset": "HYPE",
-      "price": 62.83,
-      "score": 0.6,
-      "confidence": 48,
-      "reason": "HYPE -1.6% (24h), +2.1% (7d) @ $62.83. Ensemble score +0.6 (w\u00b7x + geo -0.02 + RISK_OFF).",
-      "class": "crypto",
-      "market": "crypto",
-      "coin_id": "hyperliquid",
-      "name": "Hyperliquid",
-      "info_url": "https://www.coingecko.com/en/coins/hyperliquid",
-      "tradable": [
-        "coinbase",
-        "cryptocom"
-      ],
-      "venues": [
-        "coinbase",
-        "cryptocom",
-        "kraken",
-        "okx"
-      ],
-      "tf_align": "3/5 timeframes agree",
-      "tf_vector": [
-        0.591,
-        -1.597,
-        2.103,
-        0.653,
-        -32.254
-      ],
-      "features": [
-        -1.118,
-        0.0,
-        25.0,
-        -0.8,
-        -0.1,
-        0.16,
-        -0.379,
-        -0.106,
-        -0.988,
-        -1.0,
-        -0.632,
-        -1.0,
-        -0.2,
-        -1.975,
-        -0.474,
-        -0.266,
-        0.34,
-        0.237,
-        -0.681,
-        -0.319,
-        0.0,
-        -0.527
-      ],
-      "geo_edge": -0.019,
-      "econ_features": [
-        0.902,
-        0.0,
-        0.286,
-        5,
-        5,
-        0.0,
-        0.0,
-        null,
-        null,
-        null,
-        0.257,
-        0.25,
-        -0.329
-      ],
-      "thesis": {
-        "direction": "LONG",
-        "bull_case": [
-          "extreme fear \u2014 contrarian tailwind"
-        ],
-        "bear_case": [
-          "no strong bearish factors"
-        ],
-        "stop_loss": 61.5734,
-        "take_profit": 67.8564,
-        "risk_reward": 4.0,
-        "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
-        "expected_return_pct": 8.0,
-        "max_loss_pct": 2.0
-      },
-      "position_pct": 9.1,
-      "regime": "RISK_OFF",
-      "f_verdict": "BUY",
-      "f_why": "c",
-      "f_terms": {
-        "a": -0.244,
-        "b": 0.081,
-        "c": 0.725,
-        "d": 0.006,
-        "fe": null,
-        "unknown": null
-      },
-      "conf_raw": 48,
-      "conf_v2": 48
+      "conf_raw": 45,
+      "conf_v2": 45
     }
   ],
   "shorts": [
     {
       "asset": "O",
-      "price": 0.876637,
-      "score": -1.9,
-      "confidence": 40,
-      "reason": "O +29.6% (24h), +41.1% (7d) @ $0.876637. Ensemble score -1.9 (w\u00b7x + geo +0.04 + RISK_OFF).",
+      "price": 0.847757,
+      "score": -1.4,
+      "confidence": 49,
+      "reason": "O +21.1% (24h), +38.1% (7d) @ $0.847757. Ensemble score -1.4 (w\u00b7x + geo +0.03 + RISK_OFF).",
       "class": "crypto",
       "market": "crypto",
       "coin_id": "o1-exchange",
@@ -1026,39 +1012,39 @@
       ],
       "tf_align": "0/5 timeframes agree",
       "tf_vector": [
-        1.938,
-        29.566,
-        41.112,
-        72.641,
-        106.609
+        3.693,
+        21.072,
+        38.1,
+        64.002,
+        103.006
       ],
       "features": [
-        44.349,
-        -11.826,
+        31.607,
+        -8.429,
         25.0,
-        -0.8,
-        -0.1,
-        2.957,
-        4.738,
+        -0.78,
+        0.05,
+        2.107,
+        3.126,
         1.0,
         0.999,
         1.0,
         3.0,
         1.0,
-        3.0,
-        1.999,
+        2.634,
+        1.998,
         3.0,
         3.0,
         1.5,
         3.0,
         2.0,
         3.0,
-        -1.848,
+        -1.317,
         -3.0
       ],
-      "geo_edge": 0.038,
+      "geo_edge": 0.027,
       "econ_features": [
-        0.13,
+        0.126,
         1.0,
         null,
         null,
@@ -1070,255 +1056,151 @@
         null,
         0.257,
         0.25,
-        -0.329
+        -0.347
       ],
       "thesis": {
         "direction": "SHORT",
         "bull_case": [
-          "strong 24h momentum (+29.6%)",
+          "strong 24h momentum (+21.1%)",
           "trend alignment across timeframes",
           "extreme fear \u2014 contrarian tailwind"
         ],
         "bear_case": [
           "conditions favor caution, which helps shorts"
         ],
-        "stop_loss": 0.986217,
-        "take_profit": 0.438318,
+        "stop_loss": 0.953727,
+        "take_profit": 0.423878,
         "risk_reward": 4.0,
         "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
         "expected_return_pct": 50.0,
         "max_loss_pct": 12.5
       },
-      "position_pct": 9.1,
+      "position_pct": 8.8,
       "regime": "RISK_OFF",
       "f_verdict": "NO",
       "f_why": "b",
       "f_terms": {
-        "a": -0.319,
-        "b": -2.24,
-        "c": 0.725,
-        "d": -0.081,
+        "a": -0.231,
+        "b": -1.824,
+        "c": 0.724,
+        "d": -0.053,
         "fe": null,
         "unknown": null
       },
-      "conf_raw": 50,
-      "calib_band": "50-59",
-      "conf_v2": 59
+      "conf_raw": 49,
+      "conf_v2": 49
     },
     {
-      "asset": "SENT",
-      "price": 0.025161,
-      "score": -0.1,
-      "confidence": 47,
-      "reason": "SENT +7.6% (24h), +24.5% (7d) @ $0.025161. Ensemble score -0.1 (w\u00b7x + geo +0.01 + RISK_OFF).",
+      "asset": "NIGHT",
+      "price": 0.057156,
+      "score": -0.9,
+      "confidence": 48,
+      "reason": "NIGHT +14.1% (24h), +27.2% (7d) @ $0.057156. Ensemble score -0.9 (w\u00b7x + geo +0.02 + RISK_OFF).",
       "class": "crypto",
       "market": "crypto",
-      "coin_id": "sentient",
-      "name": "Sentient",
-      "info_url": "https://www.coingecko.com/en/coins/sentient",
-      "tradable": [
-        "coinbase",
-        "cryptocom"
-      ],
+      "coin_id": "midnight-3",
+      "name": "Midnight",
+      "info_url": "https://www.coingecko.com/en/coins/midnight-3",
+      "tradable": [],
       "venues": [
-        "coinbase",
-        "cryptocom",
         "kraken",
         "okx"
       ],
-      "tf_align": "0/5 timeframes agree",
+      "tf_align": "1/5 timeframes agree",
       "tf_vector": [
-        1.199,
-        7.558,
-        24.526,
-        56.992,
-        29.233
+        -0.185,
+        14.078,
+        27.202,
+        18.785,
+        51.69
       ],
       "features": [
-        11.336,
-        0.0,
+        21.116,
+        -5.631,
         25.0,
-        -0.8,
-        -0.1,
-        0.756,
-        0.811,
-        0.504,
-        0.997,
+        -0.78,
+        0.05,
+        1.408,
+        2.038,
+        0.939,
+        0.999,
         1.0,
-        1.351,
+        3.0,
         1.0,
-        0.945,
-        1.995,
-        1.013,
-        1.26,
-        1.256,
-        1.383,
-        0.512,
-        1.512,
-        0.0,
-        -2.494
+        1.76,
+        1.997,
+        2.548,
+        2.346,
+        1.5,
+        2.245,
+        1.816,
+        2.816,
+        -0.88,
+        -3.0
       ],
-      "geo_edge": 0.009,
+      "geo_edge": 0.019,
       "econ_features": [
-        0.847,
-        0.0,
-        null,
-        null,
+        0.194,
+        1.0,
+        0.647,
+        0.132,
         5,
-        0.0,
+        1.0,
         0.0,
         null,
         null,
         null,
         0.257,
         0.25,
-        -0.329
+        -0.347
       ],
       "thesis": {
         "direction": "SHORT",
         "bull_case": [
-          "strong 24h momentum (+7.6%)",
+          "strong 24h momentum (+14.1%)",
           "trend alignment across timeframes",
           "extreme fear \u2014 contrarian tailwind"
         ],
         "bear_case": [
           "conditions favor caution, which helps shorts"
         ],
-        "stop_loss": 0.027063,
-        "take_profit": 0.017555,
+        "stop_loss": 0.0643,
+        "take_profit": 0.028578,
         "risk_reward": 4.0,
         "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
-        "expected_return_pct": 30.23,
-        "max_loss_pct": 7.56
+        "entry_date": "2026-11-29",
+        "projected_exit": "2026-12-02",
+        "expected_return_pct": 50.0,
+        "max_loss_pct": 12.5
       },
-      "position_pct": 9.1,
+      "position_pct": 8.8,
       "regime": "RISK_OFF",
       "f_verdict": "NO",
       "f_why": "b",
       "f_terms": {
-        "a": -0.013,
-        "b": -0.779,
-        "c": 0.725,
-        "d": -0.014,
+        "a": -0.143,
+        "b": -1.405,
+        "c": 0.724,
+        "d": -0.035,
         "fe": null,
         "unknown": null
       },
-      "conf_raw": 47,
-      "conf_v2": 47
-    },
-    {
-      "asset": "MNT",
-      "price": 0.390939,
-      "score": -0.0,
-      "confidence": 40,
-      "reason": "MNT +6.4% (24h), +5.0% (7d) @ $0.390939. Ensemble score -0.0 (w\u00b7x + geo +0.01 + RISK_OFF).",
-      "class": "crypto",
-      "market": "crypto",
-      "coin_id": "mantle",
-      "name": "Mantle",
-      "info_url": "https://www.coingecko.com/en/coins/mantle",
-      "tradable": [],
-      "venues": [
-        "kraken"
-      ],
-      "tf_align": "2/5 timeframes agree",
-      "tf_vector": [
-        -0.329,
-        6.43,
-        4.985,
-        5.547,
-        -18.263
-      ],
-      "features": [
-        9.645,
-        0.0,
-        25.0,
-        -0.8,
-        -0.1,
-        0.643,
-        1.144,
-        0.429,
-        0.997,
-        1.0,
-        1.906,
-        1.0,
-        0.804,
-        1.994,
-        1.429,
-        1.072,
-        1.143,
-        0.893,
-        0.286,
-        1.286,
-        0.0,
-        -2.122
-      ],
-      "geo_edge": 0.005,
-      "econ_features": [
-        0.374,
-        0.0,
-        0.7,
-        5,
-        5,
-        0.0,
-        0.0,
-        null,
-        null,
-        null,
-        0.257,
-        0.25,
-        -0.329
-      ],
-      "thesis": {
-        "direction": "SHORT",
-        "bull_case": [
-          "strong 24h momentum (+6.4%)",
-          "trend alignment across timeframes",
-          "extreme fear \u2014 contrarian tailwind"
-        ],
-        "bear_case": [
-          "conditions favor caution, which helps shorts"
-        ],
-        "stop_loss": 0.416076,
-        "take_profit": 0.290393,
-        "risk_reward": 4.0,
-        "time_horizon": "1-5 days (swing)",
-        "entry_date": "2026-11-28",
-        "projected_exit": "2026-12-01",
-        "expected_return_pct": 25.72,
-        "max_loss_pct": 6.43
-      },
-      "position_pct": 9.1,
-      "regime": "RISK_OFF",
-      "f_verdict": "NO",
-      "f_why": "b",
-      "f_terms": {
-        "a": -0.007,
-        "b": -0.74,
-        "c": 0.725,
-        "d": -0.019,
-        "fe": null,
-        "unknown": null
-      },
-      "conf_raw": 50,
-      "calib_band": "50-59",
-      "conf_v2": 59
+      "conf_raw": 48,
+      "conf_v2": 48
     }
   ],
   "psychology": {
-    "fear_greed": 10,
-    "delta": -2,
+    "fear_greed": 11,
+    "delta": 1,
     "bias": 25,
     "notes": [
-      "Extreme fear (10) \u2014 capitulation zone, long bias",
+      "Extreme fear (11) \u2014 capitulation zone, long bias",
       "Weights: corrected 50%-rule weights (F t=13, graded -5.49 $/1k OOS vs current -10.92 $/1k)",
       "Conditions favor caution (74%) (fear, strong USD (dollar strength)) \u2014 Conditions favor caution: lean into shorts/hedges, demand stronger long signals",
       "Strong USD (JPY>155) \u2014 headwind for risk assets",
-      "Calibration: LLY 51%\u219241% (50-59: n=14, 7.1%); PG 51%\u219241% (50-59: n=14, 7.1%); NRR 51%\u219241% (50-59: n=14, 7.1%); SPY 50%\u219240% (50-59: n=14, 7.1%); DIA 50%\u219240% (50-59: n=14, 7.1%); XLF 50%\u219240% (50-59: n=14, 7.1%)"
+      "Calibration: PG 51%\u219241% (50-59: n=14, 7.1%); AUTO 50%\u219240% (50-59: n=14, 7.1%); LLY 51%\u219241% (50-59: n=14, 7.1%); NRR 51%\u219241% (50-59: n=14, 7.1%); SENT 50%\u219240% (50-59: n=14, 7.1%); GOMINING 50%\u219240% (50-59: n=14, 7.1%)"
     ]
   },
   "weights": [
@@ -1347,15 +1229,15 @@
   ],
   "weight_info": {
     "trained": true,
-    "samples": 1326,
+    "samples": 1306,
     "note": "corrected 50%-rule weights (F t=13, graded -5.49 $/1k OOS vs current -10.92 $/1k)"
   },
   "contracts_watch": [
     "$51.27B \u2192 HUMANA GOVERNMENT BUSINESS INC (Department of Defense)",
     "$48.06B \u2192 LOCKHEED MARTIN CORP [LMT] (Department of Energy)",
-    "$44.09B \u2192 NATIONAL TECHNOLOGY & ENGINEERING SOLUTIONS OF SANDIA, LLC (Department of Energy)",
+    "$44.20B \u2192 NATIONAL TECHNOLOGY & ENGINEERING SOLUTIONS OF SANDIA, LLC (Department of Energy)",
     "$42.97B \u2192 UT-BATTELLE LLC (Department of Energy)",
-    "$42.16B \u2192 LAWRENCE LIVERMORE NATIONAL SECURITY, LLC (Department of Energy)"
+    "$42.24B \u2192 LAWRENCE LIVERMORE NATIONAL SECURITY, LLC (Department of Energy)"
   ],
   "opportunities": [
     {
@@ -1955,16 +1837,16 @@
       "source": "Investing News Network"
     },
     {
-      "title": "Bitcoin on course to end seven-week losing streak while trailing stock rebound - CoinDesk",
-      "source": "CoinDesk"
-    },
-    {
       "title": "Bitcoin sell-off: Crypto is failing the 'digital gold' test again as it sinks with stocks - CNBC",
       "source": "CNBC"
     },
     {
-      "title": "4 ways to invest in cryptocurrency stocks - Britannica",
-      "source": "Britannica"
+      "title": "NYSE and Blockchain.com to explore selling tokenised stocks - Reuters",
+      "source": "Reuters"
+    },
+    {
+      "title": "Tech stocks and crypto crash against a perfect storm as \u2018Bloody Friday\u2019 sell-off shocks markets - Fast Company",
+      "source": "Fast Company"
     },
     {
       "title": "The AI notetaker that gets the hard words right",
@@ -2000,18 +1882,18 @@
   },
   "newsletter_flags": [],
   "track_record": {
-    "wins": 1008,
-    "losses": 1051,
-    "total": 2059,
-    "win_rate": 49.0
+    "wins": 1017,
+    "losses": 1067,
+    "total": 2084,
+    "win_rate": 48.8
   },
   "model_error": {
-    "sum_abs_err": 25510.466448848707,
-    "n": 1501,
-    "within_5pct": 400,
+    "sum_abs_err": 26037.334311763225,
+    "n": 1526,
+    "within_5pct": 402,
     "metric": "return_pct_v1",
-    "mae": 17.0,
-    "within_5pct_rate": 26.6
+    "mae": 17.06,
+    "within_5pct_rate": 26.3
   },
   "calibration": [
     {
@@ -2026,8 +1908,8 @@
     },
     {
       "band": "70-79",
-      "n": 58,
-      "win_rate": 62.1
+      "n": 48,
+      "win_rate": 66.7
     },
     {
       "band": "80+",
@@ -2039,8 +1921,8 @@
     {
       "direction": "LONG",
       "band": "50-59",
-      "n": 142,
-      "win_rate": 35.9
+      "n": 132,
+      "win_rate": 33.3
     },
     {
       "direction": "LONG",
@@ -2063,8 +1945,8 @@
     {
       "direction": "SHORT",
       "band": "50-59",
-      "n": 587,
-      "win_rate": 60.8
+      "n": 588,
+      "win_rate": 60.9
     },
     {
       "direction": "SHORT",
@@ -2081,14 +1963,14 @@
     {
       "direction": "SHORT",
       "band": "80+",
-      "n": 60,
-      "win_rate": 61.7
+      "n": 50,
+      "win_rate": 66.0
     },
     {
       "direction": null,
       "band": "50-59",
-      "n": 729,
-      "win_rate": 56.0
+      "n": 720,
+      "win_rate": 55.8
     },
     {
       "direction": null,
@@ -2105,8 +1987,8 @@
     {
       "direction": null,
       "band": "80+",
-      "n": 60,
-      "win_rate": 61.7
+      "n": 50,
+      "win_rate": 66.0
     }
   ],
   "regime": "RISK_OFF",
@@ -2114,16 +1996,16 @@
   "buy_pct": 26,
   "buy_text": "Conditions favor caution (74%)",
   "regime_v2": "RISK_OFF",
-  "buy_pct_v2": 38,
-  "buy_text_v2": "Mixed conditions (38% buy / 62% caution)",
+  "buy_pct_v2": 40,
+  "buy_text_v2": "Mixed conditions (40% buy / 60% caution)",
   "regime_v2_components": {
-    "score": -0.2421,
+    "score": -0.2093,
     "values": {
-      "fear_greed": -0.8,
+      "fear_greed": -0.78,
       "gold": 1.0,
-      "usd_jpy": -0.9522,
-      "btc_trend": -0.1624,
-      "breadth": -0.542,
+      "usd_jpy": -0.9518,
+      "btc_trend": -0.0213,
+      "breadth": -0.592,
       "macro": 0.5
     },
     "weights": {
@@ -2136,7 +2018,7 @@
     },
     "omitted": []
   },
-  "kelly_pct": 9.1,
+  "kelly_pct": 8.8,
   "macro": {
     "cpi": {
       "value": 337.476,
@@ -2228,15 +2110,26 @@
   "rates_carried": false,
   "rates_carried_from": null,
   "kalshi": {
-    "updated": "2026-11-28T23:07:57.359847+00:00",
+    "updated": "2026-11-29T04:41:27.397497+00:00",
     "watch": [
       {
-        "ticker": "KXETHD-26NOV2819-T999.99",
+        "ticker": "KXETHD-26NOV2900-T999.99",
         "series": "KXETHD",
         "lane": "crypto",
-        "title": "Ethereum price at Nov 28, 2026 at 7pm EST?",
+        "title": "Ethereum price at Nov 29, 2026 at 12am EST?",
         "sub": "$1,000 or above",
-        "close_time": "2026-11-29T00:00:00Z",
+        "close_time": "2026-11-29T05:00:00Z",
+        "mid": 0.995,
+        "model_p": null,
+        "first_mid": 0.995
+      },
+      {
+        "ticker": "KXETHD-26NOV2900-T994.99",
+        "series": "KXETHD",
+        "lane": "crypto",
+        "title": "Ethereum price at Nov 29, 2026 at 12am EST?",
+        "sub": "$995 or above",
+        "close_time": "2026-11-29T05:00:00Z",
         "mid": 0.995,
         "model_p": null,
         "first_mid": 0.995
@@ -2248,8 +2141,8 @@
         "title": "Bitcoin price on Nov 29, 2026?",
         "sub": "$59,500 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.455,
-        "model_p": 0.4624,
+        "mid": 0.405,
+        "model_p": 0.4066,
         "first_mid": 0.455
       },
       {
@@ -2259,8 +2152,8 @@
         "title": "Bitcoin price on Nov 29, 2026?",
         "sub": "$59,250 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.555,
-        "model_p": 0.5442,
+        "mid": 0.515,
+        "model_p": 0.5001,
         "first_mid": 0.555
       },
       {
@@ -2270,8 +2163,8 @@
         "title": "Bitcoin price on Nov 29, 2026?",
         "sub": "$59,750 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.345,
-        "model_p": 0.3824,
+        "mid": 0.305,
+        "model_p": 0.3185,
         "first_mid": 0.345
       },
       {
@@ -2281,8 +2174,8 @@
         "title": "Bitcoin price on Nov 29, 2026?",
         "sub": "$59,000 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.655,
-        "model_p": 0.6245,
+        "mid": 0.615,
+        "model_p": 0.5941,
         "first_mid": 0.655
       },
       {
@@ -2292,8 +2185,8 @@
         "title": "Bitcoin price on Nov 29, 2026?",
         "sub": "$60,000 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.265,
-        "model_p": 0.3075,
+        "mid": 0.225,
+        "model_p": 0.2399,
         "first_mid": 0.265
       },
       {
@@ -2303,8 +2196,8 @@
         "title": "Bitcoin price on Nov 29, 2026?",
         "sub": "$58,750 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.735,
-        "model_p": 0.7001,
+        "mid": 0.705,
+        "model_p": 0.6832,
         "first_mid": 0.735
       },
       {
@@ -2314,8 +2207,8 @@
         "title": "Bitcoin price on Nov 29, 2026?",
         "sub": "$60,250 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.195,
-        "model_p": 0.2401,
+        "mid": 0.155,
+        "model_p": 0.1735,
         "first_mid": 0.195
       },
       {
@@ -2325,8 +2218,8 @@
         "title": "Bitcoin price on Nov 29, 2026?",
         "sub": "$58,500 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.805,
-        "model_p": 0.7681,
+        "mid": 0.785,
+        "model_p": 0.7631,
         "first_mid": 0.805
       },
       {
@@ -2336,7 +2229,7 @@
         "title": "Ethereum price at Nov 29, 2026 at 5pm EST?",
         "sub": "$1,650 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.465,
+        "mid": 0.405,
         "model_p": null,
         "first_mid": 0.465
       },
@@ -2347,7 +2240,7 @@
         "title": "Ethereum price at Nov 29, 2026 at 5pm EST?",
         "sub": "$1,610 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.825,
+        "mid": 0.815,
         "model_p": null,
         "first_mid": 0.825
       },
@@ -2358,7 +2251,7 @@
         "title": "Ethereum price at Nov 29, 2026 at 5pm EST?",
         "sub": "$1,690 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.135,
+        "mid": 0.075,
         "model_p": null,
         "first_mid": 0.135
       },
@@ -2380,7 +2273,7 @@
         "title": "Ethereum price at Nov 29, 2026 at 5pm EST?",
         "sub": "$1,730 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.025,
+        "mid": 0.015,
         "model_p": null,
         "first_mid": 0.025
       },
@@ -2391,7 +2284,7 @@
         "title": "Ethereum price at Nov 29, 2026 at 5pm EST?",
         "sub": "$1,770 or above",
         "close_time": "2026-11-29T22:00:00Z",
-        "mid": 0.01,
+        "mid": 0.005,
         "model_p": null,
         "first_mid": 0.01
       },
@@ -2413,7 +2306,7 @@
         "title": "Bitcoin price on Dec 4, 2026?",
         "sub": "$64,000 or above",
         "close_time": "2026-12-04T22:00:00Z",
-        "mid": 0.125,
+        "mid": 0.135,
         "model_p": 0.1087,
         "first_mid": 0.155
       },
@@ -2457,7 +2350,7 @@
         "title": "Will the Federal Reserve Hike rates by 0bps at their December 2026 meeting?",
         "sub": "Fed maintains rate",
         "close_time": "2026-12-09T18:59:00Z",
-        "mid": 0.035,
+        "mid": 0.045,
         "model_p": null,
         "first_mid": 0.215
       },
@@ -2482,20 +2375,9 @@
         "mid": 0.005,
         "model_p": null,
         "first_mid": 0.015
-      },
-      {
-        "ticker": "KXCPICOREYOY-26NOV-T2.0",
-        "series": "KXCPICOREYOY",
-        "lane": "inflation",
-        "title": "Will the rate of core CPI inflation be above 2.0% for the year ending in November 2026?",
-        "sub": "Above 2.0%",
-        "close_time": "2026-12-10T13:25:00Z",
-        "mid": 0.995,
-        "model_p": null,
-        "first_mid": 0.985
       }
     ],
-    "watch_total": 94,
+    "watch_total": 95,
     "paper_open": [
       {
         "ticker": "KXBTCY-27JAN0100-B52500",
@@ -2513,7 +2395,7 @@
     ],
     "paper_stats": {
       "crowd_n": 381,
-      "crowd_brier": 0.0869,
+      "crowd_brier": 0.0867,
       "crowd_fav_accuracy": 86.9,
       "model_n": 19,
       "model_w": 12,
@@ -2521,6 +2403,17 @@
       "model_pnl": 672.65
     },
     "graded_recent": [
+      {
+        "kind": "crowd",
+        "ticker": "KXETHD-26NOV2819-T999.99",
+        "title": "Ethereum price at Nov 28, 2026 at 7pm EST?",
+        "series": "KXETHD",
+        "crowd_mid": 0.995,
+        "crowd_src": "first-seen",
+        "outcome": 1,
+        "brier": 0.0,
+        "settled": "2026-11-29T04:41:27.397497+00:00"
+      },
       {
         "kind": "crowd",
         "ticker": "KXETHD-26NOV2810-T964.99",
@@ -2597,17 +2490,6 @@
         "outcome": 1,
         "brier": 0.0,
         "settled": "2026-11-28T23:07:57.359847+00:00"
-      },
-      {
-        "kind": "crowd",
-        "ticker": "KXETHD-26NOV2810-T999.99",
-        "title": "Ethereum price at Nov 28, 2026 at 10am EST?",
-        "series": "KXETHD",
-        "crowd_mid": 0.995,
-        "crowd_src": "first-seen",
-        "outcome": 1,
-        "brier": 0.0,
-        "settled": "2026-11-28T23:07:57.359847+00:00"
       }
     ]
   },
@@ -2620,7 +2502,7 @@
       "price": 0,
       "confidence": 70,
       "reason": "Regime: \ud83d\udd34 Conditions favor caution \u2014 fear, strong USD (dollar strength).",
-      "timestamp": "2026-11-28T23:08:02.342482+00:00"
+      "timestamp": "2026-11-29T04:42:27.303006+00:00"
     },
     {
       "type": "CONTRACT",
@@ -2630,7 +2512,7 @@
       "confidence": 85,
       "asset_class": "contract",
       "reason": "$51.27B award \u2192 HUMANA GOVERNMENT BUSINESS INC (Department of Defense).",
-      "timestamp": "2026-11-28T23:08:02.342515+00:00"
+      "timestamp": "2026-11-29T04:42:27.303035+00:00"
     },
     {
       "type": "CONTRACT",
@@ -2640,17 +2522,17 @@
       "confidence": 85,
       "asset_class": "contract",
       "reason": "$48.06B award \u2192 LOCKHEED MARTIN CORP [LMT] (Department of Energy).",
-      "timestamp": "2026-11-28T23:08:02.342523+00:00"
+      "timestamp": "2026-11-29T04:42:27.303044+00:00"
     },
     {
       "type": "CONTRACT",
       "asset": "NATIONAL TECHNOLOGY & ENGINEERING SOLUTIONS OF SANDIA, LLC",
       "price": 0,
-      "award_billions": 44.09,
+      "award_billions": 44.2,
       "confidence": 85,
       "asset_class": "contract",
-      "reason": "$44.09B award \u2192 NATIONAL TECHNOLOGY & ENGINEERING SOLUTIONS OF SANDIA, LLC (Department of Energy).",
-      "timestamp": "2026-11-28T23:08:02.342532+00:00"
+      "reason": "$44.20B award \u2192 NATIONAL TECHNOLOGY & ENGINEERING SOLUTIONS OF SANDIA, LLC (Department of Energy).",
+      "timestamp": "2026-11-29T04:42:27.303053+00:00"
     }
   ],
   "long_term": {
