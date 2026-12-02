@@ -1899,7 +1899,8 @@ def think(data, history):
         calib_v2_rows = history.get('calibration_v2')
         if calib_v2_rows is None:
             calib_v2_rows = calibration_from_picks_v2(
-                history.get('picks', []), history.get('calibration_reset_at'))
+                history.get('picks', []), history.get('calibration_reset_at'),
+                history.get('calibration_cumulative'))
         calib_v2_applied = []
         for direction, plist in (('LONG', longs), ('SHORT', shorts)):
             for p in plist:
@@ -2081,7 +2082,64 @@ def _excluded_pick(p):
     return bool(p.get('excluded'))
 
 
-def calibration_from_picks(picks, reset_at=None):
+def _empty_calibration_cumulative():
+    """Zeroed cumulative calibration counters (see
+    _fold_calibration_cumulative). JSON-friendly keys so the counters
+    persist inside history.json alongside stats/error."""
+    return {
+        'v1': {b[0]: {'n': 0, 'wins': 0} for b in CONF_BANDS},
+        'v2': {f'{d}|{b[0]}': {'n': 0, 'wins': 0}
+               for d in ('LONG', 'SHORT') for b in CONF_BANDS},
+    }
+
+
+def _fold_calibration_cumulative(cumulative, picks, reset_at=None):
+    """Fold graded picks from runs about to roll off the 90-run history
+    cap into the cumulative calibration counters (2026-11-29 fix).
+
+    Calibration used to be rebuilt from the visible picks only, so band
+    counts evaporated as old runs trimmed (70-79: n=78 -> 48 in one
+    day, 2026-11-28/29) and the empirical rates whipsawed on the
+    shrinking window. stats/error already keep cumulative counters;
+    calibration now does the same: trimmed legs fold in exactly once
+    (the run leaves history['picks'] in the same remember() pass), and
+    the table builders add the counters to the visible-pick counts.
+    Excluded and ungraded picks never count; runs before a calibration
+    regime break are skipped, matching the builders."""
+    cum = cumulative or _empty_calibration_cumulative()
+    v1 = cum.setdefault('v1', {})
+    v2 = cum.setdefault('v2', {})
+    for run in picks or []:
+        if reset_at and run.get('date') and run['date'] < reset_at:
+            continue
+        for direction, lst in (('LONG', run.get('longs', [])),
+                               ('SHORT', run.get('shorts', []))):
+            for p in lst:
+                if _excluded_pick(p) or p.get('win') is None:
+                    continue
+                conf = p.get('confidence')
+                if conf is not None:
+                    label = next((b[0] for b in CONF_BANDS
+                                  if b[1] <= conf <= b[2]), None)
+                    if label is not None:
+                        c = v1.setdefault(label, {'n': 0, 'wins': 0})
+                        c['n'] += 1
+                        if p['win']:
+                            c['wins'] += 1
+                raw = p.get('conf_raw', conf)
+                if raw is not None:
+                    label = next((b[0] for b in CONF_BANDS
+                                  if b[1] <= raw <= b[2]), None)
+                    if label is not None:
+                        c = v2.setdefault(f'{direction}|{label}',
+                                          {'n': 0, 'wins': 0})
+                        c['n'] += 1
+                        if p['win']:
+                            c['wins'] += 1
+    return cum
+
+
+def calibration_from_picks(picks, reset_at=None, cumulative=None):
     """Bucket scored picks by stated confidence band and compare against
     realized win rate — "says 70-79% → actually wins X%". Excluded
     picks never count. Runs dated before reset_at (a calibration regime
@@ -2102,13 +2160,18 @@ def calibration_from_picks(picks, reset_at=None):
                     calib[label]['n'] += 1
                     if p['win']: calib[label]['wins'] += 1
                     break
+    if cumulative:
+        for label, c in (cumulative.get('v1') or {}).items():
+            if label in calib:
+                calib[label]['n'] += c.get('n') or 0
+                calib[label]['wins'] += c.get('wins') or 0
     return [
         {'band': label, 'n': c['n'],
          'win_rate': round(100 * c['wins'] / c['n'], 1) if c['n'] else None}
         for label, c in calib.items()]
 
 
-def calibration_from_picks_v2(picks, reset_at=None):
+def calibration_from_picks_v2(picks, reset_at=None, cumulative=None):
     """VE calibration table (design 2026-11-05): bucket scored picks by
     (direction, RAW band) using conf_raw — falling back to confidence
     for the pre-Oct-21 picks that lack conf_raw — plus pooled rows per
@@ -2141,6 +2204,17 @@ def calibration_from_picks_v2(picks, reset_at=None):
                     cells[(direction, label)]['wins'] += 1
                     pooled[label]['wins'] += 1
 
+    if cumulative:
+        for key, c in (cumulative.get('v2') or {}).items():
+            direction, _, label = key.partition('|')
+            cell = cells.get((direction, label))
+            if cell is None:
+                continue
+            cell['n'] += c.get('n') or 0
+            cell['wins'] += c.get('wins') or 0
+            pooled[label]['n'] += c.get('n') or 0
+            pooled[label]['wins'] += c.get('wins') or 0
+
     def row(c):
         return {'n': c['n'],
                 'win_rate': round(100 * c['wins'] / c['n'], 1) if c['n'] else None}
@@ -2166,6 +2240,7 @@ def reset_calibration_tables(history, reason):
     history['calibration_reset_at'] = now
     history.setdefault('corrections', []).append({
         'date': now, 'type': 'calibration_regime_break', 'reason': reason})
+    history['calibration_cumulative'] = _empty_calibration_cumulative()
     history['calibration'] = calibration_from_picks([])
     history['calibration_v2'] = calibration_from_picks_v2([])
     return history
@@ -2355,17 +2430,26 @@ def remember(data, signals):
         'fear_greed': signals['psychology']['fear_greed'],
         'regime': signals.get('regime'),
     })
-    # Keep last 90 runs
+    # Keep last 90 runs. Graded legs in the runs rolling off the cap
+    # fold into the cumulative calibration counters first, so the
+    # calibration tables stop evaporating with the trim (2026-11-29).
+    reset_at = history.get('calibration_reset_at')
+    if len(history['picks']) > 90:
+        dropped = history['picks'][:-90]
+        history['calibration_cumulative'] = _fold_calibration_cumulative(
+            history.get('calibration_cumulative'), dropped, reset_at)
     history['picks'] = history['picks'][-90:]
 
     s = stats
     s['win_rate'] = round(100 * s['wins'] / s['total'], 1) if s['total'] else None
     # Calibration: bucket scored picks by stated confidence band and compare
     # against realized win rate — "says 70-79% → actually wins X%"
-    reset_at = history.get('calibration_reset_at')
-    history['calibration'] = calibration_from_picks(history['picks'], reset_at)
+    cumulative = history.get('calibration_cumulative')
+    history['calibration'] = calibration_from_picks(
+        history['picks'], reset_at, cumulative)
     # VE shadow table: per-direction raw bands + pooled fallback rows.
-    history['calibration_v2'] = calibration_from_picks_v2(history['picks'], reset_at)
+    history['calibration_v2'] = calibration_from_picks_v2(
+        history['picks'], reset_at, cumulative)
     # Error summary: mean absolute error + % within the 5% target
     if err['n']:
         err['mae'] = round(err['sum_abs_err'] / err['n'], 2)

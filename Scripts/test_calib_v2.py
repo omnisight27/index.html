@@ -8,6 +8,7 @@ calibration tables when self-tune weights are promoted.
 
 Run: python3 -m pytest Scripts/test_calib_v2.py
 """
+import json
 import os
 import sys
 
@@ -154,3 +155,97 @@ def test_v1_table_unchanged_without_reset():
     # v1 buckets by STATED confidence (72 -> 70-79), both picks.
     assert band['70-79']['n'] == 2, band
     assert band['70-79']['win_rate'] == 50.0, band
+
+
+# --- Cumulative counters (2026-11-29): calibration evidence must not
+# evaporate when graded runs roll off the 90-run history cap. ---
+
+def test_cumulative_counters_merge_into_tables():
+    dropped = [{'date': '2026-10-24T15:05:34+00:00', 'scored': True,
+                'longs': [_pick('OLD', conf_raw=72, conf=72, win=True)],
+                'shorts': [_pick('OLD2', conf_raw=55, conf=55, win=False)]}]
+    cum = nexintel._fold_calibration_cumulative(None, dropped)
+    visible = [{'date': '2026-10-25T15:05:34+00:00', 'scored': True,
+                'longs': [_pick('NEW', conf_raw=72, conf=72, win=False)],
+                'shorts': []}]
+    v1 = {c['band']: c for c in
+          nexintel.calibration_from_picks(visible, cumulative=cum)}
+    assert v1['70-79']['n'] == 2, v1  # dropped win + visible loss
+    assert v1['70-79']['win_rate'] == 50.0, v1
+    assert v1['50-59']['n'] == 1, v1  # dropped short survives the trim
+    v2 = {(c['direction'], c['band']): c for c in
+          nexintel.calibration_from_picks_v2(visible, cumulative=cum)}
+    assert v2[('LONG', '70-79')]['n'] == 2, v2
+    assert v2[('SHORT', '50-59')]['n'] == 1, v2
+    assert v2[(None, '70-79')]['n'] == 2, v2  # pooled includes dropped
+
+
+def test_fold_skips_excluded_ungraded_and_pre_reset():
+    runs = [{'date': '2026-10-24T15:05:34+00:00', 'scored': True,
+             'longs': [_pick('FAKE', conf_raw=72, conf=72, win=True,
+                             excluded=True),
+                       {'asset': 'OPEN', 'confidence': 72, 'win': None}],
+             'shorts': []}]
+    cum = nexintel._fold_calibration_cumulative(None, runs)
+    assert cum['v1']['70-79']['n'] == 0, cum
+    assert cum['v2']['LONG|70-79']['n'] == 0, cum
+    # A run dated before the regime break never folds in.
+    cum2 = nexintel._fold_calibration_cumulative(
+        None, [{'date': '2026-10-24T15:05:34+00:00', 'scored': True,
+                'longs': [_pick('OLD', conf_raw=72, conf=72, win=True)],
+                'shorts': []}],
+        reset_at='2026-11-01T00:00:00+00:00')
+    assert cum2['v1']['70-79']['n'] == 0, cum2
+
+
+def test_reset_clears_cumulative_counters():
+    hist = {'picks': [], 'corrections': [],
+            'calibration_cumulative': nexintel._fold_calibration_cumulative(
+                None, [{'date': '2026-10-24T15:05:34+00:00',
+                        'scored': True,
+                        'longs': [_pick('OLD', conf_raw=72, conf=72,
+                                        win=True)],
+                        'shorts': []}])}
+    assert hist['calibration_cumulative']['v1']['70-79']['n'] == 1
+    nexintel.reset_calibration_tables(hist, 'test promotion')
+    assert hist['calibration_cumulative']['v1']['70-79']['n'] == 0, hist
+    assert hist['calibration_cumulative']['v2']['LONG|70-79']['n'] == 0, hist
+
+
+def test_remember_trim_keeps_calibration_evidence(tmp_path):
+    # 90 scored runs; only the oldest carries a graded pick. remember()
+    # appends run 91, the oldest rolls off the cap, and its leg must
+    # survive in the calibration tables via the cumulative counters —
+    # counted exactly once, and still there after another trim.
+    orig = nexintel.DATA_DIR
+    try:
+        runs = [{'date': '2026-10-01T00:00:00+00:00', 'scored': True,
+                 'longs': [_pick('OLD', conf_raw=72, conf=72, win=True)],
+                 'shorts': []}]
+        runs += [{'date': f'2026-10-02T00:{i:02d}:00+00:00',
+                  'scored': True, 'longs': [], 'shorts': []}
+                 for i in range(89)]
+        hist = {'picks': runs,
+                'stats': {'wins': 1, 'losses': 0, 'total': 1},
+                'error': {'sum_abs_err': 0.0, 'n': 0, 'within_5pct': 0,
+                          'metric': 'return_pct_v1'}}
+        (tmp_path / 'history.json').write_text(json.dumps(hist))
+        nexintel.DATA_DIR = str(tmp_path)
+        signals = {'longs': [], 'shorts': [],
+                   'psychology': {'fear_greed': 50}, 'regime': 'NEUTRAL'}
+        data = {'crypto': {}, 'stocks': {}}
+        out = nexintel.remember(data, signals)
+        assert len(out['picks']) == 90
+        assert out['calibration_cumulative']['v1']['70-79']['n'] == 1, out
+        band = {c['band']: c for c in out['calibration']}
+        assert band['70-79']['n'] == 1, band
+        assert band['70-79']['win_rate'] == 100.0, band
+        # Second pass trims an empty run: evidence neither evaporates
+        # nor double-counts.
+        (tmp_path / 'history.json').write_text(json.dumps(out))
+        out2 = nexintel.remember(data, signals)
+        band2 = {c['band']: c for c in out2['calibration']}
+        assert band2['70-79']['n'] == 1, band2
+        assert out2['calibration_cumulative']['v1']['70-79']['n'] == 1, out2
+    finally:
+        nexintel.DATA_DIR = orig
