@@ -2057,6 +2057,15 @@ def think(data, history):
         'regime': regime,
         'buy_pct': buy_pct,
         'buy_text': buy_text,
+        # Capital-protection gate (Nic 2026-12-02): the system previously
+        # only gated buys, so caution produced silence while holdings bled.
+        # When conditions favor caution, the call is PROTECT: move risk
+        # holdings to USDC. Nic executes; the system never places orders.
+        'protect_call': (
+            f'PROTECT — conditions favor caution ({100 - buy_pct}%): '
+            'move risk holdings to USDC until conditions favor buying again.'
+            if buy_pct <= 35 else None
+        ),
         'regime_v2': regime_v2,
         'buy_pct_v2': buy_pct_v2,
         'buy_text_v2': buy_text_v2,
