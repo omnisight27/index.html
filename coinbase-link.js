@@ -86,7 +86,7 @@
       status.textContent = 'Syncing from Coinbase…';
       api('GET', '/portfolio/coinbase').then(function (positions) {
         var n = window.OmniPortfolioSync.applyCoinbase(positions);
-        status.textContent = 'Synced ' + n + ' position' + (n === 1 ? '' : 's') + ' ✓ ' + new Date().toLocaleTimeString();
+        status.textContent = 'Coinbase synced — ' + n + ' position' + (n === 1 ? '' : 's') + ' updated ✓ ' + new Date().toLocaleTimeString();
       }).catch(function (e) { status.textContent = 'Sync failed: ' + e.message; });
     });
     function autoSync() {
@@ -105,7 +105,7 @@
         })
         .catch(function (e) {
           var statusEl = document.getElementById('cb-status');
-          if (statusEl) statusEl.textContent = 'Auto-sync failed: ' + e.message + ' — tap Sync from Coinbase.';
+          if (statusEl) statusEl.textContent = 'Coinbase sync needs attention: ' + e.message + ' — tap Sync from Coinbase.';
         });
     }
 

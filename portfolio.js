@@ -373,13 +373,15 @@
         ' <span class="hint">on positions with a cost entered</span></div>';
     }
 
+    var biggest = priced.slice().sort(function (a, b) { return b.value - a.value; })[0];
     summaryEl.innerHTML =
       '<div class="result-hero">' +
       '<div><span class="big">' + fmtMoney(c.total) + '</span></div>' +
-      '<div>total book value</div>' +
-      '<div style="margin-top:10px">' + esc(sentence) + '</div>' +
+      '<div>total value</div>' +
+      '<div style="margin-top:10px"><strong>Biggest holding:</strong> ' + esc(biggest.sym) + ' ' + fmtMoney(biggest.value) + ' (' + fmtPct(biggest.weight) + ')</div>' +
+      '<div style="margin-top:8px"><strong>What today suggests:</strong> ' + esc(sentence) + '</div>' +
       pnlHtml +
-      '<div class="hint" style="margin-top:10px">Framework for today: BTC ' + t.btcLow + '–' + t.btcHigh +
+      '<div class="hint" style="margin-top:10px">Plain check: BTC target ' + t.btcLow + '–' + t.btcHigh +
       '% · no single other asset over ' + t.altCap + '% · staked positions count in weights but are never flagged to trim.</div>' +
       '</div>';
 
@@ -410,14 +412,14 @@
     targetSlices.sort(function (a, b) { return b.weight - a.weight; });
 
     chartsEl.style.display = '';
-    drawDonut(document.getElementById('pf-pie-now'), nowSlices, fmtMoney(c.total), 'your book now');
-    drawDonut(document.getElementById('pf-pie-target'), targetSlices, 'BTC ' + fmtPct(c.btcTarget), 'framework target');
+    drawDonut(document.getElementById('pf-pie-now'), nowSlices, fmtMoney(c.total), 'what you have');
+    drawDonut(document.getElementById('pf-pie-target'), targetSlices, 'BTC ' + fmtPct(c.btcTarget), 'today suggests');
     drawBars(document.getElementById('pf-bars'), nowSlices);
     document.getElementById('pf-legend-now').innerHTML = legendHtml(nowSlices);
     document.getElementById('pf-legend-target').innerHTML = legendHtml(targetSlices);
 
     var anyLive = c.rows.some(function (r) { return r.price && r.price.source === 'live'; });
-    stampEl.textContent = (anyLive ? 'Live prices via CoinGecko' : 'No live prices loaded — manual/cost prices shown') +
+    stampEl.textContent = (anyLive ? 'Prices checked live' : 'No live prices loaded — manual/cost prices shown') +
       ' · conditions from NexIntel · ' + new Date().toLocaleTimeString();
   }
 

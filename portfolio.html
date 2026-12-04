@@ -32,13 +32,13 @@
 </header>
 
 <main class="container">
-  <h1>Portfolio Tracker</h1>
-  <p class="subtitle">Enter what you hold. We value it live and check every position against today's market conditions.</p>
+  <h1>Portfolio — what do I have?</h1>
+  <p class="subtitle">Your total, your biggest holding, your Coinbase sync state, and what today's conditions suggest.</p>
   <p class="hint">🔒 Private by design: holdings you type in live only in this browser, on this device. If you link Coinbase below, your read-only API key is stored encrypted on the OmniSight backend (never in this browser) — your holdings rows still stay on this device. Crypto prices come from CoinGecko — stocks have no live feed here, so type in a current price for those.</p>
   <p class="live-stamp" id="data-stamp"></p>
 
-  <section class="card">
-    <h2>Your Book vs Today's Conditions</h2>
+  <details class="pick-dropdown" open><summary>What I have now</summary><section class="card">
+    <h2>Your money vs today</h2>
     <div id="pf-summary"><p class="hint">Loading…</p></div>
     <div class="pf-charts" id="pf-charts" style="display:none">
       <div class="pf-chart-box">
@@ -47,7 +47,7 @@
         <div class="pf-legend" id="pf-legend-now"></div>
       </div>
       <div class="pf-chart-box">
-        <h3>What today's conditions suggest</h3>
+        <h3>What today suggests</h3>
         <canvas id="pf-pie-target" width="220" height="220"></canvas>
         <div class="pf-legend" id="pf-legend-target"></div>
       </div>
@@ -56,28 +56,28 @@
         <canvas id="pf-bars"></canvas>
       </div>
     </div>
-  </section>
+  </section></details>
 
-  <section class="card">
-    <h2>Link Coinbase</h2>
+  <details class="pick-dropdown" open><summary>Coinbase sync</summary><section class="card">
+    <h2>Coinbase sync</h2>
     <div id="cb-body"><p class="hint">Loading…</p></div>
-  </section>
+  </section></details>
 
-  <section class="card report">
-    <h2>Holdings at Live Prices</h2>
+  <details class="pick-dropdown"><summary>Holdings list</summary><section class="card report">
+    <h2>Holdings at live prices</h2>
     <div id="pf-table"><p class="hint">Loading prices…</p></div>
     <p class="live-stamp" id="pf-stamp"></p>
-  </section>
+  </section></details>
 
-  <section class="card">
-    <h2>Your Holdings</h2>
+  <details class="pick-dropdown"><summary>Edit holdings</summary><section class="card">
+    <h2>Edit holdings</h2>
     <div id="pf-list"></div>
     <button type="button" class="btn" id="pf-add">+ Add an asset</button>
     <button type="button" class="btn ghost" id="pf-sort">Sort by value ↓</button>
     <button type="button" class="btn ghost" id="pf-clear-dust">Remove $0 rows</button>
     <span class="live-stamp" id="pf-saved"></span>
     <p class="hint">Every change saves automatically. Avg cost is optional — add it to see profit/loss. Manual price overrides the live feed (use it for stocks &amp; ETFs).</p>
-  </section>
+  </section></details>
 
   <datalist id="pf-symbols">
     <option value="BTC"></option>
@@ -106,8 +106,8 @@
 <script src="config.js"></script>
 <script src="auth.js?v=3"></script>
 <script src="data-stamp.js"></script>
-<script src="portfolio.js?v=20261204a"></script>
-<script src="coinbase-link.js?v=20261204a"></script>
+<script src="portfolio.js?v=20261204c"></script>
+<script src="coinbase-link.js?v=20261204c"></script>
   <script src="ticker-tape.js?v=20261204b"></script>
 </body>
 </html>
