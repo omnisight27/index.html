@@ -19,7 +19,6 @@
       <a href="picks.html">Picks</a>
       <a href="alerts.html">Alerts</a>
       <a href="portfolio.html">Portfolio</a>
-      <a href="dashboard.html">Dashboard</a>
     </nav>
   </header>
 
@@ -29,7 +28,7 @@
     <p class="hero-sub">Built for you: what to do now, why, and what would change it — without reading the whole engine.</p>
     <div class="hero-cta">
       <a class="btn primary" href="picks.html">Today's Picks →</a>
-      <a class="btn ghost" href="dashboard.html">Open Dashboard</a>
+      <a class="btn ghost" href="#market-check">Market check</a>
     </div>
     <p class="hero-status"><span class="pulse-dot"></span><span id="hero-status">Loading live status…</span></p>
     <p class="live-stamp" id="data-stamp"></p>
@@ -54,7 +53,7 @@
         <p class="live-hint" id="hint-picks">Loading today's top pick…</p>
         <span class="card-arrow">See the picks →</span>
       </a>
-      <a class="card card-link journey" href="dashboard.html#foresight">
+      <a class="card card-link journey" href="#foresight">
         <div class="journey-icon">🔭</div>
         <h3>See what's coming</h3>
         <p>Government and budget signals that may matter later, summarized first.</p>
@@ -70,6 +69,65 @@
       </a>
     </div>
 
+    <section id="market-check" class="section" style="padding: 20px 0 0;">
+      <p class="eyebrow">Market check</p>
+      <h2>Why the answer says that</h2>
+      <p class="section-lead">The evidence in plain order: mood first, prices next, then the longer signals.</p>
+<section id="sentiment" class="section" style="padding: 0 0 40px;">
+      <h3>Market mood</h3>
+      <div class="card" style="text-align: center; max-width: 320px;">
+        <div id="sentiment-gauge"><p class="live-stamp">Loading sentiment…</p></div>
+      </div>
+      <details class="card" style="max-width: 640px; margin-top: 16px;">
+        <summary><strong>What is the Fear &amp; Greed gauge?</strong></summary>
+        <p>It measures crowd emotion on a 0–100 scale, blended from volatility, momentum, social media, surveys, and search trends.</p>
+        <p><strong>0–25 Extreme Fear</strong> — panic selling. Contrarians see opportunity: the crowd has given up, so downside is often exhausted.</p>
+        <p><strong>25–45 Fear</strong> — caution dominates. Good entries form here if the trend is intact.</p>
+        <p><strong>45–55 Neutral</strong> — no edge from sentiment. Follow price action.</p>
+        <p><strong>55–75 Greed</strong> — optimism builds. Ride winners but tighten stops.</p>
+        <p><strong>75–100 Extreme Greed</strong> — euphoria. The crowd is all-in, which means there's nobody left to buy. Time to trim.</p>
+        <p class="hint">NexIntel uses this as a contrarian input: extreme fear adds long bias, extreme greed adds short bias.</p>
+      </details>
+    </section>
+
+    <section id="live-markets" class="section" style="padding: 0 0 40px;">
+      <h3>Prices now</h3>
+      <div class="grid">
+        <div class="card"><h4>Loading…</h4><p>Fetching live prices.</p></div>
+      </div>
+      <p id="live-stamp" class="live-stamp"></p>
+    </section>
+
+    <section id="fed-commentary" class="section" style="padding: 0 0 40px;">
+      <h3>Fed notes</h3>
+      <div class="card">
+        <p class="live-stamp">St. Louis Fed "On the Economy" — economist analysis</p>
+        <div id="fed-articles"><p class="live-stamp">Loading…</p></div>
+      </div>
+    </section>
+
+    <section id="foresight" class="section" style="padding: 0 0 40px;">
+      <h3>What’s coming</h3>
+      <div class="card">
+        <p class="live-stamp">Public hints, not predictions.</p>
+        <details><summary>How Foresight works</summary><p class="live-stamp">Where long-term plans leak in public: Federal Register rulemaking, CBO budget analysis, government contracts, and Fed commentary — matched to the parts of your life they touch. These are hints from public sources, not predictions. The system earns trust by being right on the record over time.</p></details>
+        <div id="foresight-list"><p class="live-stamp">Loading foresight signals…</p></div>
+        <p class="live-stamp" id="foresight-stamp"></p>
+      </div>
+    </section>
+
+    <section id="quantum-lab" class="section" style="padding: 0 0 40px;">
+      <h3>Quantum test</h3>
+      <div class="card">
+        <p class="live-stamp">Simulated results only — no speedup claim.</p>
+        <details><summary>How Quantum Lab works</summary><p class="live-stamp">The quantum algorithms from the videos, run on a classical simulator and graded against the methods the engine already uses. No quantum hardware exists here — a simulated result is never a speedup claim. The lab proves the algorithms work and keeps the system ready for the day hardware can run them at scale.</p></details>
+        <div id="quantum-lab-list"><p class="live-stamp">Loading quantum lab results…</p></div>
+        <p class="live-stamp" id="quantum-lab-stamp"></p>
+      </div>
+    </section>
+
+      </section>
+
   </main>
 
   <footer class="footer">
@@ -84,5 +142,9 @@
   <script src="data-stamp.js"></script>
   <script src="home.js"></script>
   <script src="weather.js"></script>
+  <script src="foresight.js?v=20261204a"></script>
+  <script src="quantum-lab.js?v=20261204a"></script>
+  <script src="live-markets.js?v=20261204a"></script>
+  <script src="sentiment-gauge.js"></script>
 </body>
 </html>
