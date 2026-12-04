@@ -256,7 +256,8 @@
         }
         function head(label, k) {
           var arrow = sortKey === k ? (sortDir < 0 ? ' ↓' : ' ↑') : '';
-          return '<th data-sort="' + k + '" style="cursor:pointer" title="Tap to sort"><button type="button" class="btn-small" data-sort="' + k + '" style="width:100%;text-align:left">' + label + arrow + '</button></th>';
+          var aria = sortKey === k ? (sortDir < 0 ? 'descending' : 'ascending') : 'none';
+          return '<th data-sort="' + k + '" aria-sort="' + aria + '" style="cursor:pointer" title="Tap to sort; tap again to flip"><button type="button" class="btn-small" style="width:100%;text-align:left">' + label + arrow + '</button></th>';
         }
         function render() {
           var sorted = rows.slice().sort(function (a, b) {
@@ -272,9 +273,9 @@
               '</td><td>' + esc(r['Place of Performance State Code'] || '—') + '</td></tr>';
           });
           resultsEl.innerHTML = moneyFlowSummary(rows) + t + '</table>';
-          resultsEl.querySelectorAll('th[data-sort], button[data-sort]').forEach(function (b) {
-            b.addEventListener('click', function () {
-              var k = b.getAttribute('data-sort');
+          resultsEl.querySelectorAll('th[data-sort]').forEach(function (th) {
+            th.addEventListener('click', function () {
+              var k = th.getAttribute('data-sort');
               if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (k === 'amount' || k === 'date') ? -1 : 1; }
               render();
             });
