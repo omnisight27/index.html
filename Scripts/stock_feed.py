@@ -49,6 +49,13 @@ STOCK_UNIVERSE = [
     'NKE', 'ORCL', 'MRK',
 ]
 
+ETF_UNIVERSE = [
+    'SPY', 'QQQ', 'DIA', 'IWM', 'VOO', 'VTI', 'RSP', 'EFA', 'EEM', 'FXI', 'EWJ', 'INDA',
+    'XLK', 'XLF', 'XLE', 'XLV', 'XLI', 'XLU', 'XLP', 'XLY', 'XLRE', 'XLB', 'XLC', 'SMH', 'SOXX', 'XBI',
+    'TLT', 'IEF', 'SHY', 'LQD', 'HYG', 'AGG', 'GLD', 'SLV', 'GDX', 'USO', 'DBC', 'UUP',
+    'SCHD', 'VYM', 'QUAL', 'MTUM', 'USMV', 'VUG', 'VTV', 'IBIT', 'FBTC', 'ETHA', 'BITO', 'NRR',
+]
+
 STOCK_RECORD_CAP = 2000            # separate stock ledger cap
 STOCK_SCORE_MIN = 1.5              # |score| filter (crypto uses 3.0 — see header)
 STOCK_TOP_N = 5                    # top 5 each way join the book per run

@@ -833,7 +833,10 @@ def _proof_candidate(kind, asset, name, direction, plan, now, horizon_h,
         entry_out['regime'],
         confidence=src.get('confidence'), band=entry_out.get('band'),
         tradable=src.get('tradable'), news_flag=src.get('news_flag'),
-        chg_1h=src.get('chg_1h'), chg_24h=src.get('chg_24h'))
+        chg_1h=src.get('chg_1h'), chg_24h=src.get('chg_24h'),
+        volume_24h_usd=src.get('volume_24h_usd'),
+        market_cap=src.get('market_cap'),
+        data_age_min=src.get('data_age_min'))
     return entry_out
 
 def proof_record_new(record, candidates, now):
@@ -1587,7 +1590,7 @@ SHADOW_MCAP_FLOOR = 50_000_000      # shadow floor (Nic 2026-11-05);
 SHADOW_TAIL_END = 10000             # Phase 2: tail covers ranks 501-10,000
 SHADOW_TAIL_FIRST_PAGE = 5          # CoinGecko markets pages, 250/page
 SHADOW_TAIL_LAST_PAGE = 40          # page 40 = ranks 9,751-10,000
-SHADOW_TAIL_PAGES_PER_RUN = 2       # fresh tail pages per 30-min run
+SHADOW_TAIL_PAGES_PER_RUN = 4       # fresh tail pages per 30-min run
 SHADOW_TAIL_MIN_MCAP = 0            # no mcap floor at this depth;
                                     # data-quality guards instead
 SHADOW_RECORD_CAP = 2000            # separate shadow ledger cap
@@ -2530,7 +2533,9 @@ GATE_MIN_EVALUABLE = 4
 
 def proof_gate_checks(kind, direction, entry, take_profit, stop_loss,
                       regime, confidence=None, band=None, tradable=None,
-                      news_flag=None, chg_1h=None, chg_24h=None):
+                      news_flag=None, chg_1h=None, chg_24h=None,
+                      volume_24h_usd=None, market_cap=None,
+                      data_age_min=None):
     """The six parity checks for one candidate. True/False where the
     family's own fields decide, None where the field does not exist.
     Pure function — unit-tested."""
@@ -2571,6 +2576,26 @@ def proof_gate_checks(kind, direction, entry, take_profit, stop_loss,
             checks['plan_complete'] = bool(e > 0 and s < e < t)
     except (TypeError, ValueError):
         checks['plan_complete'] = False
+    # Institutional-style checks (only when the record carries the data):
+    # liquidity must be real, costs must clear the true-net floor, and
+    # the read must be fresh. Missing data stays None, never guessed.
+    try:
+        if volume_24h_usd is not None:
+            v = float(volume_24h_usd)
+            checks['liquidity_ok'] = v >= 1000000 or (market_cap and v / float(market_cap) >= 0.02)
+        else:
+            checks['liquidity_ok'] = None
+    except (TypeError, ValueError, ZeroDivisionError):
+        checks['liquidity_ok'] = None
+    try:
+        gate = evaluate_net_gate(entry, take_profit, stop_loss, direction=direction)
+        checks['cost_ok'] = bool(gate.get('passed'))
+    except Exception:
+        checks['cost_ok'] = None
+    try:
+        checks['freshness_ok'] = (float(data_age_min) <= 60) if data_age_min is not None else None
+    except (TypeError, ValueError):
+        checks['freshness_ok'] = None
     if regime in ('risk_on', 'neutral'):
         checks['regime_ok'] = True
     elif regime == 'risk_off':
@@ -2872,7 +2897,7 @@ def _scan_coin(c, charts_by_sym, fund_map, fund_hist, oi_hist, macro_snap,
                 'funding_score': _frow.get('score'),
                 'fund_hist': fund_hist, 'oi_hist': oi_hist,
                 'chg_1h': f.get('chg_1h'), 'now_ts': run_ts,
-                'coil_delta': _coil, 'macro_snap': macro_snap,
+                'coil_delta': _coil, 'macro_snap': macro_snap, 'volume_24h_usd': c.get('total_volume'), 'market_cap': c.get('market_cap'),
                 'btc_chg24': btc_chg24, 'fg_now': None,
             })
         except Exception as e:
@@ -3423,7 +3448,7 @@ def main():
             _slice, _tail_next = stock_feed.stock_tail_slice(
                 _tail, (prior_stock_tail_state or {}).get('next_offset', 0))
             stock_tail_state = {'next_offset': _tail_next}
-            _scan_syms = list(stock_feed.STOCK_UNIVERSE) + _slice
+            _scan_syms = list(dict.fromkeys(list(stock_feed.STOCK_UNIVERSE) + list(getattr(stock_feed, 'ETF_UNIVERSE', [])) + _slice))
             stock_diag['universe_size'] = len(_universe1000)
             stock_diag['universe_diag'] = _universe_diag
             stock_diag['tail_slice'] = \
@@ -3537,7 +3562,7 @@ def main():
                     'funding_score': _frow_m.get('score'),
                     'fund_hist': fund_hist, 'oi_hist': oi_hist,
                     'chg_1h': out.get('chg_1h'), 'now_ts': run_ts,
-                    'coil_delta': _coil_m, 'macro_snap': macro_snap,
+                    'coil_delta': _coil_m, 'macro_snap': macro_snap, 'volume_24h_usd': c.get('total_volume'), 'market_cap': c.get('market_cap'),
                     'btc_chg24': btc_chg24, 'fg_now': None,
                 })
                 out['econ'] = _econ_m

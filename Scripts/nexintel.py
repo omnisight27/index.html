@@ -25,12 +25,11 @@ CHECK_MODE = '--check' in sys.argv[1:]
 # Stock + ETF universe scored every run (Finnhub quotes). NRR + SCHD added
 # 2026-10-25 at Nic's request: NRR is the Bitwise NEAR ETF (trading since
 # 2026-09-29), SCHD the dividend ETF from the Oct 23 dividend lane.
-STOCK_SYMBOLS = ['SPY', 'QQQ', 'DIA', 'IWM',                      # indices
-                 'XLK', 'XLF', 'XLE', 'XLV', 'XLI', 'XLU', 'XLP', 'XLY', 'XLRE', 'XLB', 'XLC',  # sectors
-                 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'META', 'GOOGL', 'TSLA', 'AVGO', 'JPM',
-                 'V', 'MA', 'XOM', 'CVX', 'UNH', 'LLY', 'COST', 'HD', 'PG', 'JNJ', 'BAC',
-                 'CRM', 'ORCL', 'AMD', 'NFLX', 'DIS', 'INTC', 'COIN', 'MSTR', 'PLTR',  # mega-caps + crypto-adjacent
-                 'NRR', 'SCHD']  # crypto + dividend ETFs
+STOCK_SYMBOLS = ['SPY', 'QQQ', 'DIA', 'IWM', 'VOO', 'VTI', 'RSP', 'MDY', 'IJR', 'EFA', 'EEM', 'VEA', 'VWO', 'FXI', 'EWJ', 'EWZ', 'INDA',
+                 'XLK', 'XLF', 'XLE', 'XLV', 'XLI', 'XLU', 'XLP', 'XLY', 'XLRE', 'XLB', 'XLC', 'XBI', 'SMH', 'SOXX', 'IGV', 'KRE', 'XOP', 'GDX', 'SLV', 'GLD',
+                 'TLT', 'IEF', 'SHY', 'BIL', 'LQD', 'HYG', 'AGG', 'BND', 'TIP', 'DBC', 'USO', 'UNG', 'UUP', 'FXE',
+                 'SCHD', 'VYM', 'DVY', 'QUAL', 'MTUM', 'USMV', 'VUG', 'VTV', 'IWF', 'IWD', 'ARKK', 'IBIT', 'FBTC', 'ETHA', 'BITO', 'NRR',
+                 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'META', 'GOOGL', 'TSLA', 'AVGO', 'JPM', 'BRK-B', 'WMT', 'LLY', 'V', 'MA', 'XOM', 'CVX', 'UNH', 'COST', 'HD', 'PG', 'JNJ', 'BAC', 'ABBV', 'KO', 'PEP', 'MRK', 'ADBE', 'CRM', 'ORCL', 'AMD', 'NFLX', 'DIS', 'INTC', 'CSCO', 'ACN', 'MCD', 'ABT', 'TMO', 'WFC', 'GE', 'CAT', 'IBM', 'GS', 'MS', 'BLK', 'SCHW', 'AXP', 'LOW', 'TXN', 'QCOM', 'AMGN', 'HON', 'UNP', 'RTX', 'SPGI', 'BKNG', 'ISRG', 'ADI', 'VRTX', 'REGN', 'PANW', 'MU', 'LRCX', 'KLAC', 'AMAT', 'NOW', 'UBER', 'ABNB', 'SHOP', 'SQ', 'PYPL', 'COIN', 'MSTR', 'PLTR', 'HOOD', 'MARA', 'RIOT', 'CLSK']
 
 # Symbols that are cash, not trades — never picked (think()) and never
 # graded into the track record (remember()). Module-level so both paths
@@ -1570,7 +1569,7 @@ def think(data, history):
                 'funding_score': _frow.get('score'),
                 'fund_hist': _econ_fund_hist, 'now_ts': _econ_now,
                 'macro_snap': _econ_macro_snap,
-                'btc_chg24': btc_chg24, 'fg_now': fg_now,
+                'btc_chg24': btc_chg24, 'fg_now': fg_now, 'volume_24h_usd': info.get('volume_24h'), 'market_cap': info.get('market_cap'),
             })
             return [round(v, 3) if v is not None else None for v in vals]
         except Exception:

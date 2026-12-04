@@ -408,7 +408,7 @@ def test_tail_constants():
     assert intraday.SHADOW_TAIL_END == 10000
     assert intraday.SHADOW_TAIL_FIRST_PAGE == 5
     assert intraday.SHADOW_TAIL_LAST_PAGE == 40
-    assert intraday.SHADOW_TAIL_PAGES_PER_RUN == 2
+    assert intraday.SHADOW_TAIL_PAGES_PER_RUN == 4
     assert intraday.SHADOW_TAIL_MIN_MCAP == 0
 
 

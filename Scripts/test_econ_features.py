@@ -124,5 +124,7 @@ def test_feature_order_stable():
         'supply_dist', 'demand_dist', 'at_supply', 'at_demand',
         'fund_mom', 'oi_mom', 'coil_delta',
         'real_yield', 'fed_stance', 'liq_regime',
+        'liquidity_score', 'dollar_volume_log', 'spread_proxy',
+        'trend_strength', 'drawdown_from_high', 'volume_trend', 'gap_risk',
     ]
-    assert ef.N_ECON == len(ef.ECON_FEATURE_NAMES) == 13
+    assert ef.N_ECON == len(ef.ECON_FEATURE_NAMES) == 20

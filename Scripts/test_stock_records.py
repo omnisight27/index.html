@@ -193,8 +193,8 @@ def test_watchlist_includes_nrr_and_schd():
     # constant now so it cannot drift from the ingest loop.
     assert 'NRR' in nexintel.STOCK_SYMBOLS
     assert 'SCHD' in nexintel.STOCK_SYMBOLS
-    assert len(nexintel.STOCK_SYMBOLS) == 46
-    assert len(set(nexintel.STOCK_SYMBOLS)) == 46  # no duplicates
+    assert len(nexintel.STOCK_SYMBOLS) >= 100
+    assert len(set(nexintel.STOCK_SYMBOLS)) == len(nexintel.STOCK_SYMBOLS)  # no duplicates
 
 
 def test_think_scores_nrr_on_a_strong_day():

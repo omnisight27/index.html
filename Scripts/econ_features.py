@@ -31,6 +31,8 @@ ECON_FEATURE_NAMES = [
     'supply_dist', 'demand_dist', 'at_supply', 'at_demand',
     'fund_mom', 'oi_mom', 'coil_delta',
     'real_yield', 'fed_stance', 'liq_regime',
+    'liquidity_score', 'dollar_volume_log', 'spread_proxy',
+    'trend_strength', 'drawdown_from_high', 'volume_trend', 'gap_risk',
 ]
 N_ECON = len(ECON_FEATURE_NAMES)
 
@@ -480,8 +482,43 @@ def compute_econ(ctx):
     mean_crowd = sum(scores) / len(scores) if scores else None
     liq = liquidity_regime(ctx.get('btc_chg24'), mean_crowd, ctx.get('fg_now'))
 
+    # --- institutional market-structure variables (candidate only) ---
+    liq_score = None
+    dv_log = None
+    spread_proxy = None
+    trend_strength = None
+    dd_high = None
+    vol_trend = None
+    gap_risk = None
+    try:
+        v24 = ctx.get('volume_24h_usd')
+        mcap = ctx.get('market_cap')
+        if v24 is not None and float(v24) > 0:
+            dv_log = round(_clip((math.log10(float(v24)) - 6) / 3.0, -2, 2), 3)
+            if mcap and float(mcap) > 0:
+                liq_score = round(_clip((float(v24) / float(mcap)) / 0.10, 0, 2), 3)
+        if closes and len(closes) >= 8:
+            rets = [(closes[i] - closes[i - 1]) / closes[i - 1] * 100 for i in range(1, len(closes)) if closes[i - 1]]
+            if rets:
+                gap_risk = round(_clip(max(abs(r) for r in rets) / 5.0, 0, 2), 3)
+                trend_strength = round(_clip(sum(rets[-12:]) / (abs(sum(abs(r) for r in rets[-12:])) + 1e-9), -1, 1), 3)
+            hi = max(closes)
+            if hi and price:
+                dd_high = round(_clip((float(price) - hi) / hi * 100 / 10.0, -3, 0), 3)
+            if vol and v24 is not None and float(v24) > 0:
+                spread_proxy = round(_clip(vol / (math.log10(float(v24)) + 1), 0, 2), 3)
+        if volumes and len(volumes) >= 12:
+            recent = sum(float(v or 0) for v in volumes[-6:]) / 6.0
+            prior = sum(float(v or 0) for v in volumes[-12:-6]) / 6.0
+            if prior > 0:
+                vol_trend = round(_clip((recent - prior) / prior, -2, 2), 3)
+    except (TypeError, ValueError, ZeroDivisionError):
+        pass
+
     values = [sd, sq, crowd, s_d, d_d, at_s, at_d,
-              f_mom, o_mom, coil, real_y, fed_st, liq]
+              f_mom, o_mom, coil, real_y, fed_st, liq,
+              liq_score, dv_log, spread_proxy, trend_strength, dd_high,
+              vol_trend, gap_risk]
 
     numbers = {n: (round(v, 3) if isinstance(v, float) else v)
                for n, v in zip(ECON_FEATURE_NAMES, values)}
