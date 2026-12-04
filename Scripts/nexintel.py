@@ -1790,15 +1790,38 @@ def think(data, history):
 
     contracts = data.get('contracts', [])
     mega = [c for c in contracts if (c.get('Award Amount') or 0) > 500_000_000]
+    # Contract memory: remember awards already shown so repeats are labeled
+    # seen instead of looking new every run. Stored in data/ so the loop
+    # carries it forward across runs and devices.
+    _cm_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'contracts_memory.json')
+    try:
+        with open(_cm_path) as _f:
+            _cm = json.load(_f)
+    except Exception:
+        _cm = {'awards': {}}
+    _seen = _cm.get('awards') or {}
+    _now_iso = datetime.now(timezone.utc).isoformat()
     contract_notes = []
     for c in mega[:5]:
         name = c.get('Recipient Name', '?')
         ticker = recipient_ticker(name)
         tick_str = f' [{ticker}]' if ticker else ''
         _activity = c.get('Last Modified Date') or c.get('Start Date') or 'recent'
+        _aid = str(c.get('Award ID') or f"{name}|{_activity}|{c.get('Award Amount')}")
+        _is_new = _aid not in _seen
+        _seen[_aid] = {'first_seen': (_seen.get(_aid) or {}).get('first_seen') or _now_iso,
+                       'last_seen': _now_iso, 'recipient': name,
+                       'amount': c.get('Award Amount'), 'activity': _activity}
         contract_notes.append(
-            f"${c['Award Amount']/1e9:.2f}B → {name}{tick_str} ({c.get('Awarding Agency','?')}) · activity {_activity}"
+            f"{'NEW · ' if _is_new else 'SEEN · '}${c['Award Amount']/1e9:.2f}B → {name}{tick_str} ({c.get('Awarding Agency','?')}) · activity {_activity}"
         )
+    try:
+        _items = sorted(_seen.items(), key=lambda kv: kv[1].get('last_seen') or '', reverse=True)[:200]
+        os.makedirs(os.path.dirname(_cm_path), exist_ok=True)
+        with open(_cm_path, 'w') as _f:
+            json.dump({'awards': dict(_items), 'updated': _now_iso}, _f, indent=2)
+    except Exception:
+        pass
 
     longs.sort(key=lambda p: -p['score'])
     shorts.sort(key=lambda p: p['score'])
