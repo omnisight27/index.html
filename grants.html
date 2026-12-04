@@ -67,10 +67,11 @@
   <section id="pane-search" hidden>
     <div class="card">
       <h2>🔎 Find grants for your business</h2>
-      <p class="hint">Tell us what you're building and where — we'll match it against the grant database. Nothing you type leaves this browser.</p>
+      <p class="hint">Pull grants by state or county — for example, all Florida grants or Palm Beach County specifically. Business type is optional. Nothing you type leaves this browser.</p>
       <div class="search-row">
         <select id="gs-cat" aria-label="Business type"></select>
         <select id="gs-state" aria-label="State"></select>
+        <input id="gs-county" type="text" placeholder="County (e.g. Palm Beach)" aria-label="County">
         <select id="gs-entity" aria-label="Entity type">
           <option value="nonprofit">Nonprofit</option>
           <option value="forprofit">For-profit</option>
@@ -78,8 +79,10 @@
         </select>
         <button class="btn primary" id="gs-go" type="button">Search grants</button>
         <button class="btn" id="gs-clear" type="button">Clear search</button>
+        <button class="btn" id="gs-florida" type="button">All Florida</button>
+        <button class="btn" id="gs-palm-beach" type="button">Palm Beach County</button>
       </div>
-      <p class="hint" id="gs-status">Pick a business type to start.</p>
+      <p class="hint" id="gs-status">Pick a state or county to pull grants.</p>
       <div id="gs-results"></div>
     </div>
   </section>
@@ -92,7 +95,7 @@
 <script src="auth.js?v=3"></script>
 <script src="login-wall.js?v=3"></script>
 <script src="grants-data.js"></script>
-<script src="grants.js?v=20261204a"></script>
+<script src="grants.js?v=20261204b"></script>
 <script src="ticker-tape.js"></script>
 </body>
 </html>
