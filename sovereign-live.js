@@ -32,6 +32,11 @@
   }
   function fmtDate(iso) {
     if (!iso) return '—';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) {
+      var p = String(iso).split('-');
+      var d0 = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
+      return d0.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' });
+    }
     var d = new Date(iso);
     if (isNaN(d.getTime())) return String(iso);
     return d.toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' });
@@ -54,6 +59,105 @@
   }
 
   var counts = { opportunities: 0 };
+
+
+  // ---- Sovereign debt public ledger (Treasury Fiscal Data) ----
+  function fiscalURL(path, params) {
+    var qs = Object.keys(params || {}).map(function (k) {
+      return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+    }).join('&');
+    return 'https://api.fiscaldata.treasury.gov/services/api/fiscal_service/' + path + (qs ? '?' + qs : '');
+  }
+  function fetchFiscal(path, params) {
+    return fetch(fiscalURL(path, params)).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + path);
+      return r.json();
+    }).then(function (j) { return j.data || []; });
+  }
+  function moneyBig(n) {
+    if (n === null || n === undefined || isNaN(Number(n))) return '—';
+    var v = Number(n);
+    if (Math.abs(v) >= 1e12) return '$' + (v / 1e12).toFixed(3) + 'T';
+    if (Math.abs(v) >= 1e9) return '$' + (v / 1e9).toFixed(1) + 'B';
+    if (Math.abs(v) >= 1e6) return '$' + (v / 1e6).toFixed(1) + 'M';
+    return money(v);
+  }
+  function signedMoneyBig(n) {
+    if (n === null || n === undefined || isNaN(Number(n))) return '—';
+    return (Number(n) >= 0 ? '+' : '−') + moneyBig(Math.abs(Number(n)));
+  }
+  function pickMtsValue(row) {
+    if (!row) return null;
+    var keys = Object.keys(row);
+    var preferred = keys.filter(function (k) { return /current_month.*amt/i.test(k); });
+    var ordered = preferred.concat(keys.filter(function (k) { return /amt$/i.test(k); }));
+    for (var i = 0; i < ordered.length; i++) {
+      var v = Number(row[ordered[i]]);
+      if (!isNaN(v)) return v * 1000000; // MTS values are reported in millions
+    }
+    return null;
+  }
+  function renderSovereign(debtRows, rateRows, mtsRows) {
+    var cards = [];
+    var readParts = [];
+    var stamps = [];
+    var latestDebt = debtRows && debtRows[0];
+    if (latestDebt) {
+      var total = Number(latestDebt.tot_pub_debt_out_amt);
+      var held = Number(latestDebt.debt_held_public_amt);
+      var intra = Number(latestDebt.intragov_hold_amt);
+      var prev = debtRows[1] ? Number(debtRows[1].tot_pub_debt_out_amt) : null;
+      var old = debtRows[Math.min(29, debtRows.length - 1)];
+      var oldTotal = old ? Number(old.tot_pub_debt_out_amt) : null;
+      var days = old ? Math.max(1, Math.round((new Date(latestDebt.record_date) - new Date(old.record_date)) / 86400000)) : null;
+      var pace = (oldTotal !== null && days) ? (total - oldTotal) * 365 / days : null;
+      cards.push({ h: 'Total public debt', v: moneyBig(total), b: 'As of ' + fmtDate(latestDebt.record_date) + '. Change vs prior record: ' + signedMoneyBig(prev === null ? null : total - prev) + '.' });
+      cards.push({ h: 'Held by the public', v: moneyBig(held), b: 'Market-facing debt held outside the federal government. Share of total: ' + pct(total ? held / total * 100 : null, 1) + '.' });
+      cards.push({ h: 'Intragovernmental', v: moneyBig(intra), b: 'Government account holdings. Share of total: ' + pct(total ? intra / total * 100 : null, 1) + '.' });
+      cards.push({ h: 'Debt pace (estimate)', v: signedMoneyBig(pace) + '/yr', b: 'Estimate from the last ' + num(days) + ' days of Debt to the Penny. Pace is an observation, not a forecast.' });
+      stamps.push('Debt to the Penny as of ' + fmtDate(latestDebt.record_date));
+      readParts.push('Total public debt is ' + moneyBig(total) + ' as of ' + fmtDate(latestDebt.record_date) + '.');
+    }
+    if (rateRows && rateRows.length) {
+      var latestDate = rateRows[0].record_date;
+      var latestRates = rateRows.filter(function (r) { return r.record_date === latestDate; });
+      var totalRate = latestRates.filter(function (r) { return /total marketable|total interest-bearing/i.test(r.security_desc || ''); })[0] || latestRates[0];
+      var bills = latestRates.filter(function (r) { return /bills/i.test(r.security_desc || ''); })[0];
+      var notes = latestRates.filter(function (r) { return /notes/i.test(r.security_desc || ''); })[0];
+      var bonds = latestRates.filter(function (r) { return /bonds/i.test(r.security_desc || ''); })[0];
+      cards.push({ h: 'Average rate Treasury pays', v: pct(totalRate && totalRate.avg_interest_rate_amt, 3), b: (totalRate ? esc(totalRate.security_desc) : 'Average interest rate') + ' · as of ' + fmtDate(latestDate) + '. Bills ' + pct(bills && bills.avg_interest_rate_amt, 3) + ' · Notes ' + pct(notes && notes.avg_interest_rate_amt, 3) + ' · Bonds ' + pct(bonds && bonds.avg_interest_rate_amt, 3) + '.' });
+      stamps.push('Average interest rates as of ' + fmtDate(latestDate));
+      readParts.push('The average rate on the debt stock is ' + pct(totalRate && totalRate.avg_interest_rate_amt, 3) + ', so refinancing pressure depends on how much debt rolls into current market rates.');
+    }
+    if (mtsRows && mtsRows.length) {
+      var mtsDate = mtsRows[0].record_date;
+      var latestMts = mtsRows.filter(function (r) { return r.record_date === mtsDate; });
+      function findMts(re) { return latestMts.filter(function (r) { return re.test(r.classification_desc || r.line_nm || ''); })[0]; }
+      var receipts = pickMtsValue(findMts(/total receipts|receipts/i));
+      var outlays = pickMtsValue(findMts(/total outlays|outlays/i));
+      var deficit = pickMtsValue(findMts(/deficit|surplus/i));
+      if (deficit === null && receipts !== null && outlays !== null) deficit = outlays - receipts;
+      cards.push({ h: 'Latest monthly flow', v: deficit === null ? '—' : (deficit >= 0 ? 'Deficit ' : 'Surplus ') + moneyBig(Math.abs(deficit)), b: 'MTS as of ' + fmtDate(mtsDate) + '. Receipts ' + moneyBig(receipts) + ' · Outlays ' + moneyBig(outlays) + '.' });
+      stamps.push('Monthly Treasury Statement as of ' + fmtDate(mtsDate));
+      if (deficit !== null) readParts.push('The latest monthly flow shows a ' + (deficit >= 0 ? 'deficit' : 'surplus') + ' of ' + moneyBig(Math.abs(deficit)) + '.');
+    }
+    if (!cards.length) {
+      setHTML('sovereign-grid', '<div class="card"><p>Treasury Fiscal Data is unavailable right now — the panel shows the framework, not invented numbers.</p></div>');
+      setText('sovereign-read', 'No sovereign-debt read yet: the Treasury feed did not return usable rows.');
+      return;
+    }
+    setHTML('sovereign-grid', cards.map(function (c) {
+      return '<div class="card"><p class="num">' + esc(c.v) + '</p><h4>' + esc(c.h) + '</h4><p class="hint">' + c.b + '</p></div>';
+    }).join(''));
+    setText('sovereign-read', readParts.join(' ') + ' Next trigger: watch the next Debt to the Penny update, the next Monthly Treasury Statement, and whether market rates stay above the average rate on the existing debt stock.');
+    setText('sovereign-stamp', 'Source: U.S. Treasury Fiscal Data API · ' + stamps.join(' · ') + '. Values are public federal data; estimates are labeled as estimates.');
+  }
+  function loadSovereign() {
+    var debtP = fetchFiscal('v2/accounting/od/debt_to_penny', { fields: 'record_date,debt_held_public_amt,intragov_hold_amt,tot_pub_debt_out_amt', sort: '-record_date', 'page[size]': 30 }).catch(function () { return []; });
+    var rateP = fetchFiscal('v2/accounting/od/avg_interest_rates', { fields: 'record_date,security_type_desc,security_desc,avg_interest_rate_amt', sort: '-record_date', 'page[size]': 100 }).catch(function () { return []; });
+    var mtsP = fetchFiscal('v1/accounting/mts/mts_table_1', { sort: '-record_date', 'page[size]': 200 }).catch(function () { return []; });
+    Promise.all([debtP, rateP, mtsP]).then(function (rows) { renderSovereign(rows[0], rows[1], rows[2]); });
+  }
 
   // ---- Picks + contracts watch + fear/greed (latest.json) ----
   function renderLatest(d) {
@@ -310,6 +414,7 @@
     if (!settledDone) { settledDone = true; renderVault(); renderAssistant(); }
   }, 8000);
 
+  loadSovereign();
   fetchJSON('data/latest.json').then(function (d) { renderLatest(d); noteSettled(); }, function () {
     fail('opp-grid', 'Picks feed unavailable right now — the section shows the framework, not invented numbers.');
     noteSettled();

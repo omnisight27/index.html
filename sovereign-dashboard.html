@@ -80,6 +80,21 @@
     <p class="flow">User → Sovereign Dashboard → OmniSight Assistant → Engine Services → Knowledge Graph → Validation Layer</p>
     <p class="hint">Until the engine deploys, this page reads the live feed files directly — same files, same numbers, no engine in between yet. The engine's services take over at deployment.</p>
 
+
+    <section id="sovereign-debt" class="section" style="padding: 0 0 40px;">
+      <p class="eyebrow">Sovereign Debt — Public Ledger</p>
+      <h2>See the federal balance sheet.</h2>
+      <p class="section-lead">Understand first. Then decide. This panel reads Treasury Fiscal Data directly: total public debt, who holds it, the average rate Treasury pays, and the latest monthly receipts/outlays/deficit. Every number carries its source and as-of date.</p>
+      <div class="grid" id="sovereign-grid">
+        <div class="card"><p>Loading Treasury Fiscal Data…</p></div>
+      </div>
+      <div class="card" style="margin-top: 18px;">
+        <h4>What this means</h4>
+        <p id="sovereign-read">Loading the public-ledger read…</p>
+        <p class="hint" id="sovereign-stamp">Source: U.S. Treasury Fiscal Data API. If a feed fails, this section says so instead of showing a guess.</p>
+      </div>
+    </section>
+
     <section id="ledger" class="section" style="padding: 0 0 40px;">
       <p class="eyebrow">Complete Ledger</p>
       <h2>See the ledger.</h2>
@@ -245,6 +260,6 @@
   <script src="auth.js?v=3"></script>
   <script src="data-stamp.js"></script>
   <script src="grants-data.js"></script>
-  <script src="sovereign-live.js"></script>
+  <script src="sovereign-live.js?v=20261204a"></script>
 </body>
 </html>
