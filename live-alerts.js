@@ -114,6 +114,35 @@
     return alerts;
   }
 
+  function alertGroup(a) {
+    if (a.title.indexOf('Protect capital') > -1 || a.type === 'sell') return 'attention';
+    if (a.stale && (a.type === 'buy' || a.type === 'sell')) return 'attention';
+    return 'watch';
+  }
+
+  function feedFreshnessText() {
+    var generated = engineContext.latest && engineContext.latest.generated;
+    if (!generated) return 'Feed time not shown — treat alerts as watch only.';
+    var t = new Date(generated).getTime();
+    if (isNaN(t)) return 'Feed time not readable — treat alerts as watch only.';
+    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (mins <= 60) return 'Feed is fresh (' + mins + ' min old).';
+    return 'Feed is ' + mins + ' min old — treat prices as watch only until it refreshes.';
+  }
+
+  function makeSection(title, count, open) {
+    var sec = document.createElement('details');
+    sec.className = 'pick-dropdown alert-section';
+    if (open) sec.open = true;
+    var sum = document.createElement('summary');
+    sum.textContent = title + ' (' + count + ')';
+    sec.appendChild(sum);
+    var body = document.createElement('div');
+    body.className = 'alert-section-body';
+    sec.appendChild(body);
+    return { section: sec, body: body };
+  }
+
   function render(alerts) {
     var feed = document.querySelector('.alert-feed');
     if (!feed) return;
@@ -138,20 +167,35 @@
     }
 
     feed.innerHTML = '';
+    var attention = visible.filter(function (a) { return alertGroup(a) === 'attention'; });
+    var watch = visible.filter(function (a) { return alertGroup(a) === 'watch'; });
+    var summary = document.getElementById('alerts-summary');
+    if (summary) {
+      summary.innerHTML = '<div class="card"><p><strong>Needs attention:</strong> ' + attention.length +
+        ' · <strong>Watch only:</strong> ' + watch.length + '</p><p>' + feedFreshnessText() + '</p></div>';
+    }
     if (!visible.length) {
       if (!alerts.length) {
-        feed.innerHTML = '<div class="alert-card alert-hold"><h4>No alerts</h4><p>Nothing decision-changing right now.</p></div>';
+        feed.innerHTML = '<div class="alert-card alert-hold"><h4>No alerts need you</h4><p>Nothing decision-changing right now.</p></div>';
       } else {
         var selEngine = document.querySelector('.filters select');
         var engName = selEngine ? selEngine.value : '';
         var standbyMsg = '';
         if (engName === 'Commerce Radar') {
-          standbyMsg = '<p><strong>Commerce Radar is on standby</strong> — no free retail-demand data source exists yet. This engine will activate when a feed is connected.</p>';
+          standbyMsg = '<p><strong>Commerce Radar is on standby</strong> — no free retail-demand data source exists yet.</p>';
         }
         feed.innerHTML = '<div class="alert-card alert-hold"><h4>No alerts pass your filters</h4>' + standbyMsg +
           '<p>Loosen the confidence threshold or re-enable engines on the <a href="engines.html" style="color:var(--accent)">Engines</a> page.</p></div>';
       }
     }
+
+    var attentionSec = makeSection('Needs attention', attention.length, true);
+    var watchSec = makeSection('Watch only — not buy calls', watch.length, false);
+    feed.appendChild(attentionSec.section);
+    feed.appendChild(watchSec.section);
+    if (!attention.length) attentionSec.body.innerHTML = '<div class="alert-card alert-hold"><h4>Nothing needs you</h4><p>No protect or downside alert is active.</p></div>';
+    if (!watch.length) watchSec.body.innerHTML = '<div class="alert-card alert-hold"><h4>No watch cards</h4><p>Nothing is forming in this feed.</p></div>';
+
     visible.forEach(function (a) {
       var card = document.createElement('div');
       card.className = 'alert-card alert-' + a.type;
@@ -159,7 +203,7 @@
       var meaning = a.title.indexOf('Protect capital') > -1
         ? '<p><strong>What this means:</strong> protect capital first. No new buys until conditions improve.</p>'
         : a.type === 'buy'
-          ? '<p><strong>What this means:</strong> strength is showing, but this is not a buy call unless a fresh complete plan confirms it.</p>'
+          ? '<p><strong>What this means:</strong> strength is showing, but this is not a buy call unless Picks shows a fresh complete plan.</p>'
           : a.type === 'sell'
             ? '<p><strong>What this means:</strong> downside pressure is showing. Protect first; do not chase.</p>'
             : '<p><strong>What this means:</strong> watch only. No action unless a fresh decision alert replaces it.</p>';
@@ -171,28 +215,30 @@
         '<p><strong>Confidence:</strong> ' + a.confidence + '%</p>' +
         '<p>' + a.body + '</p></details>' +
         '<p class="timestamp">' + (a.stale ? 'Stale · ' : '') + a.time + '</p>';
-      feed.appendChild(card);
+      (alertGroup(a) === 'attention' ? attentionSec.body : watchSec.body).appendChild(card);
     });
 
     var represented = {};
     visible.forEach(function (a) {
       (a.engines || [a.engine]).forEach(function (e) { represented[e] = true; });
     });
+    var missingEngines = ENGINE_NAMES.filter(function (name) { return !represented[name]; });
+    var engineSec = makeSection('Engine check', ENGINE_NAMES.length, false);
+    feed.appendChild(engineSec.section);
     ENGINE_NAMES.forEach(function (name) {
-      if (represented[name]) return;
       var statusCard = document.createElement('div');
       statusCard.className = 'alert-card alert-hold engine-status';
       statusCard.setAttribute('data-engine', name);
       statusCard.innerHTML =
-        '<h4>' + name + ' — engine status</h4>' +
-        '<p><strong>What this means:</strong> this engine is accounted for; it has no separate decision alert in this feed.</p>' +
+        '<h4>' + name + '</h4>' +
+        '<p><strong>What this means:</strong> ' + (represented[name] ? 'this engine has a card above.' : 'this engine is accounted for; it has no separate decision alert.') + '</p>' +
         '<details class="card-details"><summary>Details</summary><p>' + engineStatus(name) + '</p></details>' +
         '<p class="timestamp">' + stamp() + '</p>';
-      feed.appendChild(statusCard);
+      engineSec.body.appendChild(statusCard);
     });
 
     var note = document.getElementById('alerts-stamp');
-    if (note) note.textContent = 'Live · generated ' + new Date().toLocaleTimeString();
+    if (note) note.textContent = 'Checked ' + new Date().toLocaleTimeString() + ' · ' + feedFreshnessText();
   }
 
   function wireFilter() {
@@ -204,16 +250,21 @@
       document.querySelectorAll('.alert-card').forEach(function (card) {
         if (card.classList.contains('filter-empty')) { card.remove(); return; }
         var engines = String(card.getAttribute('data-engine') || '').split('|');
-        var show = want === 'All Engines' || engines.indexOf(want) > -1;
+        var show = want === 'All engines' || want === 'All Engines' || engines.indexOf(want) > -1;
         card.style.display = show ? '' : 'none';
         if (show) shown++;
+      });
+      document.querySelectorAll('.alert-section').forEach(function (sec) {
+        var any = false;
+        sec.querySelectorAll('.alert-card').forEach(function (card) { if (card.style.display !== 'none') any = true; });
+        sec.style.display = any ? '' : 'none';
       });
       if (!shown) {
         var feed = document.querySelector('.alert-feed');
         if (feed) {
           var empty = document.createElement('div');
           empty.className = 'alert-card alert-hold filter-empty';
-          empty.innerHTML = '<h4>No ' + want + ' alerts right now</h4><p>This engine has no decision-changing alert in the current feed. Switch to All Engines to see the live decision cards.</p>';
+          empty.innerHTML = '<h4>No ' + want + ' alerts right now</h4><p>This engine has no decision-changing alert in the current feed. Switch to All engines to see the live decision cards.</p>';
           feed.appendChild(empty);
         }
       }

@@ -21,13 +21,14 @@
   </header>
 
   <main class="section">
-    <h2>AI Alert Feed</h2>
-    <p>Chronological feed of high‑confidence signals from all engines.</p>
+    <h2>Alerts — does anything need you?</h2>
+    <div class="card" style="max-width:760px;margin:12px 0 18px"><p><strong>Plain rule:</strong> only fresh, decision-changing alerts need attention. Watch cards are not buy calls. A buy needs a fresh complete plan on Picks.</p></div>
+    <div id="alerts-summary"><p class="live-stamp">Checking alerts…</p></div>
 
     <div class="filters">
-      <label>Filter by Engine:</label>
+      <label>Show engine:</label>
       <select>
-        <option>All Engines</option>
+        <option>All engines</option>
         <option>NexIntel</option>
         <option>Contract Intel</option>
         <option>Liquidity Engine</option>
@@ -39,7 +40,7 @@
     </div>
 
     <div class="alert-feed">
-      <div class="alert-card"><h4>Loading live alerts…</h4><p>Fetching market data.</p></div>
+      <div class="alert-card"><h4>Checking alerts…</h4><p>Reading the live feed.</p></div>
     </div>
     <p id="alerts-stamp" class="live-stamp"></p>
   </main>
@@ -49,7 +50,7 @@
   </footer>
   <script src="engine-config.js"></script>
   <script src="profile.js"></script>
-  <script src="live-alerts.js?v=20261204a"></script>
+  <script src="live-alerts.js?v=20261204c"></script>
   <script src="nav.js"></script>
   <script src="link-guard.js"></script>
   <script src="config.js"></script>
