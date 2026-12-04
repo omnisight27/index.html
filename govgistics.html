@@ -21,26 +21,27 @@
 </header>
 
 <main class="container">
-  <h1>Contract Intel</h1>
-  <p class="subtitle">Federal contract awards, the contracting pulse, and nonprofit opportunities — the government's own records, read for which way spending is heading.</p>
+  <h1>Contract Intel — what changed?</h1>
+  <p class="subtitle">New contract movement first. The same giant awards stay in the background unless something changes.</p>
 
   <section class="card" id="pulse-strip" style="display:none">
-    <h2>📡 Contracting Pulse — Which Way Is Spending Heading</h2>
+    <h2>What changed</h2>
     <div id="gv-pulse"></div>
     <p class="hint">Solicitations are a market-direction read, not a trade signal on their own. Individual contracts (a DOE gasket set, a DoD cooler) don't change a buy or sell call — the volume and the direction do.</p>
   </section>
 
   <section class="card" id="engine-strip" style="display:none">
-    <h2>🏆 Largest Awards — From the Engine</h2>
+    <h2>New since your last visit</h2>
     <div id="engine-awards"></div>
     <p class="hint" id="engine-stamp"></p>
   </section>
 
   <section class="card">
-    <h2>🔎 Live Awards Explorer</h2>
-    <p class="hint">Contract awards with activity in the last 90 days, largest first. Data goes straight from USASpending to your browser — nothing cached, nothing made up.</p>
+    <h2>Newest awards</h2>
+    <p class="hint">Newest contract activity first — not the same largest awards every day. Data goes straight from USASpending to your browser.</p>
     <div class="debt-grid">
       <input type="text" id="gv-keyword" placeholder="Keyword (e.g. aircraft, logistics)">
+      <select id="gv-window"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
       <select id="gv-agency">
         <option value="">All agencies</option>
         <option>Department of Defense</option>
@@ -75,7 +76,7 @@
   </section>
 
   <section class="card">
-    <h2>📋 SAM.gov Opportunities — Nonprofit Watch</h2>
+    <h2>Nonprofit watch</h2>
     <p>Federal solicitations a 501(c)(3) like NicNacs can actually pursue — used-merchandise retail, materials recovery, community and family services, vocational rehab. The engine checks one NAICS code per run (the SAM.gov key allows about 10 requests a day) and keeps 30 days of postings in the ledger, so the list builds over a few days.</p>
     <div id="gv-nonprofit"><p class="live-stamp">Loading the nonprofit watch…</p></div>
   </section>
@@ -86,7 +87,7 @@
   <script src="link-guard.js"></script>
 <script src="config.js"></script>
 <script src="auth.js?v=3"></script>
-<script src="govgistics.js"></script>
+<script src="govgistics.js?v=20261204c"></script>
   <script src="ticker-tape.js"></script>
 </body>
 </html>

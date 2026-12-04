@@ -29,8 +29,26 @@
     .then(function (d) {
       if (!d.contracts_watch || !d.contracts_watch.length) return;
       var strip = document.getElementById('engine-strip');
-      document.getElementById('engine-awards').innerHTML =
-        d.contracts_watch.map(function (c) { return '<p>· ' + esc(c) + '</p>'; }).join('');
+      var seenKey = 'omnisight_contracts_seen_v1';
+      var prev = [];
+      try { prev = JSON.parse(localStorage.getItem(seenKey) || '[]'); } catch (e) { prev = []; }
+      var fresh = d.contracts_watch.filter(function (c) { return prev.indexOf(c) < 0; });
+      var repeats = d.contracts_watch.filter(function (c) { return prev.indexOf(c) >= 0; });
+      var html = '';
+      if (!prev.length) {
+        html += '<p><strong>First check on this device:</strong> saving the current list so repeats can be hidden next time.</p>';
+        html += d.contracts_watch.map(function (c) { return '<p>· ' + esc(c) + '</p>'; }).join('');
+      } else if (fresh.length) {
+        html += fresh.map(function (c) { return '<p>· ' + esc(c) + '</p>'; }).join('');
+      } else {
+        html += '<p><strong>No new giant awards since your last visit.</strong> The same top awards are still there, so they are tucked below.</p>';
+      }
+      if (repeats.length) {
+        html += '<details class="card-details"><summary>Same as before (' + repeats.length + ')</summary>' +
+          repeats.map(function (c) { return '<p>· ' + esc(c) + '</p>'; }).join('') + '</details>';
+      }
+      document.getElementById('engine-awards').innerHTML = html;
+      try { localStorage.setItem(seenKey, JSON.stringify(d.contracts_watch)); } catch (e) {}
       var stamp = d.published_at || d.generated;
       if (stamp) {
         document.getElementById('engine-stamp').textContent =
@@ -48,7 +66,19 @@
     .then(function (r) { return r.json(); })
     .then(function (d) {
       var p = d.sam_pulse;
-      if (!p) return;
+      if (!p) {
+        return fetch('data/sam_pulse.json?_=' + Date.now()).then(function (r) { return r.json(); }).then(function (hist) {
+          if (!hist || !hist.length) return;
+          var latest = hist[hist.length - 1];
+          var target = new Date(latest.t).getTime() - 24 * 60 * 60 * 1000;
+          var prior = null;
+          hist.forEach(function (h) { if (new Date(h.t).getTime() <= target) prior = h; });
+          var pct = prior && prior.total ? Math.round((latest.total - prior.total) / prior.total * 100) : null;
+          var dir = pct == null ? '' : ' — volume ' + (pct > 2 ? 'rising' : pct < -2 ? 'cooling' : 'flat') + ' ' + Math.abs(pct) + '% vs yesterday';
+          document.getElementById('gv-pulse').innerHTML = '<p><strong>' + latest.total.toLocaleString() + ' solicitations posted in the last 7 days' + dir + '</strong></p><p class="live-stamp">Pulse from saved history — latest pulse point ' + new Date(latest.t).toLocaleString() + '.</p>';
+          document.getElementById('pulse-strip').style.display = 'block';
+        });
+      }
       var dir = '';
       if (p.direction === 'rising' || p.direction === 'cooling' || p.direction === 'flat') {
         dir = ' — volume ' + p.direction + (p.direction_pct != null ? ' ' + Math.abs(p.direction_pct) + '% vs yesterday' : '');
@@ -97,9 +127,10 @@
     var keyword = document.getElementById('gv-keyword').value.trim();
     var agency = document.getElementById('gv-agency').value;
     var state = document.getElementById('gv-state').value;
+    var win = parseInt((document.getElementById('gv-window') || {}).value || '7', 10);
 
     var filters = {
-      time_period: [{ start_date: isoDaysAgo(90), end_date: isoDaysAgo(0) }],
+      time_period: [{ start_date: isoDaysAgo(win), end_date: isoDaysAgo(0) }],
       award_type_codes: ['A', 'B', 'C', 'D']
     };
     if (keyword) filters.keywords = [keyword];
@@ -116,7 +147,7 @@
         filters: filters,
         fields: ['Award ID', 'Recipient Name', 'Award Amount', 'Start Date',
                  'Awarding Agency', 'Place of Performance State Code'],
-        page: 1, limit: 25, sort: 'Award Amount', order: 'desc'
+        page: 1, limit: 15, sort: 'Start Date', order: 'desc'
       })
     })
       .then(function (r) {
@@ -126,10 +157,10 @@
       .then(function (d) {
         var rows = (d && d.results) || [];
         if (!rows.length) {
-          statusEl.textContent = 'No awards match those filters in the last 90 days — try widening them.';
+          statusEl.textContent = 'No awards match those filters in the last ' + win + ' days — try widening them.';
           return;
         }
-        statusEl.textContent = 'Showing the ' + rows.length + ' largest matching contract awards (last 90 days of activity).';
+        statusEl.textContent = 'Showing the ' + rows.length + ' newest matching contract awards (last ' + win + ' days).';
         var t = '<table class="sched-table"><tr><th>Start date</th><th>Recipient</th><th>Agency</th><th>Amount</th><th>Place</th></tr>';
         rows.forEach(function (r) {
           t += '<tr><td>' + esc(r['Start Date'] || '—') + '</td><td>' + esc(r['Recipient Name'] || '—') +
