@@ -84,6 +84,15 @@
     stateSel.innerHTML = '<option value="">— State —</option>' +
       STATES.map(function (s) { return '<option value="' + s + '">' + s + '</option>'; }).join('');
     document.getElementById('gs-go').addEventListener('click', runSearch);
+    var clearBtn = document.getElementById('gs-clear');
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      catSel.value = '';
+      stateSel.value = '';
+      var ent = document.getElementById('gs-entity'); if (ent) ent.value = 'nonprofit';
+      document.getElementById('gs-results').innerHTML = '';
+      document.getElementById('gs-status').textContent = 'Search cleared. Pick a business type to start.';
+      catSel.focus();
+    });
   }
 
   function runSearch() {
