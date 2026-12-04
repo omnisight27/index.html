@@ -34,17 +34,17 @@
       if (!d) return;
       var chg = d.usd_24h_change || 0;
       var meta = COINS[id];
-      if (chg >= 3) {
+      if (chg >= 5) {
         alerts.push({
-          type: 'buy', engine: meta.engine,
+          type: 'buy', engine: meta.engine, asset: meta.symbol,
           title: meta.symbol + ' Momentum Surge',
           confidence: Math.min(95, 65 + Math.round(chg * 3)),
           body: meta.symbol + ' up ' + chg.toFixed(2) + '% in 24h to ' + fmt(d.usd) + '. Momentum building.',
           time: now
         });
-      } else if (chg <= -3) {
+      } else if (chg <= -5) {
         alerts.push({
-          type: 'sell', engine: meta.engine,
+          type: 'sell', engine: meta.engine, asset: meta.symbol,
           title: meta.symbol + ' Drawdown Alert',
           confidence: Math.min(95, 65 + Math.round(Math.abs(chg) * 3)),
           body: meta.symbol + ' down ' + Math.abs(chg).toFixed(2) + '% in 24h to ' + fmt(d.usd) + '. Downside pressure.',
@@ -56,7 +56,7 @@
     if (greed !== null) {
       if (greed <= 25) {
         alerts.push({
-          type: 'buy', engine: 'Macro Scope',
+          type: 'buy', engine: 'Macro Scope', asset: 'MARKET',
           title: 'Extreme Fear Reading',
           confidence: 82,
           body: 'Fear & Greed at ' + greed + ' — extreme fear. Historically a contrarian entry zone.',
@@ -64,31 +64,13 @@
         });
       } else if (greed >= 75) {
         alerts.push({
-          type: 'hold', engine: 'Macro Scope',
+          type: 'hold', engine: 'Macro Scope', asset: 'MARKET',
           title: 'Extreme Greed Warning',
           confidence: 78,
           body: 'Fear & Greed at ' + greed + ' — extreme greed. Consider trimming into strength.',
           time: now
         });
-      } else {
-        alerts.push({
-          type: 'hold', engine: 'Macro Scope',
-          title: 'Sentiment Neutral',
-          confidence: 60,
-          body: 'Fear & Greed at ' + greed + '. No sentiment extreme — trend-following conditions.',
-          time: now
-        });
       }
-    }
-
-    if (!alerts.length) {
-      alerts.push({
-        type: 'hold', engine: 'Crypto Pulse',
-        title: 'Markets Quiet',
-        confidence: 55,
-        body: 'No coin moved more than 3% in 24h. Watching for breakout.',
-        time: now
-      });
     }
 
     return alerts;
@@ -118,14 +100,18 @@
 
     feed.innerHTML = '';
     if (!visible.length) {
-      var selEngine = document.querySelector('.filters select');
-      var engName = selEngine ? selEngine.value : '';
-      var standbyMsg = '';
-      if (engName === 'Commerce Radar') {
-        standbyMsg = '<p><strong>Commerce Radar is on standby</strong> — no free retail-demand data source exists yet. This engine will activate when a feed is connected.</p>';
+      if (!alerts.length) {
+        feed.innerHTML = '<div class="alert-card alert-hold"><h4>No alerts</h4><p>Nothing decision-changing right now.</p></div>';
+      } else {
+        var selEngine = document.querySelector('.filters select');
+        var engName = selEngine ? selEngine.value : '';
+        var standbyMsg = '';
+        if (engName === 'Commerce Radar') {
+          standbyMsg = '<p><strong>Commerce Radar is on standby</strong> — no free retail-demand data source exists yet. This engine will activate when a feed is connected.</p>';
+        }
+        feed.innerHTML = '<div class="alert-card alert-hold"><h4>No alerts pass your filters</h4>' + standbyMsg +
+          '<p>Loosen the confidence threshold or re-enable engines on the <a href="engines.html" style="color:var(--accent)">Engines</a> page.</p></div>';
       }
-      feed.innerHTML = '<div class="alert-card alert-hold"><h4>No alerts pass your filters</h4>' + standbyMsg +
-        '<p>Loosen the confidence threshold or re-enable engines on the <a href="engines.html" style="color:var(--accent)">Engines</a> page.</p></div>';
     }
     visible.forEach(function (a) {
       var card = document.createElement('div');
@@ -136,7 +122,7 @@
         '<p><strong>Engine:</strong> ' + a.engine + '</p>' +
         '<p><strong>Confidence:</strong> ' + a.confidence + '%</p>' +
         '<p>' + a.body + '</p>' +
-        '<p class="timestamp">' + a.time + '</p>';
+        '<p class="timestamp">' + (a.stale ? 'Stale · ' : '') + a.time + '</p>';
       feed.appendChild(card);
     });
 
@@ -168,32 +154,70 @@
     // NexIntel model alerts (BUY/SELL from the prediction engine)
     var modelP = fetch('data/latest.json', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-      .then(function (d) { return d.alerts || []; })
-      .catch(function () { return []; });
+      .catch(function () { return {}; });
     Promise.all([pricesP, greedP, modelP]).then(function (res) {
       var alerts = buildAlerts(res[0], res[1]);
+      var latest = res[2] || {};
+      var modelAlerts = latest.alerts || [];
+      var generatedMs = latest.generated ? new Date(latest.generated).getTime() : NaN;
+      var feedStale = !isNaN(generatedMs) && (Date.now() - generatedMs > 24 * 60 * 60 * 1000);
+
+      function isFutureDeadline(ma) {
+        var raw = ma.deadline || ma.due_date || ma.response_deadline || ma.closes_at;
+        if (!raw) return false;
+        var t = new Date(raw).getTime();
+        return !isNaN(t) && t > Date.now();
+      }
+
+      function isDecisionAlert(ma) {
+        if (ma.type === 'BUY' || ma.type === 'SELL' || ma.type === 'REGIME_FLIP') return true;
+        if (ma.type === 'CONTRACT') return !ma.award_billions && isFutureDeadline(ma);
+        return false;
+      }
+
       // Prepend model alerts (highest priority) — map to engine by asset class
       var CLASS_TO_ENGINE = { 'crypto': 'Crypto Pulse', 'equity': 'Macro Scope',
         'contract': 'Contract Intel', 'macro': 'Liquidity Engine' };
-      res[2].forEach(function (ma) {
+      modelAlerts.filter(isDecisionAlert).forEach(function (ma) {
         var type = ma.type === 'BUY' ? 'buy' : ma.type === 'SELL' ? 'sell' : 'hold';
-        var eng = ma.type === 'REGIME' ? 'Macro Scope'
+        var eng = ma.type === 'REGIME_FLIP' ? 'Macro Scope'
           : ma.type === 'CONTRACT' ? 'Contract Intel'
           : ma.type === 'MACRO' ? 'Liquidity Engine'
           : (CLASS_TO_ENGINE[ma.asset_class] || 'NexIntel');
         var icon = ma.type === 'CONTRACT' ? '📋 ' : ma.type === 'MACRO' ? '💧 ' : '🤖 ';
-        // Plain-English titles for regime alerts (type/engine mapping unchanged)
-        var title = ma.type === 'REGIME' ? '🌡️ Market conditions'
-          : ma.type === 'REGIME_FLIP' ? '🔄 Market conditions changed'
+        var title = ma.type === 'REGIME_FLIP' ? '🔄 Market conditions changed'
           : icon + ma.type + ': ' + ma.asset;
+        var ts = ma.timestamp ? new Date(ma.timestamp).getTime() : generatedMs;
         alerts.unshift({
-          type: type, engine: eng,
+          type: type, engine: eng, asset: ma.asset,
           title: title,
           confidence: ma.confidence,
           body: ma.reason + ' <a href="picks.html" style="color:var(--accent)">See thesis →</a>',
-          time: new Date(ma.timestamp).toLocaleString()
+          time: new Date(ma.timestamp).toLocaleString(),
+          stale: feedStale || (!isNaN(ts) && Date.now() - ts > 24 * 60 * 60 * 1000)
         });
       });
+
+      if (latest.protect_call) {
+        alerts.unshift({
+          type: 'hold', engine: 'Macro Scope', asset: 'MARKET',
+          title: '🛡️ Protect capital',
+          confidence: 100,
+          body: latest.protect_call,
+          time: latest.generated ? new Date(latest.generated).toLocaleString() : stamp(),
+          stale: feedStale
+        });
+      }
+
+      var seen = {};
+      alerts = alerts.filter(function (a) {
+        var day = new Date().toISOString().slice(0, 10);
+        var key = String(a.asset || a.title || '').toUpperCase() + '|' + day;
+        if (seen[key]) return false;
+        seen[key] = true;
+        return true;
+      });
+
       render(alerts);
     });
   }
