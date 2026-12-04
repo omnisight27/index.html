@@ -117,8 +117,16 @@
       var card = document.createElement('div');
       card.className = 'alert-card alert-' + a.type;
       card.setAttribute('data-engine', a.engine);
+      var meaning = a.title.indexOf('Protect capital') > -1
+        ? '<p><strong>What this means:</strong> protect capital first. No new buys until conditions improve.</p>'
+        : a.type === 'buy'
+          ? '<p><strong>What this means:</strong> strength is showing, but this is not a buy call unless a fresh complete plan confirms it.</p>'
+          : a.type === 'sell'
+            ? '<p><strong>What this means:</strong> downside pressure is showing. Protect first; do not chase.</p>'
+            : '<p><strong>What this means:</strong> watch only. No action unless a fresh decision alert replaces it.</p>';
       card.innerHTML =
         '<h4>' + a.title + '</h4>' +
+        meaning +
         '<p><strong>Engine:</strong> ' + a.engine + '</p>' +
         '<p><strong>Confidence:</strong> ' + a.confidence + '%</p>' +
         '<p>' + a.body + '</p>' +

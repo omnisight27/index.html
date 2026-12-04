@@ -19,8 +19,11 @@
       else if (regime) parts.push(regime);
       if (fg !== undefined && fg !== null) parts.push('Fear & Greed ' + fg);
       if (!d.protect_call && topLong) parts.push('Top long: ' + topLong.asset + ' ' + topLong.confidence + '%');
-      if (parts.length) setText('hero-status', parts.join(' · '));
-      if (topLong) setText('hint-picks', 'Top long right now: ' + topLong.asset + ' at ' + topLong.confidence + '% confidence.');
+      if (parts.length) setText('hero-status', parts.join(' · ') + (d.protect_call ? ' · Meaning: protect capital first; no new buys.' : ''));
+      if (topLong) {
+        var topConf = (topLong.conf_raw !== undefined && topLong.conf_raw !== null) ? topLong.conf_raw : (topLong.confidence || 0);
+        setText('hint-picks', 'Top long right now: ' + topLong.asset + ' at ' + topLong.confidence + '% confidence. ' + (topConf >= 60 ? 'It cleared the model bar; still needs Queen B’s call.' : 'Not a buy yet — it has not cleared the 60% bar.'));
+      }
       var nF = (d.foresight && d.foresight.length) || 0;
       setText('hint-foresight', nF ? nF + ' long-horizon signals being tracked — newest first.' : 'Foresight is watching the Federal Register and CBO feeds.');
       if (d.protect_call) setText('hint-money', d.protect_call + (d.buy_text_v2 ? ' Regime v2 (shadow): ' + d.buy_text_v2 + '.' : ''));

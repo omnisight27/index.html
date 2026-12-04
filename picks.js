@@ -88,6 +88,17 @@
       '</div></div>';
   }
 
+  function pickMeaning(p, side) {
+    var conf = (p.conf_raw !== undefined && p.conf_raw !== null) ? p.conf_raw : (p.confidence || 0);
+    if (side === 'short') {
+      return '<p><strong>What this means:</strong> the model sees downside risk here. Treat it as a warning/short idea, not a buy. The bear case is the risk to respect.</p>';
+    }
+    if (conf >= 60) {
+      return '<p><strong>What this means:</strong> this cleared the model buy bar, but it is still paper-grade until Queen B calls it. Use the buy/sell/stop levels as the plan; if the stop breaks, the idea is wrong.</p>';
+    }
+    return '<p><strong>What this means:</strong> interesting, but not a buy yet. It needs stronger confirmation before money goes in.</p>';
+  }
+
   function pickCard(p, side) {
     var cls = side === 'long' ? 'alert-buy' : 'alert-sell';
     var t = p.thesis || {};
@@ -95,6 +106,7 @@
     var bear = (t.bear_case || []).map(function (b) { return '<li>' + b + '</li>'; }).join('');
     return '<div class="alert-card ' + cls + '" data-entry="' + p.price + '" data-target="' + (t.take_profit || 0) + '" data-stop="' + (t.stop_loss || 0) + '" data-exp-ret="' + (t.expected_return_pct || 0) + '" data-max-loss="' + (t.max_loss_pct || 0) + '">' +
       assetHeader(p, side) +
+      pickMeaning(p, side) +
       '<p><strong>Buy:</strong> ' + (t.entry_date || 'today') + ' @ $' + Number(p.price).toLocaleString() +
       ' &nbsp; <strong>Sell target:</strong> ' + (t.projected_exit || '—') + ' @ $' + (t.take_profit !== undefined ? Number(t.take_profit).toLocaleString() : '—') + '</p>' +
       '<p><strong>Stop:</strong> $' + (t.stop_loss !== undefined ? Number(t.stop_loss).toLocaleString() : '—') +
@@ -478,6 +490,16 @@
       runnerLine(plan);
   }
 
+  function verdictMeaning(v) {
+    if (v.verdict === 'BUY') {
+      return '<p><strong>What this means:</strong> it cleared the buy bar and has a plan. Still paper-grade until Queen B calls it. <strong>Next:</strong> follow the buy/sell/stop levels; if the stop breaks, exit the idea.</p>';
+    }
+    if (v.verdict === 'CLOSEST TO A BUY') {
+      return '<p><strong>What this means:</strong> not a buy yet. <strong>Next trigger:</strong> reach 60% confidence and 4 of 5 timeframes agreeing, with a fresh complete plan.</p>';
+    }
+    return '<p><strong>What this means:</strong> early sign only. <strong>Next trigger:</strong> fresh confirmation plus a complete buy/sell/stop plan.</p>';
+  }
+
   function verdictCard(v) {
     var badges = {
       'BUY': ['#10b981', '#ffffff'],
@@ -492,6 +514,7 @@
     return '<div class="alert-card ' + cls + '">' +
       '<h4><span style="background:' + b[0] + ';color:' + b[1] + ';padding:2px 10px;border-radius:999px;font-size:13px;vertical-align:middle">' + v.verdict + '</span> ' + v.asset + '</h4>' +
       '<p class="asset-sub">' + assetBadge(v) + nm + link + tradableBadge(v) + '</p>' +
+      verdictMeaning(v) +
       '<p>' + v.reason + '</p>' +
       planLine(v.plan) +
       detail + '</div>';
