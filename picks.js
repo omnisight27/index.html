@@ -88,26 +88,49 @@
       '</div></div>';
   }
 
-  function pickMeaning(p, side) {
+  function protectActive() {
+    return !!(lastSwing && (lastSwing.protect_call ||
+      (lastSwing.buy_pct !== undefined && lastSwing.buy_pct !== null && lastSwing.buy_pct <= 35)));
+  }
+
+  function longHoldReason(p) {
     var conf = (p.conf_raw !== undefined && p.conf_raw !== null) ? p.conf_raw : (p.confidence || 0);
+    if (protectActive()) return 'PROTECT is active — conditions favor caution, so no new buys.';
+    if (p.news_flag) return 'a news flag blocks it.';
+    if (!isTradable(p)) return 'it is not tradable on an approved venue.';
+    if (conf < 60) return conf + '% confidence is below the 60% buy bar.';
+    var agree = tfAgree(p);
+    if (agree === null || agree < 4) return 'it needs 4 of 5 timeframes agreeing.';
+    return 'it still needs Queen B’s call.';
+  }
+
+  function isCallableLong(p) {
+    var conf = (p.conf_raw !== undefined && p.conf_raw !== null) ? p.conf_raw : (p.confidence || 0);
+    var agree = tfAgree(p);
+    return !protectActive() && !p.news_flag && isTradable(p) && conf >= 60 && agree !== null && agree >= 4;
+  }
+
+  function pickMeaning(p, side) {
     if (side === 'short') {
       return '<p><strong>What this means:</strong> the model sees downside risk here. Treat it as a warning/short idea, not a buy. The bear case is the risk to respect.</p>';
     }
-    if (conf >= 60) {
+    if (isCallableLong(p)) {
       return '<p><strong>What this means:</strong> this cleared the model buy bar, but it is still paper-grade until Queen B calls it. Use the buy/sell/stop levels as the plan; if the stop breaks, the idea is wrong.</p>';
     }
-    return '<p><strong>What this means:</strong> interesting, but not a buy yet. It needs stronger confirmation before money goes in.</p>';
+    return '<p><strong>What this means:</strong> not a buy call — ' + longHoldReason(p) + ' The levels below are watch levels only.</p>';
   }
 
   function pickCard(p, side) {
-    var cls = side === 'long' ? 'alert-buy' : 'alert-sell';
+    var callable = side === 'long' && isCallableLong(p);
+    var cls = side === 'long' ? (callable ? 'alert-buy' : 'alert-hold') : 'alert-sell';
+    var entryLabel = side === 'short' ? 'Entry' : (callable ? 'Buy' : 'Watch entry');
     var t = p.thesis || {};
     var bull = (t.bull_case || []).map(function (b) { return '<li>' + b + '</li>'; }).join('');
     var bear = (t.bear_case || []).map(function (b) { return '<li>' + b + '</li>'; }).join('');
     return '<div class="alert-card ' + cls + '" data-entry="' + p.price + '" data-target="' + (t.take_profit || 0) + '" data-stop="' + (t.stop_loss || 0) + '" data-exp-ret="' + (t.expected_return_pct || 0) + '" data-max-loss="' + (t.max_loss_pct || 0) + '">' +
       assetHeader(p, side) +
       pickMeaning(p, side) +
-      '<p><strong>Buy:</strong> ' + (t.entry_date || 'today') + ' @ $' + Number(p.price).toLocaleString() +
+      '<p><strong>' + entryLabel + ':</strong> ' + (t.entry_date || 'today') + ' @ $' + Number(p.price).toLocaleString() +
       ' &nbsp; <strong>Sell target:</strong> ' + (t.projected_exit || '—') + ' @ $' + (t.take_profit !== undefined ? Number(t.take_profit).toLocaleString() : '—') + '</p>' +
       '<p><strong>Stop:</strong> $' + (t.stop_loss !== undefined ? Number(t.stop_loss).toLocaleString() : '—') +
       ' &nbsp; <strong>R:R</strong> ' + (t.risk_reward || '—') +
@@ -357,7 +380,8 @@
 
   function moverCard(m) {
     var up = m.direction === 'UP';
-    var cls = up ? 'alert-buy' : 'alert-sell';
+    var moverBuy = !protectActive() && m.plan && isTradable(m) && (m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15;
+    var cls = moverBuy ? 'alert-buy' : (up ? 'alert-hold' : 'alert-sell');
     var icon = up ? '🚀' : '📉';
     var nm = m.name && m.name !== m.asset ? ' <span class="asset-name">' + m.name + '</span>' : '';
     var link = m.info_url ? ' <a class="asset-link" href="' + m.info_url + '" target="_blank" rel="noopener">What is this? ↗</a>' : '';
@@ -375,7 +399,7 @@
     // one; a muted note line when it deliberately didn't (falling movers).
     var planLine = '';
     if (m.plan) {
-      planLine = '<p><strong>Buy</strong> ~$' + fmtPlanPrice(m.plan.entry) +
+      planLine = '<p><strong>' + (moverBuy ? 'Buy' : 'Watch entry') + '</strong> ~$' + fmtPlanPrice(m.plan.entry) +
         ' · 🎯 <strong>Sell target</strong> $' + fmtPlanPrice(m.plan.take_profit) +
         ' · 🛑 <strong>Stop</strong> $' + fmtPlanPrice(m.plan.stop_loss) +
         ' · <strong>Out by</strong> ' + fmtClockET(m.plan.exit_by) + '</p>' +
@@ -482,9 +506,9 @@
     return '';
   }
 
-  function planLine(plan) {
+  function planLine(plan, verdict) {
     if (!plan || plan.take_profit === undefined || plan.stop_loss === undefined) return '';
-    return '<p><strong>Buy</strong> ~$' + fmtPlanPrice(plan.entry) +
+    return '<p><strong>' + (verdict === 'BUY' ? 'Buy' : 'Watch entry') + '</strong> ~$' + fmtPlanPrice(plan.entry) +
       ' · 🎯 <strong>Sell target</strong> $' + fmtPlanPrice(plan.take_profit) +
       ' · 🛑 <strong>Stop</strong> $' + fmtPlanPrice(plan.stop_loss) +
       (plan.exit_by ? ' · <strong>Out by</strong> ' + fmtClockET(plan.exit_by) : '') + '</p>' +
@@ -517,7 +541,7 @@
       '<p class="asset-sub">' + assetBadge(v) + nm + link + tradableBadge(v) + '</p>' +
       verdictMeaning(v) +
       '<p>' + v.reason + '</p>' +
-      planLine(v.plan) +
+      planLine(v.plan, v.verdict) +
       detail + '</div>';
   }
 
@@ -526,6 +550,8 @@
     intra = intra || {};
     var seen = {};
     var buys = [], watching = [];
+    var protect = !!(swing.protect_call ||
+      (swing.buy_pct !== undefined && swing.buy_pct !== null && swing.buy_pct <= 35));
     var swingLongs = swing.longs || [];
     var intraLongs = (intra.longs || []).filter(function (s) { return !s.direction || s.direction === 'LONG'; });
     var movers = intra.movers || [];
@@ -552,7 +578,7 @@
     // selector already apply. An untradable asset that clears the
     // bar stays a mover/research card, never a BUY.
     intraLongs.forEach(function (s) {
-      if (barConf(s) >= 60 && isTradable(s) && !newsFlagged[s.asset]) {
+      if (!protect && barConf(s) >= 60 && isTradable(s) && !newsFlagged[s.asset]) {
         var t = s.thesis || {};
         push(buys, { verdict: 'BUY', asset: s.asset, name: s.name, info_url: s.info_url, 'class': s['class'], tradable: s.tradable,
           reason: 'Intraday signal at ' + barConf(s) + '% confidence — past the 60% buy bar.',
@@ -562,7 +588,7 @@
     });
     swingLongs.forEach(function (p) {
       var agree = tfAgree(p);
-      if (barConf(p) >= 60 && agree !== null && agree >= 4 && isTradable(p) && !newsFlagged[p.asset]) {
+      if (!protect && barConf(p) >= 60 && agree !== null && agree >= 4 && isTradable(p) && !newsFlagged[p.asset]) {
         var t = p.thesis || {};
         push(buys, { verdict: 'BUY', asset: p.asset, name: p.name, info_url: p.info_url, 'class': p['class'], tradable: p.tradable,
           reason: barConf(p) + '% confidence with ' + agree + ' of 5 timeframes agreeing — clears the buy bar.',
@@ -571,7 +597,7 @@
       }
     });
     movers.forEach(function (m) {
-      if (m.plan && isTradable(m) && (m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15) {
+      if (!protect && m.plan && isTradable(m) && (m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15) {
         push(buys, { verdict: 'BUY', asset: m.asset, name: m.name, info_url: m.info_url, 'class': m['class'], tradable: m.tradable,
           reason: 'Mover still climbing: +' + m.chg_24h + '% in 24h and +' + m.chg_1h + '% this hour, with a plan attached.',
           plan: m.plan, detail: detailFor(m.asset) });
@@ -600,7 +626,9 @@
             ' — the buy bar needs 4 of 5 agreeing.';
         }
         closest = { verdict: 'CLOSEST TO A BUY', asset: p.asset, name: p.name, info_url: p.info_url, 'class': p['class'], tradable: p.tradable,
-          reason: 'Closest thing to a buy right now: ' + gap,
+          reason: protect
+            ? 'Held by PROTECT — conditions favor caution, so this is not a buy call. Closest long: ' + gap
+            : 'Closest thing to a buy right now: ' + gap,
           plan: c.src === 'swing'
             ? { entry: p.price, take_profit: t.take_profit, stop_loss: t.stop_loss, exit_by: t.projected_exit }
             : (t.entry !== undefined ? { entry: t.entry, take_profit: t.take_profit, stop_loss: t.stop_loss, exit_by: t.exit_by } : null),
@@ -731,6 +759,9 @@
       .then(function (d) {
         // Freshness stamp: owned by loadIntraday() (unified data stamp) —
         // the old "Swing picks last ran" write here was consolidated away.
+        lastSwing = d;
+        (d.longs || []).forEach(function (p) { swingSides[p.asset] = 'long'; });
+        (d.shorts || []).forEach(function (p) { swingSides[p.asset] = 'short'; });
         var longs = document.getElementById('picks-longs');
         var longsAll = document.getElementById('picks-longs-all');
         if (longs) {
