@@ -164,14 +164,41 @@
           statusEl.textContent = 'No awards match those filters in the last ' + win + ' days — try widening them.';
           return;
         }
-        statusEl.textContent = 'Showing today\'s top matching contracts by recent activity (last ' + win + ' days, largest first).';
-        var t = '<table class="sched-table"><tr><th>Activity date</th><th>Recipient</th><th>Agency</th><th>Amount</th><th>Place</th></tr>';
-        rows.forEach(function (r) {
-          t += '<tr><td>' + esc(r['Last Modified Date'] || r['Start Date'] || '—') + '</td><td>' + esc(r['Recipient Name'] || '—') +
-            '</td><td>' + esc(r['Awarding Agency'] || '—') + '</td><td>' + money(r['Award Amount']) +
-            '</td><td>' + esc(r['Place of Performance State Code'] || '—') + '</td></tr>';
-        });
-        resultsEl.innerHTML = t + '</table>';
+        statusEl.textContent = 'Showing today\'s top matching contracts by recent activity (last ' + win + ' days). Tap a column to sort.';
+        var sortKey = 'amount', sortDir = -1;
+        function val(r, k) {
+          if (k === 'date') return r['Last Modified Date'] || r['Start Date'] || '';
+          if (k === 'amount') return Number(r['Award Amount'] || 0);
+          if (k === 'recipient') return r['Recipient Name'] || '';
+          if (k === 'agency') return r['Awarding Agency'] || '';
+          return r['Place of Performance State Code'] || '';
+        }
+        function head(label, k) {
+          var arrow = sortKey === k ? (sortDir < 0 ? ' ↓' : ' ↑') : '';
+          return '<th><button type="button" class="btn-small" data-sort="' + k + '">' + label + arrow + '</button></th>';
+        }
+        function render() {
+          var sorted = rows.slice().sort(function (a, b) {
+            var av = val(a, sortKey), bv = val(b, sortKey);
+            if (typeof av === 'number') return (av - bv) * sortDir;
+            return String(av).localeCompare(String(bv)) * sortDir;
+          });
+          var t = '<table class="sched-table"><tr>' + head('Activity date', 'date') + head('Recipient', 'recipient') + head('Agency', 'agency') + head('Amount', 'amount') + head('Place', 'place') + '</tr>';
+          sorted.forEach(function (r) {
+            t += '<tr><td>' + esc(r['Last Modified Date'] || r['Start Date'] || '—') + '</td><td>' + esc(r['Recipient Name'] || '—') +
+              '</td><td>' + esc(r['Awarding Agency'] || '—') + '</td><td>' + money(r['Award Amount']) +
+              '</td><td>' + esc(r['Place of Performance State Code'] || '—') + '</td></tr>';
+          });
+          resultsEl.innerHTML = t + '</table>';
+          resultsEl.querySelectorAll('[data-sort]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              var k = b.getAttribute('data-sort');
+              if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (k === 'amount' || k === 'date') ? -1 : 1; }
+              render();
+            });
+          });
+        }
+        render();
       })
       .catch(function () {
         statusEl.textContent = 'Feed unavailable right now — USASpending didn\'t answer. Try again in a minute.';
