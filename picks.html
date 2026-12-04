@@ -28,11 +28,11 @@
 
     <p><label style="cursor:pointer"><input type="checkbox" id="longs-only" style="transform:scale(1.3);margin-right:8px">Longs only (hide short signals)</label></p>
 
-    <div id="verdicts"><p class="live-stamp">Loading today's verdicts…</p></div>
+    <details class="pick-dropdown" open><summary>Today's answer</summary><div id="verdicts"><p class="live-stamp">Loading today's verdicts…</p></div></details>
 
-    <div id="cycle-pulse"><p class="live-stamp">Loading cycle pulse…</p></div>
+    <details class="pick-dropdown"><summary>Cycle check</summary><div id="cycle-pulse"><p class="live-stamp">Loading cycle pulse…</p></div></details>
 
-    <div id="cmi-pulse"><p class="live-stamp">Loading manipulation pulse…</p></div>
+    <details class="pick-dropdown"><summary>Manipulation check</summary><div id="cmi-pulse"><p class="live-stamp">Loading manipulation pulse…</p></div></details>
 
     <div class="tab-bar" id="picks-tabs">
       <button class="tab-btn active" data-tab="tradable">Can trade now</button>
@@ -41,29 +41,19 @@
     </div>
 
     <div id="tab-tradable">
-    <div id="movers-tradable"></div>
-    <div id="accum-tradable"></div>
-    <div id="watch-tradable"></div>
-    <h3>Fast moves <span class="live-stamp" id="intraday-stamp">(hourly)</span></h3>
-    <div class="grid" id="picks-intraday"><p class="live-stamp">Loading intraday…</p></div>
+    <details class="pick-dropdown"><summary>Movers and setups</summary><div id="movers-tradable"></div><div id="accum-tradable"></div><div id="watch-tradable"></div></details>
+    <details class="pick-dropdown"><summary>Fast moves <span class="live-stamp" id="intraday-stamp">(hourly)</span></summary><div class="grid" id="picks-intraday"><p class="live-stamp">Loading intraday…</p></div></details>
 
-    <h3>1–5 day trades <span class="live-stamp" id="swing-stamp">(updated through the day)</span></h3>
-    <div class="grid" id="picks-longs"></div>
+    <details class="pick-dropdown"><summary>1–5 day trades <span class="live-stamp" id="swing-stamp">(updated through the day)</span></summary><div class="grid" id="picks-longs"></div></details>
 
-    <h3 id="shorts-header">Downside warnings <span class="live-stamp">(not buys)</span></h3>
-    <div class="grid" id="picks-shorts"></div>
+    <details class="pick-dropdown"><summary id="shorts-header">Downside warnings <span class="live-stamp">(not buys)</span></summary><div class="grid" id="picks-shorts"></div></details>
     </div>
 
     <div id="tab-all" style="display:none">
-    <div id="movers-all"></div>
-    <div id="accum-all"></div>
-    <div id="watch-all"></div>
-    <h3>All fast moves</h3>
-    <div class="grid" id="picks-intraday-all"><p class="live-stamp">Loading…</p></div>
-    <h3>All 1–5 day trades</h3>
-    <div class="grid" id="picks-longs-all"></div>
-    <h3>All downside warnings</h3>
-    <div class="grid" id="picks-shorts-all"></div>
+    <details class="pick-dropdown"><summary>All movers and setups</summary><div id="movers-all"></div><div id="accum-all"></div><div id="watch-all"></div></details>
+    <details class="pick-dropdown"><summary>All fast moves</summary><div class="grid" id="picks-intraday-all"><p class="live-stamp">Loading…</p></div></details>
+    <details class="pick-dropdown"><summary>All 1–5 day trades</summary><div class="grid" id="picks-longs-all"></div></details>
+    <details class="pick-dropdown"><summary>All downside warnings</summary><div class="grid" id="picks-shorts-all"></div></details>
     </div>
 
     <div id="tab-how" style="display:none">
@@ -78,7 +68,7 @@
       </div>
     </div>
 
-    <div class="grid" style="margin-top: 40px;">
+    <details class="pick-dropdown" style="margin-top:24px"><summary>More checks</summary><div class="grid">
       <div class="card">
         <h3>Is it working?</h3>
         <div id="model-stats"><p class="live-stamp">Loading…</p></div>
@@ -95,7 +85,7 @@
         <h3>Government contracts</h3>
         <div id="contracts"><p class="live-stamp">Loading…</p></div>
       </div>
-    </div>
+    </div></details>
   </main>
 
   <footer class="footer">
