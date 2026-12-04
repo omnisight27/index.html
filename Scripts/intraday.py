@@ -656,6 +656,51 @@ def accum_reason(hist, vol_ratio, vol_q90, chg_1h, now):
                 round(drift, 2) if drift is not None else 0.0)
     return None
 
+def track_reason(hist, vol_ratio, vol_med, chg_1h, now):
+    """Stair-step track detector (Nic 2026-12-04, ZEC case): price is
+    already climbing in steps — higher lows, shallow pullbacks, last
+    price near the high — before it becomes a headline mover. Uses the
+    same hourly observation history as accumulation. Returns
+    (reason, vol_growth_pct, gain_pct) or None. This is a setup/track
+    flag only; it does not loosen any buy gate."""
+    if len(hist) < 4:
+        return None
+    def ts(o):
+        return datetime.fromisoformat(o['t'])
+    if (ts(hist[-1]) - ts(hist[0])).total_seconds() / 3600 < 3:
+        return None
+    prices = [o.get('price') or 0 for o in hist]
+    if not all(prices):
+        return None
+    first, last = prices[0], prices[-1]
+    gain = (last - first) / first * 100 if first else 0
+    if gain < 5:
+        return None
+    peak = prices[0]
+    max_dd = 0.0
+    ups = downs = 0
+    for i in range(1, len(prices)):
+        if prices[i] > prices[i - 1]:
+            ups += 1
+        elif prices[i] < prices[i - 1]:
+            downs += 1
+        peak = max(peak, prices[i])
+        if peak:
+            max_dd = max(max_dd, (peak - prices[i]) / peak * 100)
+    if last < max(prices) * 0.985:
+        return None
+    if max_dd > 3.5 or ups <= downs:
+        return None
+    if chg_1h is not None and chg_1h < 0:
+        return None
+    if vol_med != float('inf') and vol_ratio < vol_med:
+        return None
+    growth = 0.0
+    if hist[0].get('vol24h') and hist[-1].get('vol24h'):
+        growth = (hist[-1]['vol24h'] - hist[0]['vol24h']) / hist[0]['vol24h'] * 100
+    return (f"Track: stair-step higher lows, +{gain:.1f}% over {len(prices)} checks, pullbacks shallow"
+            " — track forming", round(growth, 1), round(gain, 2))
+
 def strong_day(chg24, chg1, vol_ratio, vol_med):
     """Strong-day watch predicate (pure function — unit-tested): a coin
     grinding >= 8% over 24h in steps — no single explosive hour — counts
@@ -3707,6 +3752,10 @@ def main():
         chg1 = c.get('price_change_percentage_1h_in_currency') or 0
         vol_ratio = (c.get('total_volume') or 0) / c['market_cap'] if c.get('market_cap') else 0
         res = accum_reason(new_history.get(sym) or [], vol_ratio, vol_q90, chg1, now_dt)
+        is_track = False
+        if not res:
+            res = track_reason(new_history.get(sym) or [], vol_ratio, vol_med, chg1, now_dt)
+            is_track = bool(res)
         if not res:
             continue
         reason, growth, drift = res
@@ -3718,6 +3767,7 @@ def main():
             'price_drift_pct': drift,
             'vol_ratio': _sig(vol_ratio),
             'watch_reason': reason,
+            'track': is_track,
         })
         # Trigger plan from the same sparkline vol map as mover plans
         # (median fallback included); plan stays None when no
@@ -3728,7 +3778,7 @@ def main():
                                      vol_by_id.get(c.get('id')) or median_vol,
                                      c.get('high_24h'))
         accum.append(a)
-    accum.sort(key=lambda a: (not a['tradable'], -a['vol_growth_pct']))
+    accum.sort(key=lambda a: (not a['tradable'], not a.get('track'), -a['vol_growth_pct']))
     accum = accum[:8]
     print(f'  Accumulation scan: {len(accum)} setting up')
 
