@@ -33,6 +33,9 @@ ECON_FEATURE_NAMES = [
     'real_yield', 'fed_stance', 'liq_regime',
     'liquidity_score', 'dollar_volume_log', 'spread_proxy',
     'trend_strength', 'drawdown_from_high', 'volume_trend', 'gap_risk',
+    'curve_slope', 'oil_pressure', 'labor_pressure', 'sentiment_pressure',
+    'money_growth', 'vix_pressure', 'credit_spread', 'dollar_pressure',
+    'fed_liquidity',
 ]
 N_ECON = len(ECON_FEATURE_NAMES)
 
@@ -286,7 +289,7 @@ def oi_acceleration(oi_hist, asset, now_ts):
 # FRED's official API needs a key Nic doesn't have. The keyless public chart
 # CSV is the same endpoint the Economy page fetches in-browser (economy.js),
 # so reusing it here adds no new credential and no new vendor.
-FRED_SERIES = ['DFF', 'DGS10', 'CPIAUCSL']
+FRED_SERIES = ['DFF', 'DGS10', 'DGS2', 'T10Y2Y', 'CPIAUCSL', 'DCOILWTICO', 'UNRATE', 'ICSA', 'UMCSENT', 'M2SL', 'VIXCLS', 'BAMLH0A0HYM2', 'DTWEXBGS', 'WALCL']
 FRED_URL = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id='
 
 
@@ -344,15 +347,14 @@ def refresh_macro_snapshot(prior):
         yoy = None
         if len(cpi) >= 13:
             yoy = (cpi[-1][1] / cpi[-13][1] - 1) * 100
-        return {
-            'asof': today,
-            'DFF': {'value': dff[-1][1], 'date': dff[-1][0],
-                    'd90': (dff[-1][1] - _val_near_date(dff, d90))
-                           if _val_near_date(dff, d90) is not None else None},
-            'DGS10': {'value': obs['DGS10'][-1][1], 'date': obs['DGS10'][-1][0]},
-            'CPIAUCSL': {'value': cpi[-1][1], 'date': cpi[-1][0],
-                         'yoy': round(yoy, 2) if yoy is not None else None},
-        }
+        snap = {'asof': today}
+        for sid, o in obs.items():
+            base = _val_near_date(o, d90)
+            snap[sid] = {'value': o[-1][1], 'date': o[-1][0],
+                         'd90': round(o[-1][1] - base, 4) if base is not None else None}
+        snap['CPIAUCSL'] = {'value': cpi[-1][1], 'date': cpi[-1][0],
+                            'yoy': round(yoy, 2) if yoy is not None else None}
+        return snap
     except Exception:
         return prior
 
@@ -481,6 +483,18 @@ def compute_econ(ctx):
                 pass
     mean_crowd = sum(scores) / len(scores) if scores else None
     liq = liquidity_regime(ctx.get('btc_chg24'), mean_crowd, ctx.get('fg_now'))
+    snap = ctx.get('macro_snap') or {}
+    def _sv(sid, key='value'):
+        return (snap.get(sid) or {}).get(key)
+    curve_slope = _clip(_sv('T10Y2Y'), -2, 2)
+    oil_pressure = _clip((_sv('DCOILWTICO', 'd90') or 0) / 20.0, -2, 2) if _sv('DCOILWTICO', 'd90') is not None else None
+    labor_pressure = _clip(((_sv('UNRATE', 'd90') or 0) * 2) + ((_sv('ICSA', 'd90') or 0) / 50000.0), -2, 2) if (_sv('UNRATE', 'd90') is not None or _sv('ICSA', 'd90') is not None) else None
+    sentiment_pressure = _clip((_sv('UMCSENT', 'd90') or 0) / 10.0, -2, 2) if _sv('UMCSENT', 'd90') is not None else None
+    money_growth = _clip((_sv('M2SL', 'd90') or 0) / 500.0, -2, 2) if _sv('M2SL', 'd90') is not None else None
+    vix_pressure = _clip(((_sv('VIXCLS') or 20) - 20) / 10.0, -2, 2) if _sv('VIXCLS') is not None else None
+    credit_spread = _clip((_sv('BAMLH0A0HYM2') or 0) / 2.0, 0, 3) if _sv('BAMLH0A0HYM2') is not None else None
+    dollar_pressure = _clip((_sv('DTWEXBGS', 'd90') or 0) / 5.0, -2, 2) if _sv('DTWEXBGS', 'd90') is not None else None
+    fed_liquidity = _clip((_sv('WALCL', 'd90') or 0) / 200000.0, -2, 2) if _sv('WALCL', 'd90') is not None else None
 
     # --- institutional market-structure variables (candidate only) ---
     liq_score = None
@@ -518,7 +532,9 @@ def compute_econ(ctx):
     values = [sd, sq, crowd, s_d, d_d, at_s, at_d,
               f_mom, o_mom, coil, real_y, fed_st, liq,
               liq_score, dv_log, spread_proxy, trend_strength, dd_high,
-              vol_trend, gap_risk]
+              vol_trend, gap_risk, curve_slope, oil_pressure,
+              labor_pressure, sentiment_pressure, money_growth,
+              vix_pressure, credit_spread, dollar_pressure, fed_liquidity]
 
     numbers = {n: (round(v, 3) if isinstance(v, float) else v)
                for n, v in zip(ECON_FEATURE_NAMES, values)}

@@ -101,7 +101,7 @@ def test_liquidity_regime_bounds():
 
 def test_compute_econ_fail_open():
     vals, disp = ef.compute_econ({})
-    assert len(vals) == ef.N_ECON == 13
+    assert len(vals) == ef.N_ECON
     assert disp['tags'] == []
     vals2, _ = ef.compute_econ(None)
     assert all(v is None or v == 0.0 for v in vals2)
@@ -112,7 +112,7 @@ def test_compute_econ_coil_passthrough_and_tags():
                                   'windows': {'r1h': 0.5, 'r24h': 6.0, 'r7d': 12.0,
                                               'r14d': 5.0, 'r30d': -3.0},
                                   'coil_delta': 0.3})
-    assert len(vals) == 13
+    assert len(vals) == ef.N_ECON
     assert vals[9] == 0.3, vals
     assert 'Coiling up' in disp['tags'], disp['tags']
     assert vals[0] is not None  # stop_dist from round numbers works coarse
@@ -126,5 +126,8 @@ def test_feature_order_stable():
         'real_yield', 'fed_stance', 'liq_regime',
         'liquidity_score', 'dollar_volume_log', 'spread_proxy',
         'trend_strength', 'drawdown_from_high', 'volume_trend', 'gap_risk',
+        'curve_slope', 'oil_pressure', 'labor_pressure', 'sentiment_pressure',
+        'money_growth', 'vix_pressure', 'credit_spread', 'dollar_pressure',
+        'fed_liquidity',
     ]
-    assert ef.N_ECON == len(ef.ECON_FEATURE_NAMES) == 20
+    assert ef.N_ECON == len(ef.ECON_FEATURE_NAMES) == 29
