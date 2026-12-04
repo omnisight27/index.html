@@ -80,11 +80,20 @@
           if (d && window.nxStampInto) window.nxStampInto(document.getElementById('data-stamp'), d);
           var arts = d && d.fed_commentary;
           if (arts && arts.length) {
-            fedEl.innerHTML = arts.map(function (a) {
-              var link = a.link ? ' <a href="' + a.link + '" target="_blank" rel="noopener">read →</a>' : '';
-              return '<p>· <strong>' + a.title + '</strong><br><span class="live-stamp">' +
-                a.date + link + '</span></p>';
+            var titles = arts.map(function (a) { return String(a.title || '').toLowerCase(); }).join(' ');
+            var themes = [];
+            if (/tokenized|digital|fednow|payment/.test(titles)) themes.push('tokenized assets and payment rails are moving into the financial system');
+            if (/ai|hyperscaler|investment boom/.test(titles)) themes.push('AI build-out financing is a major market force');
+            if (/consumer confidence|spending/.test(titles)) themes.push('consumer confidence is being tested as a spending signal');
+            if (/money supply|inflation/.test(titles)) themes.push('money-supply growth still matters for inflation, with limits');
+            if (/treasury|yield|buyback/.test(titles)) themes.push('Treasury market mechanics can move yields at the margin');
+            if (/shipping|satellite|disruption/.test(titles)) themes.push('shipping disruption is being measured with newer data');
+            if (!themes.length) themes.push('the latest Fed analysis is focused on market structure, spending, and inflation signals');
+            var summary = 'Summary: ' + themes.slice(0, 3).join('; ') + '. For OmniSight, treat this as background pressure on liquidity and risk appetite, not a buy signal by itself.';
+            var links = arts.map(function (a) {
+              return '<li><a href="' + a.link + '" target="_blank" rel="noopener">' + a.title + '</a> <span class="live-stamp">' + a.date + '</span></li>';
             }).join('');
+            fedEl.innerHTML = '<p>' + summary + '</p><details class="card-details"><summary>Read the articles</summary><ul>' + links + '</ul></details>';
           } else {
             fedEl.innerHTML = '<p class="live-stamp">No Fed commentary in this run.</p>';
           }

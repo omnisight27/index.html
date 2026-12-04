@@ -37,17 +37,23 @@
           'the next engine run checks the Federal Register and the CBO again.</p>';
         return;
       }
-      list.innerHTML = signals.map(function (s) {
+      var byLens = {};
+      signals.forEach(function (s) { byLens[s.lens] = (byLens[s.lens] || 0) + 1; });
+      var lensText = Object.keys(byLens).sort(function (a, b) { return byLens[b] - byLens[a]; })
+        .map(function (lens) { return (LENS_EMOJI[lens] || '🔭') + ' ' + lens + ' (' + byLens[lens] + ')'; }).join(' · ');
+      var sources = {};
+      signals.forEach(function (s) { sources[s.source] = (sources[s.source] || 0) + 1; });
+      var sourceText = Object.keys(sources).map(function (src) { return src + ' ' + sources[src]; }).join(' · ');
+      var summary = '<p><strong>Summary:</strong> ' + signals.length + ' public signals are being tracked. Main lanes: ' + esc(lensText) + '. Sources: ' + esc(sourceText) + '. Treat these as early hints to watch, not predictions or buy signals.</p>';
+      var links = signals.map(function (s) {
         var emoji = LENS_EMOJI[s.lens] || '🔭';
         var title = s.url
           ? '<a class="asset-link" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + ' ↗</a>'
           : esc(s.title);
-        return '<p><strong>' + emoji + ' ' + esc(s.lens) + '</strong> — ' + title +
-          '<br><span class="live-stamp">' + esc(s.source) +
-          (s.agency && s.agency !== '?' ? ' · ' + esc(s.agency) : '') +
-          (s.date ? ' · ' + esc(s.date) : '') + '</span>' +
-          (s.why ? '<br>' + esc(s.why) : '') + '</p>';
+        return '<li><strong>' + emoji + ' ' + esc(s.lens) + '</strong> — ' + title +
+          ' <span class="live-stamp">' + esc(s.source) + (s.date ? ' · ' + esc(s.date) : '') + '</span></li>';
       }).join('');
+      list.innerHTML = summary + '<details class="card-details"><summary>Read the signals</summary><ul>' + links + '</ul></details>';
     })
     .catch(function () {
       document.getElementById('foresight-list').innerHTML =
