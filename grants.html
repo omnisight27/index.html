@@ -47,7 +47,7 @@
 
 <main class="container" id="walled-content" hidden>
   <h1>Grants</h1>
-  <p class="subtitle">Money on the table — for NicNacs and for anyone. Grants sit alongside Contract Intel: pull from all angles.</p>
+  <p class="subtitle">Understand first. Then decide. See It Before It Happens — grants organized around the businesses and ideas being built.</p>
 
   <div class="tab-bar" role="tablist">
     <button class="tab-btn active" id="tab-nicnacs" role="tab" type="button">NicNacs Grants</button>
@@ -66,8 +66,17 @@
 
   <section id="pane-search" hidden>
     <div class="card">
-      <h2>🔎 Find grants for your business</h2>
-      <p class="hint">Pull grants by state or county — for example, all Florida grants or Palm Beach County specifically. Business type is optional. Nothing you type leaves this browser.</p>
+      <h2>🔎 Grants built for my businesses & ideas</h2>
+      <p class="hint">Pick a lane and the list hides grants outside that wheelhouse. Use All grants only when you want the full database. Nothing you type leaves this browser.</p>
+      <div class="search-row" id="gs-profiles" aria-label="Business and idea lanes">
+        <button class="btn primary" type="button" data-profile="long-solutions">Long Solutions</button>
+        <button class="btn" type="button" data-profile="freedom-gps">Freedom GP$</button>
+        <button class="btn" type="button" data-profile="omnisight">OmniSight</button>
+        <button class="btn" type="button" data-profile="longs">Longs</button>
+        <button class="btn" type="button" data-profile="nicnacs">NicNacs</button>
+        <button class="btn" type="button" data-profile="all">All grants</button>
+      </div>
+      <p class="hint" id="gs-profile-note">Long Solutions lane: Florida / Palm Beach for-profit grants for software, marketing, equipment, training, and business growth. Understand first: each result shows why it fits, what could block it, and the next check before deciding.</p>
       <div class="search-row">
         <select id="gs-cat" aria-label="Business type"></select>
         <select id="gs-state" aria-label="State"></select>
@@ -91,7 +100,7 @@
         <button class="btn" id="gs-florida" type="button">All Florida</button>
         <button class="btn" id="gs-palm-beach" type="button">Palm Beach County</button>
       </div>
-      <p class="hint" id="gs-status">Pick a state or county to pull grants.</p>
+      <p class="hint" id="gs-status">Pick a lane, or use the filters below.</p>
       <div id="gs-results"></div>
     </div>
   </section>
@@ -103,8 +112,8 @@
 <script src="config.js"></script>
 <script src="auth.js?v=3"></script>
 <script src="login-wall.js?v=3"></script>
-<script src="grants-data.js"></script>
-<script src="grants.js?v=20261204c"></script>
+<script src="grants-data.js?v=20261204d"></script>
+<script src="grants.js?v=20261204d"></script>
 <script src="ticker-tape.js"></script>
 </body>
 </html>

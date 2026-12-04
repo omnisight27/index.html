@@ -94,6 +94,7 @@
     var counties = grantCounties(g);
     if (counties.indexOf(c) !== -1) return true;
     if (counties.indexOf('statewide') !== -1) return true;
+    if (!counties.length) return true; // national/statewide grants can still be available in the county; exact county ranks higher
     var hay = [g.name, g.funder, g.blurb, g.level].join(' ').toLowerCase();
     return hay.indexOf(c) !== -1;
   }
@@ -169,6 +170,135 @@
     return ({ best: 'best fit', local: 'local first', 'amount-desc': 'amount high to low', 'amount-asc': 'amount low to high', deadline: 'deadline soonest', name: 'name A-Z', funder: 'funder A-Z' })[sort] || 'best fit';
   }
 
+  var BUSINESS_PROFILES = {
+    'long-solutions': {
+      label: 'Long Solutions', entity: 'forprofit', state: 'FL', county: 'Palm Beach',
+      categories: ['startup', 'tech-innovation', 'social-enterprise', 'workforce', 'retail'],
+      keywords: ['software', 'technology', 'digital', 'marketing', 'equipment', 'training', 'small business', 'business investments', 'website'],
+      note: 'Long Solutions lane: Florida / Palm Beach for-profit grants for software, marketing, equipment, training, and business growth. Understand first: each result shows why it fits, what could block it, and the next check before deciding.'
+    },
+    'freedom-gps': {
+      label: 'Freedom GP$', entity: 'forprofit', state: 'FL', county: 'Palm Beach',
+      categories: ['tech-innovation', 'startup', 'social-enterprise', 'workforce'],
+      keywords: ['software', 'digital', 'technology', 'financial', 'platform', 'data', 'training', 'marketing', 'website'],
+      note: 'Freedom GP$ lane: software/product grants first — digital readiness, product build, training, marketing, and research-style funding. Results are decision support, not a decision to apply.'
+    },
+    'omnisight': {
+      label: 'OmniSight', entity: 'forprofit', state: 'FL', county: 'Palm Beach',
+      categories: ['tech-innovation', 'startup', 'workforce'],
+      keywords: ['software', 'data', 'research', 'technology', 'digital', 'training', 'intelligence', 'platform'],
+      note: 'OmniSight lane: See It Before It Happens — research, data, software, and training grants that could support the intelligence system. Watch the deadline and research-fit blockers first.'
+    },
+    'longs': {
+      label: 'Longs', entity: 'forprofit', state: 'FL', county: 'Palm Beach',
+      categories: ['retail', 'startup', 'social-enterprise'],
+      keywords: ['marketing', 'inventory', 'equipment', 'retail', 'brand', 'website', 'social media', 'digital', 'business investments'],
+      note: 'Longs lane: retail/product grants for marketing, inventory, equipment, website, and store growth. Local Boynton/Palm Beach items rank first.'
+    },
+    'nicnacs': {
+      label: 'NicNacs', entity: 'nonprofit', state: 'OR', county: 'Josephine',
+      categories: ['recycling', 'social-enterprise', 'retail', 'nonprofit-capacity', 'community-development', 'workforce', 'environment'],
+      keywords: ['reuse', 'recycling', 'community', 'workforce', 'retail', 'nonprofit', 'local', 'environment'],
+      note: 'NicNacs lane: nonprofit reuse, recycling, retail, workforce, and community grants. The NicNacs Grants tab remains the tiered pipeline; this lane checks the generic database for fits.'
+    },
+    'all': {
+      label: 'All grants', entity: 'either', state: '', county: '', categories: [], keywords: [],
+      note: 'All grants: full database. Use this only when you want to browse outside the built lanes.'
+    }
+  };
+  var selectedProfile = 'long-solutions';
+  function profile() { return BUSINESS_PROFILES[selectedProfile] || BUSINESS_PROFILES.all; }
+  function grantText(g) { return [g.name, g.funder, g.blurb, g.level, (g.categories || []).join(' ')].join(' ').toLowerCase(); }
+  function restrictedIdentity(g) {
+    var cats = g.categories || [];
+    var text = [g.name, g.funder, g.blurb].join(' ').toLowerCase();
+    if (cats.indexOf('women-owned') !== -1 && /women|woman|female|her\b|womens/.test(text)) return 'women-owned eligibility';
+    if (cats.indexOf('veteran-owned') !== -1 && /veteran|military|service member|warrior|heroes/.test(text)) return 'veteran-owned eligibility';
+    if (cats.indexOf('minority-owned') !== -1 && /minority|black|hispanic|marginalized|underrepresented|naacp/.test(text)) return 'minority-owned eligibility';
+    return '';
+  }
+  function watchouts(g) {
+    var text = grantText(g);
+    var out = [];
+    var ri = restrictedIdentity(g);
+    if (ri) out.push('Check ' + ri + ' first');
+    if (/members only|membership/.test(text)) out.push('Membership may be required');
+    if (/application fee|\$15|fee/.test(text)) out.push('Fee or paid step may apply');
+    if (/cra|cra districts|community redevelopment/.test(text)) out.push('CRA boundary/location rule');
+    if (/corridor|military trail|mapped/.test(text)) out.push('Address must be inside the mapped area');
+    if (/business tax receipt|btr/.test(text)) out.push('Current Business Tax Receipt needed');
+    if (/pre-approved|before the training starts|before training starts/.test(text)) out.push('Training must be approved before it starts');
+    if (/sbir|sttr|research/.test(text)) out.push('Research fit/agency topic must be real');
+    if (/reimburse|reimbursement/.test(text)) out.push('Reimbursement-style: cash out first, paid back later');
+    if (/lease|credit score/.test(text)) out.push('Lease/credit qualifications apply');
+    if (/rural/.test(text)) out.push('Rural-area eligibility may block it');
+    if (/disaster/.test(text)) out.push('Disaster-triggered or recovery-specific');
+    if (!g.url || g.url === 'unverified') out.push('Program link not verified in database');
+    return out.slice(0, 3);
+  }
+  function nextCheck(g) {
+    var text = grantText(g);
+    if (/business tax receipt|btr/.test(text)) return 'Next check: confirm BTR, Boynton location, one-year rule, and CRA status.';
+    if (/corridor|military trail|mapped/.test(text)) return 'Next check: confirm the business address is inside the mapped corridor.';
+    if (/pre-approved|before the training starts|before training starts/.test(text)) return 'Next check: confirm the training plan can be approved before training starts.';
+    if (/sbir|sttr|research/.test(text)) return 'Next check: confirm the idea matches a real agency research topic.';
+    if (/cra|lease|credit score/.test(text)) return 'Next check: confirm CRA boundary, lease, and credit qualifications.';
+    var dv = deadlineValue(g);
+    if (dv !== '9998-01-01' && dv !== '9999-12-31') return 'Next check: confirm deadline and eligibility with the funder.';
+    return 'Next check: confirm it is still open and eligibility fits before spending time.';
+  }
+  function profileScore(g, prof) {
+    if (prof.entity === 'forprofit' && !g.forprofit_eligible) return null;
+    if (prof.entity === 'nonprofit' && !g.nonprofit_eligible) return null;
+    if (!stateMatches(g, prof.state)) return null;
+    if (!countyMatches(g, prof.county)) return null;
+    if (restrictedIdentity(g)) return null;
+    var cats = g.categories || [];
+    var matchedCats = cats.filter(function (c) { return prof.categories.indexOf(c) !== -1; });
+    var text = grantText(g);
+    var matchedKeys = prof.keywords.filter(function (k) { return text.indexOf(k) !== -1; });
+    if (!matchedCats.length && !matchedKeys.length) return null;
+    var score = 0;
+    if (countyExact(g, prof.county)) score += 30; else if (stateExact(g, prof.state)) score += 20; else score += 8;
+    score += matchedCats.length * 8;
+    score += matchedKeys.length * 3;
+    score += Math.min(10, Math.round(Math.log10(amountValue(g) + 1) * 2));
+    var dv = deadlineValue(g);
+    if (dv !== '9998-01-01' && dv !== '9999-12-31') {
+      var days = Math.round((new Date(dv + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
+      if (days >= 0 && days <= 30) score += 8; else if (days > 30 && days <= 90) score += 5; else if (days < 0) score -= 10;
+    } else if (dv === '9998-01-01') score += 2;
+    if (score < 20) return null;
+    var why = [];
+    if (countyExact(g, prof.county)) why.push(prof.county + ' County fit');
+    else if (stateExact(g, prof.state)) why.push((STATE_NAMES[prof.state] || prof.state) + ' fit');
+    else why.push('National fit');
+    if (matchedCats.length) why.push('Matches ' + matchedCats.slice(0, 3).join(', '));
+    if (matchedKeys.length) why.push('Mentions ' + matchedKeys.slice(0, 3).join(', '));
+    return { score: score, fit: score >= 45 ? 'Strong fit' : score >= 30 ? 'Possible fit' : 'Stretch', why: why, watch: watchouts(g), next: nextCheck(g) };
+  }
+  function applyProfile(key, run) {
+    selectedProfile = BUSINESS_PROFILES[key] ? key : 'all';
+    var prof = profile();
+    var catSel = document.getElementById('gs-cat');
+    var stateSel = document.getElementById('gs-state');
+    var countyEl = document.getElementById('gs-county');
+    var ent = document.getElementById('gs-entity');
+    var sortSel = document.getElementById('gs-sort');
+    if (catSel) catSel.value = '';
+    if (stateSel) stateSel.value = prof.state || '';
+    if (countyEl) countyEl.value = prof.county || '';
+    if (ent) ent.value = prof.entity || 'either';
+    if (sortSel) sortSel.value = 'best';
+    var note = document.getElementById('gs-profile-note');
+    if (note) note.textContent = prof.note;
+    document.querySelectorAll('#gs-profiles [data-profile]').forEach(function (b) {
+      var active = b.getAttribute('data-profile') === selectedProfile;
+      b.classList.toggle('primary', active);
+    });
+    if (run !== false) runSearch();
+  }
+
   function initSearch() {
     var catSel = document.getElementById('gs-cat');
     var stateSel = document.getElementById('gs-state');
@@ -180,25 +310,30 @@
     stateSel.innerHTML = '<option value="">— State —</option>' +
       STATES.map(function (s) { return '<option value="' + s + '">' + s + '</option>'; }).join('');
     document.getElementById('gs-go').addEventListener('click', runSearch);
+    document.querySelectorAll('#gs-profiles [data-profile]').forEach(function (b) {
+      b.addEventListener('click', function () { applyProfile(b.getAttribute('data-profile')); });
+    });
     var sortSel = document.getElementById('gs-sort');
     if (sortSel) sortSel.addEventListener('change', runSearch);
     var countyEl = document.getElementById('gs-county');
     if (countyEl) countyEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') runSearch(); });
     var flBtn = document.getElementById('gs-florida');
-    if (flBtn) flBtn.addEventListener('click', function () { stateSel.value = 'FL'; if (countyEl) countyEl.value = ''; runSearch(); });
+    if (flBtn) flBtn.addEventListener('click', function () { applyProfile('all', false); stateSel.value = 'FL'; if (countyEl) countyEl.value = ''; var ent = document.getElementById('gs-entity'); if (ent) ent.value = 'either'; runSearch(); });
     var pbBtn = document.getElementById('gs-palm-beach');
-    if (pbBtn) pbBtn.addEventListener('click', function () { stateSel.value = 'FL'; if (countyEl) countyEl.value = 'Palm Beach'; runSearch(); });
+    if (pbBtn) pbBtn.addEventListener('click', function () { applyProfile('all', false); stateSel.value = 'FL'; if (countyEl) countyEl.value = 'Palm Beach'; var ent = document.getElementById('gs-entity'); if (ent) ent.value = 'either'; runSearch(); });
     var clearBtn = document.getElementById('gs-clear');
     if (clearBtn) clearBtn.addEventListener('click', function () {
+      applyProfile('all', false);
       catSel.value = '';
       stateSel.value = '';
       var countyEl = document.getElementById('gs-county'); if (countyEl) countyEl.value = '';
-      var ent = document.getElementById('gs-entity'); if (ent) ent.value = 'nonprofit';
+      var ent = document.getElementById('gs-entity'); if (ent) ent.value = 'either';
       var sortSel = document.getElementById('gs-sort'); if (sortSel) sortSel.value = 'best';
       document.getElementById('gs-results').innerHTML = '';
-      document.getElementById('gs-status').textContent = 'Search cleared. Pick a state or county to pull grants.';
+      document.getElementById('gs-status').textContent = 'Search cleared. Pick a lane, or use the filters.';
       catSel.focus();
     });
+    applyProfile('long-solutions');
   }
 
   function runSearch() {
@@ -209,11 +344,20 @@
     var sort = (document.getElementById('gs-sort') || {}).value || 'best';
     var statusEl = document.getElementById('gs-status');
     var resEl = document.getElementById('gs-results');
-    if (!cat && !state && !county.trim()) { statusEl.textContent = 'Pick a state or county, or choose a business type.'; return; }
+    var prof = profile();
+    var useProfile = selectedProfile !== 'all';
+    if (!useProfile && !cat && !state && !county.trim()) { statusEl.textContent = 'Pick a lane, a state or county, or choose a business type.'; return; }
 
     var db = window.GRANT_DB || [];
     var scored = [];
     db.forEach(function (g) {
+      if (useProfile) {
+        var ps = profileScore(g, prof);
+        if (!ps) return;
+        if (cat && (g.categories || []).indexOf(cat) === -1) return;
+        scored.push({ g: g, score: ps.score, fit: ps.fit, why: ps.why, watch: ps.watch, next: ps.next });
+        return;
+      }
       var score = 0;
       if (cat) {
         if ((g.categories || []).indexOf(cat) !== -1) score += 3; else return;
@@ -227,21 +371,26 @@
       else if (entity === 'forprofit' && g.forprofit_eligible) score += 2;
       else if (entity === 'either' && (g.nonprofit_eligible || g.forprofit_eligible)) score += 1;
       else return;
-      scored.push({ g: g, score: score });
+      scored.push({ g: g, score: score, fit: score >= 8 ? 'Strong fit' : 'Possible fit', why: [geoLabel(g, state, county) + ' fit'], watch: watchouts(g), next: nextCheck(g) });
     });
     sortScored(scored, sort, state, county);
 
     if (!scored.length) {
-      statusEl.textContent = 'No matches in the database for that place/combination yet — try All Florida or clear the county.';
+      statusEl.textContent = useProfile ? 'No wheelhouse matches in the database for ' + prof.label + ' yet — try All grants to browse outside the lane.' : 'No matches in the database for that place/combination yet — try All Florida or clear the county.';
       resEl.innerHTML = '';
       return;
     }
-    statusEl.textContent = scored.length + ' match' + (scored.length > 1 ? 'es' : '') + (county.trim() ? ' for ' + county.trim() + ' County' : state ? ' for ' + (STATE_NAMES[state] || state) : '') + ' — sorted by ' + sortLabel(sort) + '.';
+    var soon = scored.filter(function (s) { var dv = deadlineValue(s.g); return dv !== '9998-01-01' && dv !== '9999-12-31' && dv >= new Date().toISOString().slice(0, 10) && dv <= new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10); }).length;
+    var rolling = scored.filter(function (s) { return deadlineValue(s.g) === '9998-01-01'; }).length;
+    statusEl.textContent = scored.length + ' match' + (scored.length > 1 ? 'es' : '') + (useProfile ? ' in the ' + prof.label + ' lane' : (county.trim() ? ' for ' + county.trim() + ' County' : state ? ' for ' + (STATE_NAMES[state] || state) : '')) + ' — sorted by ' + sortLabel(sort) + '. See It Before It Happens: ' + soon + ' closing within 30 days, ' + rolling + ' rolling/open to confirm. Understand first. Then decide.';
     resEl.innerHTML = scored.slice(0, 50).map(function (s) {
       var g = s.g;
       return '<div class="card"><h3>' + esc(g.name) + '</h3>' +
-        '<p class="grant-meta"><span class="lvl-badge">' + esc(g.level) + '</span><span class="lvl-badge">' + esc(geoLabel(g, state, county)) + '</span>' +
+        '<p class="grant-meta"><span class="lvl-badge">' + esc(s.fit || 'Possible fit') + '</span><span class="lvl-badge">' + esc(g.level) + '</span><span class="lvl-badge">' + esc(geoLabel(g, state, county)) + '</span>' +
         '<strong>' + esc(g.amount) + '</strong> · 📅 ' + esc(g.deadline) + '</p>' +
+        '<p><strong>Why it fits:</strong> ' + esc((s.why || []).join(' · ')) + '</p>' +
+        ((s.watch && s.watch.length) ? '<p><strong>Watch out:</strong> ' + esc(s.watch.join(' · ')) + '</p>' : '') +
+        '<p><strong>' + esc(s.next || nextCheck(g)) + '</strong></p>' +
         '<p>' + esc(g.blurb) + '</p>' +
         '<p class="grant-meta">' + esc(g.funder) +
         (g.nonprofit_eligible && g.forprofit_eligible ? ' · nonprofits & for-profits' :
