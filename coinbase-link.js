@@ -103,13 +103,15 @@
               ' ✓ ' + new Date().toLocaleTimeString();
           }
         })
-        .catch(function () {
-          // silent failure; manual sync still works
+        .catch(function (e) {
+          var statusEl = document.getElementById('cb-status');
+          if (statusEl) statusEl.textContent = 'Auto-sync failed: ' + e.message + ' — tap Sync from Coinbase.';
         });
     }
 
-    // One timer only, every 5 minutes. Cleared in render() before a new one
-    // starts, so re-renders never stack timers.
+    // Sync once on open, then every 5 minutes. Cleared in render() before a
+    // new one starts, so re-renders never stack timers.
+    autoSync();
     autoSyncTimer = setInterval(autoSync, 300000);
     document.getElementById('cb-unlink').addEventListener('click', function () {
       status.textContent = 'Unlinking…';
