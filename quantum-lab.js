@@ -22,27 +22,18 @@
         stamp.textContent = 'Benchmark run — ' + new Date(d.generated).toLocaleString();
       }
       var g = d.grover || {}, q = d.qaoa || {}, v = d.vqc || {}, p = d.portfolio || {};
-      var html = '';
-      if (g.verdict) {
-        html += '<p><strong>🔍 Grover\u2019s search</strong> — ' + esc(g.verdict) + '</p>';
-      }
-      if (q.verdict) {
-        html += '<p><strong>✂️ QAOA optimization</strong> — ' + esc(q.verdict) + '</p>';
-      }
-      if (v.verdict) {
-        html += '<p><strong>🧠 VQC classifier</strong> — ' + esc(v.verdict) + '</p>';
-      }
-      if (p.verdict) {
-        html += '<p><strong>📈 Portfolio QUBO</strong> — ' + esc(p.verdict) + '</p>';
-      }
-      if (!html) {
+      var details = '';
+      if (g.verdict) details += '<p><strong>🔍 Grover\u2019s search</strong> — ' + esc(g.verdict) + '</p>';
+      if (q.verdict) details += '<p><strong>✂️ QAOA optimization</strong> — ' + esc(q.verdict) + '</p>';
+      if (v.verdict) details += '<p><strong>🧠 VQC classifier</strong> — ' + esc(v.verdict) + '</p>';
+      if (p.verdict) details += '<p><strong>📈 Portfolio QUBO</strong> — ' + esc(p.verdict) + '</p>';
+      if (!details) {
         list.innerHTML = '<p class="live-stamp">No quantum lab results yet — the lab runs when its code changes.</p>';
         return;
       }
-      if (d.note) {
-        html += '<p class="live-stamp">' + esc(d.note) + '</p>';
-      }
-      list.innerHTML = html;
+      var summary = '<p><strong>Summary:</strong> simulated only — no quantum hardware and no speedup claim. Grover works in simulation; QAOA, VQC, and Portfolio QUBO do not beat the classical methods yet. The useful part today is readiness: the formulations are proven and benchmarked for when hardware can run them at scale.</p>';
+      list.innerHTML = summary + '<details class="card-details"><summary>See the benchmark details</summary>' + details +
+        (d.note ? '<p class="live-stamp">' + esc(d.note) + '</p>' : '') + '</details>';
     })
     .catch(function () {
       document.getElementById('quantum-lab-list').innerHTML =
