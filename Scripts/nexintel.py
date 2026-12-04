@@ -11,7 +11,7 @@ API keys (FRED, Finnhub, EIA) are read from environment variables = GitHub Secre
 If a key is absent, that feed is skipped gracefully — the engine degrades, never dies.
 """
 
-import argparse, json, os, math, time, sys, tempfile, urllib.request, urllib.parse, urllib.error
+import argparse, json, os, math, re, time, sys, tempfile, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timezone, timedelta, date
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
@@ -574,7 +574,7 @@ def ingest():
                           'time_period': [{'start_date': (_today - timedelta(days=7)).isoformat(),
                                            'end_date': _today.isoformat(),
                                            'date_type': 'action_date'}]},
-              'fields': ['Award ID', 'Recipient Name', 'Award Amount', 'Awarding Agency', 'Start Date', 'Last Modified Date'],
+              'fields': ['Award ID', 'Recipient Name', 'Award Amount', 'Awarding Agency', 'Start Date', 'Last Modified Date', 'Place of Performance State Code'],
               'limit': 25, 'sort': 'Award Amount', 'order': 'desc'})
     d['contracts'] = (awards or {}).get('results', [])
 
@@ -1778,13 +1778,42 @@ def think(data, history):
         'general electric': 'GE', 'honeywell': 'HON', 'textron': 'TXT',
         'osha': None, 'amazon web services': 'AMZN', 'aws': 'AMZN',
         'microsoft': 'MSFT', 'google': 'GOOGL', 'oracle': 'ORCL',
+        'humana': 'HUM', 'unitedhealth': 'UNH', 'optum': 'UNH', 'cvs': 'CVS',
+        'centene': 'CNC', 'molina': 'MOH', 'elevance': 'ELV', 'anthem': 'ELV',
+        'pfizer': 'PFE', 'merck': 'MRK', 'moderna': 'MRNA', 'johnson & johnson': 'JNJ',
+        'abbott': 'ABT', 'medtronic': 'MDT', 'becton': 'BDX', 'cardinal health': 'CAH',
+        'mckesson': 'MCK', 'cencora': 'COR', 'ibm': 'IBM', 'dell': 'DELL',
+        'hewlett packard': 'HPE', 'hp inc': 'HPQ', 'cisco': 'CSCO', 'intel': 'INTC',
+        'nvidia': 'NVDA', 'advanced micro devices': 'AMD', 'broadcom': 'AVGO',
+        'qualcomm': 'QCOM', 'applied materials': 'AMAT', 'lam research': 'LRCX',
+        'texas instruments': 'TXN', 'micron': 'MU', 'salesforce': 'CRM',
+        'servicenow': 'NOW', 'workday': 'WDAY', 'adobe': 'ADBE', 'snowflake': 'SNOW',
+        'crowdstrike': 'CRWD', 'palo alto networks': 'PANW', 'fortinet': 'FTNT',
+        'zscaler': 'ZS', 'okta': 'OKTA', 'cloudflare': 'NET', 'datadog': 'DDOG',
+        'exxon': 'XOM', 'chevron': 'CVX', 'conocophillips': 'COP', 'occidental': 'OXY',
+        'schlumberger': 'SLB', 'halliburton': 'HAL', 'baker hughes': 'BKR',
+        'caterpillar': 'CAT', 'deere': 'DE', 'cummins': 'CMI', 'paccar': 'PCAR',
+        'ford': 'F', 'general motors': 'GM', 'tesla': 'TSLA', 'rivian': 'RIVN',
+        'fedex': 'FDX', 'united parcel': 'UPS', 'delta air': 'DAL', 'united airlines': 'UAL',
+        'american airlines': 'AAL', 'southwest airlines': 'LUV', 'alaska air': 'ALK',
+        'marriott': 'MAR', 'hilton': 'HLT', 'walmart': 'WMT', 'target': 'TGT',
+        'home depot': 'HD', 'costco': 'COST', 'kroger': 'KR',
+        'verizon': 'VZ', 'at&t': 'T', 't-mobile': 'TMUS', 'comcast': 'CMCSA',
+        'charter communications': 'CHTR', 'disney': 'DIS', 'netflix': 'NFLX',
+        'bank of america': 'BAC', 'jpmorgan': 'JPM', 'wells fargo': 'WFC',
+        'citibank': 'C', 'goldman sachs': 'GS', 'morgan stanley': 'MS',
+        'american express': 'AXP', 'capital one': 'COF', 'visa': 'V', 'mastercard': 'MA',
+        'paychex': 'PAYX', 'automatic data processing': 'ADP',
+        'manpower': 'MAN', 'robert half': 'RHI', 'epam': 'EPAM',
+        'cognizant': 'CTSH', 'infosys': 'INFY', 'wipro': 'WIT',
         'spacex': None, 'blue origin': None,  # private
     }
     def recipient_ticker(name):
         if not name: return None
         nl = name.lower()
         for key, ticker in CONTRACTOR_TICKERS.items():
-            if key in nl:
+            hit = bool(re.search(r'\b' + re.escape(key) + r'\b', nl)) if len(key) <= 3 else key in nl
+            if hit:
                 return ticker
         return None
 
@@ -1815,6 +1844,25 @@ def think(data, history):
         contract_notes.append(
             f"{'NEW · ' if _is_new else 'SEEN · '}${c['Award Amount']/1e9:.2f}B → {name}{tick_str} ({c.get('Awarding Agency','?')}) · activity {_activity}"
         )
+    contracts_ticker_watch = []
+    for c in contracts:
+        _ticker = recipient_ticker(c.get('Recipient Name'))
+        if not _ticker:
+            continue
+        _activity = c.get('Last Modified Date') or c.get('Start Date')
+        _aid = str(c.get('Award ID') or f"{c.get('Recipient Name')}|{_activity}|{c.get('Award Amount')}")
+        contracts_ticker_watch.append({
+            'award_id': _aid,
+            'recipient': c.get('Recipient Name'),
+            'ticker': _ticker,
+            'agency': c.get('Awarding Agency'),
+            'amount': c.get('Award Amount'),
+            'activity': _activity,
+            'place': c.get('Place of Performance State Code'),
+            'status': 'NEW' if _aid not in _seen else 'SEEN',
+        })
+    contracts_ticker_watch.sort(key=lambda x: x.get('amount') or 0, reverse=True)
+    contracts_ticker_watch = contracts_ticker_watch[:25]
     try:
         _items = sorted(_seen.items(), key=lambda kv: kv[1].get('last_seen') or '', reverse=True)[:200]
         os.makedirs(os.path.dirname(_cm_path), exist_ok=True)
@@ -2099,6 +2147,7 @@ def think(data, history):
         'regime_v2_components': regime_v2_components,
         'kelly_pct': round(kelly * 100, 1),
         'contracts_watch': contract_notes,
+        'contracts_ticker_watch': contracts_ticker_watch,
         'opportunities': data.get('opportunities', []),
         'opportunities_nonprofit': data.get('opportunities_nonprofit', []),
         'foresight': data.get('foresight', []),
@@ -2580,6 +2629,7 @@ def publish(data, signals, history, data_pulled_at=None):
         'weights': signals.get('weights'),
         'weight_info': signals.get('weight_info'),
         'contracts_watch': signals['contracts_watch'],
+        'contracts_ticker_watch': signals.get('contracts_ticker_watch', []),
         'opportunities': signals.get('opportunities', []),
         'opportunities_nonprofit': signals.get('opportunities_nonprofit', []),
         'foresight': signals.get('foresight', []),

@@ -38,7 +38,7 @@
 
   <section class="card">
     <h2>Newest awards</h2>
-    <p class="hint">Newest contract activity first — not the same largest awards every day. Data goes straight from USASpending to your browser.</p>
+    <p class="hint">See where federal money is going: recipient, public ticker when known, agency, amount, and recent activity. Data goes straight from USASpending to your browser and refreshes every 15 minutes while this page is open.</p>
     <div class="debt-grid">
       <input type="text" id="gv-keyword" placeholder="Keyword (e.g. aircraft, logistics)">
       <select id="gv-window"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
@@ -70,6 +70,7 @@
       <button class="btn-small" id="gv-or">Quick view: Oregon</button>
       <button class="btn-small" id="gv-fl">Quick view: Florida</button>
       <button class="btn-small" id="gv-clear">Clear filters</button>
+      <label class="hint" style="margin-left:8px"><input type="checkbox" id="gv-tickers-only"> Tickers only</label>
     </p>
     <p class="hint" id="gv-status">Loading the latest awards…</p>
     <div id="gv-results"></div>
@@ -87,7 +88,7 @@
   <script src="link-guard.js"></script>
 <script src="config.js"></script>
 <script src="auth.js?v=3"></script>
-<script src="govgistics.js?v=20261204e"></script>
+<script src="govgistics.js?v=20261204f"></script>
   <script src="ticker-tape.js"></script>
 </body>
 </html>

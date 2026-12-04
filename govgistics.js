@@ -23,6 +23,75 @@
     return d.toISOString().slice(0, 10);
   }
 
+
+  var CONTRACTOR_TICKERS = {
+    'lockheed martin': 'LMT', 'boeing': 'BA', 'raytheon': 'RTX', 'rtx corp': 'RTX',
+    'northrop grumman': 'NOC', 'general dynamics': 'GD', 'l3harris': 'LHX',
+    'huntington ingalls': 'HII', 'leidos': 'LDOS', 'booz allen': 'BAH',
+    'caci': 'CACI', 'saic': 'SAIC', 'parsons': 'PSN', 'kbr': 'KBR',
+    'fluor': 'FLR', 'jacobs': 'J', 'aecom': 'ACM', 'tetra tech': 'TTEK',
+    'palantir': 'PLTR', 'accenture': 'ACN', 'general electric': 'GE',
+    'honeywell': 'HON', 'textron': 'TXT', 'amazon web services': 'AMZN',
+    'amazon': 'AMZN', 'microsoft': 'MSFT', 'google': 'GOOGL', 'oracle': 'ORCL',
+    'humana': 'HUM', 'unitedhealth': 'UNH', 'optum': 'UNH', 'cvs': 'CVS',
+    'centene': 'CNC', 'molina': 'MOH', 'elevance': 'ELV', 'anthem': 'ELV',
+    'pfizer': 'PFE', 'merck': 'MRK', 'moderna': 'MRNA', 'johnson & johnson': 'JNJ',
+    'abbott': 'ABT', 'medtronic': 'MDT', 'becton': 'BDX', 'cardinal health': 'CAH',
+    'mckesson': 'MCK', 'cencora': 'COR', 'ibm': 'IBM', 'dell': 'DELL',
+    'hewlett packard': 'HPE', 'hp inc': 'HPQ', 'cisco': 'CSCO', 'intel': 'INTC',
+    'nvidia': 'NVDA', 'advanced micro devices': 'AMD', 'broadcom': 'AVGO',
+    'qualcomm': 'QCOM', 'applied materials': 'AMAT', 'lam research': 'LRCX',
+    'texas instruments': 'TXN', 'micron': 'MU', 'salesforce': 'CRM',
+    'servicenow': 'NOW', 'workday': 'WDAY', 'adobe': 'ADBE', 'snowflake': 'SNOW',
+    'crowdstrike': 'CRWD', 'palo alto networks': 'PANW', 'fortinet': 'FTNT',
+    'zscaler': 'ZS', 'okta': 'OKTA', 'cloudflare': 'NET', 'datadog': 'DDOG',
+    'exxon': 'XOM', 'chevron': 'CVX', 'conocophillips': 'COP', 'occidental': 'OXY',
+    'schlumberger': 'SLB', 'halliburton': 'HAL', 'baker hughes': 'BKR',
+    'caterpillar': 'CAT', 'deere': 'DE', 'cummins': 'CMI', 'paccar': 'PCAR',
+    'ford': 'F', 'general motors': 'GM', 'tesla': 'TSLA', 'rivian': 'RIVN',
+    'fedex': 'FDX', 'united parcel': 'UPS', 'delta air': 'DAL', 'united airlines': 'UAL',
+    'american airlines': 'AAL', 'southwest airlines': 'LUV', 'alaska air': 'ALK',
+    'marriott': 'MAR', 'hilton': 'HLT', 'walmart': 'WMT', 'target': 'TGT',
+    'home depot': 'HD', 'lowe': 'LOW', 'costco': 'COST', 'kroger': 'KR',
+    'verizon': 'VZ', 'at&t': 'T', 't-mobile': 'TMUS', 'comcast': 'CMCSA',
+    'charter communications': 'CHTR', 'disney': 'DIS', 'netflix': 'NFLX',
+    'bank of america': 'BAC', 'jpmorgan': 'JPM', 'wells fargo': 'WFC',
+    'citibank': 'C', 'goldman sachs': 'GS', 'morgan stanley': 'MS',
+    'american express': 'AXP', 'capital one': 'COF', 'visa': 'V', 'mastercard': 'MA',
+    'paychex': 'PAYX', 'automatic data processing': 'ADP', 'adp': 'ADP',
+    'manpower': 'MAN', 'robert half': 'RHI', 'perficient': 'PRFT', 'epam': 'EPAM',
+    'cognizant': 'CTSH', 'infosys': 'INFY', 'wipro': 'WIT', 'capgemini': null,
+    'deloitte': null, 'spacex': null, 'blue origin': null
+  };
+  function recipientTicker(name) {
+    if (!name) return '';
+    var nl = String(name).toLowerCase();
+    for (var key in CONTRACTOR_TICKERS) {
+      var hit = key.length <= 3 ? new RegExp('\\b' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(nl) : nl.indexOf(key) >= 0;
+      if (hit) return CONTRACTOR_TICKERS[key] || '';
+    }
+    return '';
+  }
+  function moneyFlowSummary(rows) {
+    var byTicker = {}, byAgency = {};
+    rows.forEach(function (r) {
+      var amt = Number(r['Award Amount'] || 0);
+      var t = recipientTicker(r['Recipient Name']);
+      if (t) byTicker[t] = (byTicker[t] || 0) + amt;
+      var a = r['Awarding Agency'] || 'Unknown agency';
+      byAgency[a] = (byAgency[a] || 0) + amt;
+    });
+    function top(map, n) {
+      return Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }).slice(0, n)
+        .map(function (k) { return esc(k) + ' ' + money(map[k]); }).join(' · ');
+    }
+    var t = top(byTicker, 6), a = top(byAgency, 4);
+    var html = '<p><strong>Where the money is going in this view</strong></p>';
+    html += '<p class="live-stamp">' + (t ? 'Public tickers: ' + t : 'No known public tickers in this view yet.') + '</p>';
+    if (a) html += '<p class="live-stamp">Agencies: ' + a + '</p>';
+    return html;
+  }
+
   // ---------- 1. Engine strip ----------
   fetch('data/latest.json?_=' + Date.now())
     .then(function (r) { return r.json(); })
@@ -128,6 +197,7 @@
     var agency = document.getElementById('gv-agency').value;
     var state = document.getElementById('gv-state').value;
     var win = parseInt((document.getElementById('gv-window') || {}).value || '7', 10);
+    var tickersOnly = !!(document.getElementById('gv-tickers-only') || {}).checked;
 
     var filters = {
       time_period: [{ start_date: isoDaysAgo(win), end_date: isoDaysAgo(0) }],
@@ -147,7 +217,7 @@
         filters: filters,
         fields: ['Award ID', 'Recipient Name', 'Award Amount', 'Start Date', 'Last Modified Date',
                  'Awarding Agency', 'Place of Performance State Code'],
-        page: 1, limit: 25, sort: 'Award Amount', order: 'desc'
+        page: 1, limit: 100, sort: 'Award Amount', order: 'desc'
       })
     })
       .then(function (r) {
@@ -159,17 +229,20 @@
           var act = r['Last Modified Date'] || r['Start Date'];
           if (!act) return false;
           return act >= isoDaysAgo(win);
-        }).slice(0, 15);
+        });
+        if (tickersOnly) rows = rows.filter(function (r) { return !!recipientTicker(r['Recipient Name']); });
+        rows = rows.slice(0, 25);
         if (!rows.length) {
           statusEl.textContent = 'No awards match those filters in the last ' + win + ' days — try widening them.';
           return;
         }
-        statusEl.textContent = 'Showing today\'s top matching contracts by recent activity (last ' + win + ' days). Tap a column to sort.';
+        statusEl.textContent = 'Showing where federal money is going by recent activity (last ' + win + ' days)' + (tickersOnly ? ' — public tickers only' : '') + '. Tap a column to sort. Auto-refreshes every 15 minutes.';
         var sortKey = 'amount', sortDir = -1;
         function val(r, k) {
           if (k === 'date') return r['Last Modified Date'] || r['Start Date'] || '';
           if (k === 'amount') return Number(r['Award Amount'] || 0);
           if (k === 'recipient') return r['Recipient Name'] || '';
+          if (k === 'ticker') return recipientTicker(r['Recipient Name']);
           if (k === 'agency') return r['Awarding Agency'] || '';
           return r['Place of Performance State Code'] || '';
         }
@@ -183,13 +256,14 @@
             if (typeof av === 'number') return (av - bv) * sortDir;
             return String(av).localeCompare(String(bv)) * sortDir;
           });
-          var t = '<table class="sched-table"><tr>' + head('Activity date', 'date') + head('Recipient', 'recipient') + head('Agency', 'agency') + head('Amount', 'amount') + head('Place', 'place') + '</tr>';
+          var t = '<table class="sched-table"><tr>' + head('Activity date', 'date') + head('Recipient', 'recipient') + head('Ticker', 'ticker') + head('Agency', 'agency') + head('Amount', 'amount') + head('Place', 'place') + '</tr>';
           sorted.forEach(function (r) {
+            var tk = recipientTicker(r['Recipient Name']);
             t += '<tr><td>' + esc(r['Last Modified Date'] || r['Start Date'] || '—') + '</td><td>' + esc(r['Recipient Name'] || '—') +
-              '</td><td>' + esc(r['Awarding Agency'] || '—') + '</td><td>' + money(r['Award Amount']) +
+              '</td><td>' + (tk ? '<strong>' + esc(tk) + '</strong>' : '—') + '</td><td>' + esc(r['Awarding Agency'] || '—') + '</td><td>' + money(r['Award Amount']) +
               '</td><td>' + esc(r['Place of Performance State Code'] || '—') + '</td></tr>';
           });
-          resultsEl.innerHTML = t + '</table>';
+          resultsEl.innerHTML = moneyFlowSummary(rows) + t + '</table>';
           resultsEl.querySelectorAll('th[data-sort], button[data-sort]').forEach(function (b) {
             b.addEventListener('click', function () {
               var k = b.getAttribute('data-sort');
@@ -207,6 +281,8 @@
   }
 
   document.getElementById('gv-search').addEventListener('click', search);
+  var tickersOnlyEl = document.getElementById('gv-tickers-only');
+  if (tickersOnlyEl) tickersOnlyEl.addEventListener('change', search);
   document.getElementById('gv-keyword').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') search();
   });
@@ -220,6 +296,7 @@
     document.getElementById('gv-keyword').value = '';
     document.getElementById('gv-agency').value = '';
     document.getElementById('gv-state').value = '';
+    var to = document.getElementById('gv-tickers-only'); if (to) to.checked = false;
     var w = document.getElementById('gv-window'); if (w) w.value = '7';
     resultsEl.innerHTML = '';
     statusEl.textContent = 'Filters cleared. Loading the default view…';
@@ -228,4 +305,5 @@
   });
 
   search(); // initial load: biggest recent awards
+  setInterval(search, 15 * 60 * 1000); // regular refresh while page is open
 })();
