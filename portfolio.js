@@ -510,9 +510,11 @@
         if (s && bySym[s] === undefined) bySym[s] = i;
       });
       var applied = 0;
+      var seen = {};
       (positions || []).forEach(function (p) {
         var sym = String(p.symbol || '').toUpperCase();
         if (!sym) return;
+        seen[sym] = true;
         if (bySym[sym] !== undefined) {
           var h = holdings[bySym[sym]];
           h.units = String(p.units);
@@ -521,17 +523,24 @@
           // Sync wins: fills-derived cost basis is the user's actual trade
           // history; a stale hand-typed number is never better.
           if (p.avg_cost_usd != null && p.avg_cost_usd !== '') h.avg_cost = String(p.avg_cost_usd);
-          if (sym === 'USD' && p.price_usd) h.manual_price = String(p.price_usd);
+          if ((sym === 'USD' || sym === 'USDC') && (p.price_usd || sym === 'USDC')) h.manual_price = String(p.price_usd || 1);
         } else {
           holdings.push({
             symbol: sym, units: String(p.units),
             avg_cost: (p.avg_cost_usd != null && p.avg_cost_usd !== '') ? String(p.avg_cost_usd) : '',
-            manual_price: (sym === 'USD' && p.price_usd) ? String(p.price_usd) : '',
+            manual_price: ((sym === 'USD' || sym === 'USDC') && (p.price_usd || sym === 'USDC')) ? String(p.price_usd || 1) : '',
             staked: !!p.staked, source: 'coinbase'
           });
           bySym[sym] = holdings.length - 1;
         }
         applied++;
+      });
+      // Coinbase drops zero/dust balances from the sync payload. A coin that
+      // was synced before but is absent now was sold or emptied — zero it so
+      // the page does not keep showing a position that no longer exists.
+      holdings.forEach(function (h) {
+        var sym = String(h.symbol || '').toUpperCase();
+        if (h.source === 'coinbase' && sym && !seen[sym]) h.units = '0';
       });
       render();  // rebuild the DOM from merged holdings FIRST — save() reads the DOM
       save();
