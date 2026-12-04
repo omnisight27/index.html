@@ -220,6 +220,10 @@
     document.getElementById('gv-keyword').value = '';
     document.getElementById('gv-agency').value = '';
     document.getElementById('gv-state').value = '';
+    var w = document.getElementById('gv-window'); if (w) w.value = '7';
+    resultsEl.innerHTML = '';
+    statusEl.textContent = 'Filters cleared. Loading the default view…';
+    document.getElementById('gv-keyword').focus();
     search();
   });
 
