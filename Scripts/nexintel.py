@@ -567,11 +567,15 @@ def ingest():
         if m: d['metals'][sym] = m
 
     # Federal contracts — USASpending (awards) + SAM.gov (opportunities)
+    _today = datetime.now(timezone.utc).date()
     awards = fetch_json('https://api.usaspending.gov/api/v2/search/spending_by_award/',
         method='POST',
-        body={'filters': {'award_type_codes': ['A', 'B', 'C', 'D']},
-              'fields': ['Award ID', 'Recipient Name', 'Award Amount', 'Awarding Agency'],
-              'limit': 10, 'sort': 'Award Amount', 'order': 'desc'})
+        body={'filters': {'award_type_codes': ['A', 'B', 'C', 'D'],
+                          'time_period': [{'start_date': (_today - timedelta(days=7)).isoformat(),
+                                           'end_date': _today.isoformat(),
+                                           'date_type': 'action_date'}]},
+              'fields': ['Award ID', 'Recipient Name', 'Award Amount', 'Awarding Agency', 'Start Date', 'Last Modified Date'],
+              'limit': 25, 'sort': 'Award Amount', 'order': 'desc'})
     d['contracts'] = (awards or {}).get('results', [])
 
     # SAM.gov contract opportunities (solicitations — what's coming, not just awarded)
@@ -1791,8 +1795,9 @@ def think(data, history):
         name = c.get('Recipient Name', '?')
         ticker = recipient_ticker(name)
         tick_str = f' [{ticker}]' if ticker else ''
+        _activity = c.get('Last Modified Date') or c.get('Start Date') or 'recent'
         contract_notes.append(
-            f"${c['Award Amount']/1e9:.2f}B → {name}{tick_str} ({c.get('Awarding Agency','?')})"
+            f"${c['Award Amount']/1e9:.2f}B → {name}{tick_str} ({c.get('Awarding Agency','?')}) · activity {_activity}"
         )
 
     longs.sort(key=lambda p: -p['score'])

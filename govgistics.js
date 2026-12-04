@@ -145,9 +145,9 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         filters: filters,
-        fields: ['Award ID', 'Recipient Name', 'Award Amount', 'Start Date',
+        fields: ['Award ID', 'Recipient Name', 'Award Amount', 'Start Date', 'Last Modified Date',
                  'Awarding Agency', 'Place of Performance State Code'],
-        page: 1, limit: 15, sort: 'Start Date', order: 'desc'
+        page: 1, limit: 25, sort: 'Award Amount', order: 'desc'
       })
     })
       .then(function (r) {
@@ -155,15 +155,19 @@
         return r.json();
       })
       .then(function (d) {
-        var rows = (d && d.results) || [];
+        var rows = ((d && d.results) || []).filter(function (r) {
+          var act = r['Last Modified Date'] || r['Start Date'];
+          if (!act) return false;
+          return act >= isoDaysAgo(win);
+        }).slice(0, 15);
         if (!rows.length) {
           statusEl.textContent = 'No awards match those filters in the last ' + win + ' days — try widening them.';
           return;
         }
-        statusEl.textContent = 'Showing the ' + rows.length + ' newest matching contract awards (last ' + win + ' days).';
-        var t = '<table class="sched-table"><tr><th>Start date</th><th>Recipient</th><th>Agency</th><th>Amount</th><th>Place</th></tr>';
+        statusEl.textContent = 'Showing today\'s top matching contracts by recent activity (last ' + win + ' days, largest first).';
+        var t = '<table class="sched-table"><tr><th>Activity date</th><th>Recipient</th><th>Agency</th><th>Amount</th><th>Place</th></tr>';
         rows.forEach(function (r) {
-          t += '<tr><td>' + esc(r['Start Date'] || '—') + '</td><td>' + esc(r['Recipient Name'] || '—') +
+          t += '<tr><td>' + esc(r['Last Modified Date'] || r['Start Date'] || '—') + '</td><td>' + esc(r['Recipient Name'] || '—') +
             '</td><td>' + esc(r['Awarding Agency'] || '—') + '</td><td>' + money(r['Award Amount']) +
             '</td><td>' + esc(r['Place of Performance State Code'] || '—') + '</td></tr>';
         });
