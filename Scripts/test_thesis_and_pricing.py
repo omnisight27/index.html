@@ -170,7 +170,7 @@ def _publish_signals():
             'opportunities': [], 'opportunities_nonprofit': [],
             'foresight': [], 'headlines': [], 'alerts': [],
             'long_term': {}, 'buy_pct': 50, 'buy_text': 'Mixed',
-            'kelly_pct': 1.0}
+            'protect_call': 'PROTECT — test call', 'kelly_pct': 1.0}
 
 
 def _publish_setup(tmp_path, prev_age_hours):
@@ -218,3 +218,4 @@ def test_carry_forward_keeps_fresh_previous_run(tmp_path):
     assert latest['macro_carried_from'] == prev_pub
     assert latest['rates_carried_from'] == prev_pub
     assert latest['kalshi_carried_from'] == prev_pub
+    assert latest['protect_call'] == 'PROTECT — test call'

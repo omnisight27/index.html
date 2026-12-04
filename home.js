@@ -15,14 +15,16 @@
       var fg = d.psychology && d.psychology.fear_greed;
       var topLong = (d.longs && d.longs[0]) || null;
       var parts = [];
-      if (regime) parts.push(regime);
+      if (d.protect_call) parts.push(d.protect_call);
+      else if (regime) parts.push(regime);
       if (fg !== undefined && fg !== null) parts.push('Fear & Greed ' + fg);
-      if (topLong) parts.push('Top long: ' + topLong.asset + ' ' + topLong.confidence + '%');
+      if (!d.protect_call && topLong) parts.push('Top long: ' + topLong.asset + ' ' + topLong.confidence + '%');
       if (parts.length) setText('hero-status', parts.join(' · '));
       if (topLong) setText('hint-picks', 'Top long right now: ' + topLong.asset + ' at ' + topLong.confidence + '% confidence.');
       var nF = (d.foresight && d.foresight.length) || 0;
       setText('hint-foresight', nF ? nF + ' long-horizon signals being tracked — newest first.' : 'Foresight is watching the Federal Register and CBO feeds.');
-      if (d.buy_text) setText('hint-money', d.buy_text + '.' + (d.buy_text_v2 ? ' Regime v2 (shadow): ' + d.buy_text_v2 + '.' : ''));
+      if (d.protect_call) setText('hint-money', d.protect_call + (d.buy_text_v2 ? ' Regime v2 (shadow): ' + d.buy_text_v2 + '.' : ''));
+      else if (d.buy_text) setText('hint-money', d.buy_text + '.' + (d.buy_text_v2 ? ' Regime v2 (shadow): ' + d.buy_text_v2 + '.' : ''));
       if (window.nxStampInto) {
         var stamp = document.getElementById('data-stamp');
         if (stamp) window.nxStampInto(stamp, d);

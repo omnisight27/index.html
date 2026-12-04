@@ -2571,6 +2571,7 @@ def publish(data, signals, history, data_pulled_at=None):
         'regime_label': REGIME_LABELS.get(signals.get('regime'), signals.get('regime')),
         'buy_pct': signals.get('buy_pct'),
         'buy_text': signals.get('buy_text'),
+        'protect_call': signals.get('protect_call'),
         'regime_v2': signals.get('regime_v2'),
         'buy_pct_v2': signals.get('buy_pct_v2'),
         'buy_text_v2': signals.get('buy_text_v2'),

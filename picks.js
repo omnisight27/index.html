@@ -612,6 +612,7 @@
     if (!lastSwing && !lastIntraday) return;
     var res = computeVerdicts(lastSwing || {}, lastIntraday || {});
     var html = '<h3>🎯 Today\'s Verdicts</h3>';
+    if (lastSwing && lastSwing.protect_call) html += '<div class="card"><p><strong>' + escPulse(lastSwing.protect_call) + '</strong></p></div>';
     if (res.emptyNote) html += '<div class="card"><p>' + res.emptyNote + '</p></div>';
     if (res.cards.length) html += '<div class="grid">' + res.cards.map(verdictCard).join('') + '</div>';
     html += '<p class="live-stamp">Verdicts are the system\'s paper-grade calls — every BUY is recorded in the 📒 Proof Book (Reports). Real-money buys follow Nic\'s protocol: Queen B calls it first.</p>';

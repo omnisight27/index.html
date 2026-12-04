@@ -237,7 +237,8 @@
     var v = computeVerdicts(swing, intra);
     var items = [];
     var head = '🎯 <strong>PICKS</strong> ' + esc(swing.regime_label || '');
-    if (!v.buys.length && !v.closest) head += ' · No buy right now';
+    if (swing.protect_call) head += ' · ' + esc(swing.protect_call);
+    else if (!v.buys.length && !v.closest) head += ' · No buy right now';
     items.push('<span class="ticker-item">' + head + '</span>');
     v.buys.slice(0, 6).forEach(function (b) {
       var pt = planText(b.plan);
