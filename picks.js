@@ -116,12 +116,13 @@
       (p.conf_v2 !== undefined && p.conf_v2 !== null && p.conf_v2 !== p.confidence ? ' · <strong>V2 (shadow):</strong> ' + p.conf_v2 + '%' : '') +
       ' · <strong>Position:</strong> ' + (p.position_pct !== undefined ? p.position_pct + '%' : '—') + ' (Kelly)</p>' +
       '<p class="profit-line" style="display:none"></p>' +
+      '<details class="card-details"><summary>Why / risks</summary>' +
       '<p><strong>Bull case:</strong></p><ul class="thesis-list">' + bull + '</ul>' +
       '<p><strong>Bear case:</strong></p><ul class="thesis-list">' + bear + '</ul>' +
       '<p class="live-stamp">' + plainReason(p.reason) + '</p>' +
       insiderLine(p) +
-      '<p><a class="details-toggle" href="' + detailLink(p, 'swing', side) + '">📄 Full detail page →</a></p>' +
-      modelDetails(p) + '</div>';
+      modelDetails(p) + '</details>' +
+      '<p><a class="details-toggle" href="' + detailLink(p, 'swing', side) + '">📄 Full detail page →</a></p>' + '</div>';
   }
 
   // News-flagged picks are hidden everywhere on this page (Nic's request,

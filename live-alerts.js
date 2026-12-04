@@ -127,9 +127,10 @@
       card.innerHTML =
         '<h4>' + a.title + '</h4>' +
         meaning +
+        '<details class="card-details"><summary>Details</summary>' +
         '<p><strong>Engine:</strong> ' + a.engine + '</p>' +
         '<p><strong>Confidence:</strong> ' + a.confidence + '%</p>' +
-        '<p>' + a.body + '</p>' +
+        '<p>' + a.body + '</p></details>' +
         '<p class="timestamp">' + (a.stale ? 'Stale · ' : '') + a.time + '</p>';
       feed.appendChild(card);
     });
