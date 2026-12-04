@@ -175,7 +175,7 @@
         }
         function head(label, k) {
           var arrow = sortKey === k ? (sortDir < 0 ? ' ↓' : ' ↑') : '';
-          return '<th><button type="button" class="btn-small" data-sort="' + k + '">' + label + arrow + '</button></th>';
+          return '<th data-sort="' + k + '" style="cursor:pointer" title="Tap to sort"><button type="button" class="btn-small" data-sort="' + k + '" style="width:100%;text-align:left">' + label + arrow + '</button></th>';
         }
         function render() {
           var sorted = rows.slice().sort(function (a, b) {
@@ -190,7 +190,7 @@
               '</td><td>' + esc(r['Place of Performance State Code'] || '—') + '</td></tr>';
           });
           resultsEl.innerHTML = t + '</table>';
-          resultsEl.querySelectorAll('[data-sort]').forEach(function (b) {
+          resultsEl.querySelectorAll('th[data-sort], button[data-sort]').forEach(function (b) {
             b.addEventListener('click', function () {
               var k = b.getAttribute('data-sort');
               if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (k === 'amount' || k === 'date') ? -1 : 1; }
