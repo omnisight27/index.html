@@ -63,6 +63,9 @@ from nexintel import (  # noqa: E402  (same trainer/scoring code the live engine
 from econ_features import ECON_FEATURE_NAMES, N_ECON  # noqa: E402  (milestone-2 candidates)
 from insider import INSIDER_FEATURE_NAMES, N_INSIDER  # noqa: E402  (insider-flow candidates)
 
+CONTRACT_FEATURE_NAMES = ['contract_score', 'contract_amount_log', 'contract_new']
+N_CONTRACT = len(CONTRACT_FEATURE_NAMES)
+
 # Candidate (econ + insider) variables ride AFTER the live 22 dims. They are
 # recorded per pick by the daily engine as `econ_features` (ordered like
 # ECON_FEATURE_NAMES) and `insider_features` (INSIDER_FEATURE_NAMES order);
@@ -70,7 +73,7 @@ from insider import INSIDER_FEATURE_NAMES, N_INSIDER  # noqa: E402  (insider-flo
 # as _pad. The live engine never sees these dims: its scoring slices the
 # first N_FEATURES, so the baseline below reproduces live behavior exactly
 # (candidate weights start at 0.0).
-N_ALL = N_FEATURES + N_ECON + N_INSIDER
+N_ALL = N_FEATURES + N_ECON + N_INSIDER + N_CONTRACT
 
 LEDGER_PATH = REPO_ROOT / "data" / "history.json"
 PROPOSED_PATH = REPO_ROOT / "data" / "proposed_weights.json"
@@ -122,6 +125,18 @@ def _econ_pad(ef):
     return out
 
 
+def _contract_pad(cf):
+    """Pad/truncate a pick's contract_features to N_CONTRACT. Missing -> 0.0."""
+    out = []
+    for i in range(N_CONTRACT):
+        try:
+            v = cf[i] if cf else None
+        except (TypeError, IndexError):
+            v = None
+        out.append(0.0 if v is None else float(v))
+    return out
+
+
 def _insider_pad(inf):
     """Pad/truncate a pick's insider_features to N_INSIDER. None/missing ->
     0.0 (fail open). Stock picks recorded before the insider feed carry no
@@ -152,7 +167,8 @@ def graded_rows_from_runs(runs):
             rows.append({
                 "ts": ts,
                 "features": (_pad(f) + _econ_pad(p.get("econ_features"))
-                             + _insider_pad(p.get("insider_features"))),
+                             + _insider_pad(p.get("insider_features"))
+                             + _contract_pad(p.get("contract_features"))),
                 "win": bool(win),
                 "return_pct": float(rp),
                 "cls": p.get("class") or "crypto",
@@ -410,7 +426,7 @@ def _display_names():
     """Feature names, disambiguated with (#index) where the engine reuses
     a name (e.g. base 'rsi' vs model-library 'rsi')."""
     names = (list(FEATURE_NAMES[:N_FEATURES]) + list(ECON_FEATURE_NAMES)
-             + list(INSIDER_FEATURE_NAMES))
+             + list(INSIDER_FEATURE_NAMES) + list(CONTRACT_FEATURE_NAMES))
     while len(names) < N_FEATURES:
         names.append(f"f{len(names)}")
     counts = {}
@@ -517,7 +533,7 @@ def build_report(ctx):
     A('Nic\'s definition: "Significance is predictability based on variables '
       'used for an outcome." Live variables: each weight was set to zero and '
       'the holdout re-graded — the delta is how much outcome predictability '
-      'changed. Candidate variables (econ + insider packs, marked '
+      'changed. Candidate variables (econ + insider + contract packs, marked '
       '"candidate"): screened at their univariate-optimal weight fit on the '
       'TRAIN slice — the delta is how much the holdout error drops when the '
       'candidate joins the live baseline. Positive = removing it HURTS '
@@ -557,7 +573,7 @@ def build_report(ctx):
       "therefore effectively single-band.")
     A("- One conservative step (max +/-50% per weight, line-searched). "
       "Nothing is applied to the live engine.")
-    A("- Candidate (econ + insider) variables start at weight 0.0, so the shadow "
+    A("- Candidate (econ + insider + contract) variables start at weight 0.0, so the shadow "
       "gradient step cannot move them (multiplicative update); they are "
       "screened by the univariate ranking above, and promotion to the live "
       "vector needs Nic's explicit approval.")

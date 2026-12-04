@@ -133,8 +133,9 @@
       '<p><strong>' + entryLabel + ':</strong> ' + (t.entry_date || 'today') + ' @ $' + Number(p.price).toLocaleString() +
       ' &nbsp; <strong>Sell target:</strong> ' + (t.projected_exit || '—') + ' @ $' + (t.take_profit !== undefined ? Number(t.take_profit).toLocaleString() : '—') + '</p>' +
       '<p><strong>Stop:</strong> $' + (t.stop_loss !== undefined ? Number(t.stop_loss).toLocaleString() : '—') +
-      ' &nbsp; <strong>R:R</strong> ' + (t.risk_reward || '—') +
-      ' &nbsp; <strong>Expected:</strong> +' + (t.expected_return_pct || 0) + '%</p>' +
+      ' &nbsp; <strong>Info R:R</strong> ' + (t.info_rr || t.risk_reward || '—') + ':1' +
+      ' &nbsp; <strong>Expected:</strong> +' + (t.expected_return_pct || 0) + '%' +
+      (t.expected_value_pct !== undefined ? ' &nbsp; <strong>EV:</strong> ' + (t.expected_value_pct >= 0 ? '+' : '') + t.expected_value_pct + '%' : '') + '</p>' +
       '<p><strong>Confidence:</strong> ' + p.confidence + '%' +
       (p.conf_v2 !== undefined && p.conf_v2 !== null && p.conf_v2 !== p.confidence ? ' · <strong>V2 (shadow):</strong> ' + p.conf_v2 + '%' : '') +
       ' · <strong>Position:</strong> ' + (p.position_pct !== undefined ? p.position_pct + '%' : '—') + ' (Kelly)</p>' +
@@ -144,6 +145,8 @@
       '<p><strong>Bear case:</strong></p><ul class="thesis-list">' + bear + '</ul>' +
       '<p class="live-stamp">' + plainReason(p.reason) + '</p>' +
       insiderLine(p) +
+      contractLine(p) +
+      horizonLine(p) +
       modelDetails(p) + '</details>' +
       '<p><a class="details-toggle" href="' + detailLink(p, 'swing', side) + '">📄 Full detail page →</a></p>' + '</div>';
   }
@@ -314,6 +317,29 @@
 
   // Insider flow feed (engine's Form 4 buy/sell tags, display only).
   // Shows on equity pick cards when the engine shipped one.
+  function horizonLine(p) {
+    if (!p.horizon_label) return '';
+    return '<p><strong>Horizon:</strong> ' + p.horizon_label + (p.asset_group ? ' · ' + p.asset_group : '') + '</p>';
+  }
+  function horizonNote(p) {
+    return p && p.horizon_label ? ' Horizon: ' + p.horizon_label + (p.asset_group ? ' (' + p.asset_group + ')' : '') + '.' : '';
+  }
+  function contractLine(p) {
+    var c = p.contract;
+    if (!c) return '';
+    var amt = Number(c.total_amount || 0);
+    var amtTxt = amt >= 1e9 ? '$' + (amt / 1e9).toFixed(2) + 'B' : '$' + Math.round(amt / 1e6) + 'M';
+    return '<p><strong>Contract flow:</strong> ' + amtTxt + ' recent federal award money to ' + p.asset +
+      ' (' + (c.count || 0) + ' award(s), ' + (c.new_count || 0) + ' new). Decision input only — buy only if the full gate clears.</p>';
+  }
+  function contractNote(p) {
+    var c = p && p.contract;
+    if (!c) return '';
+    var amt = Number(c.total_amount || 0);
+    var amtTxt = amt >= 1e9 ? '$' + (amt / 1e9).toFixed(2) + 'B' : '$' + Math.round(amt / 1e6) + 'M';
+    return ' Contract flow: ' + amtTxt + ' recent federal award money (' + (c.new_count || 0) + ' new).';
+  }
+
   function insiderLine(p) {
     var ins = p.insider;
     if (!ins || !ins.tags || !ins.tags.length) return '';
@@ -588,10 +614,15 @@
     });
     swingLongs.forEach(function (p) {
       var agree = tfAgree(p);
-      if (!protect && barConf(p) >= 60 && agree !== null && agree >= 4 && isTradable(p) && !newsFlagged[p.asset]) {
-        var t = p.thesis || {};
+      var t = p.thesis || {};
+      var planOk = t.take_profit !== undefined && t.stop_loss !== undefined;
+      var confirming = !!p.contract || (p.insider && p.insider.features && p.insider.features[0] > 0) || (p.day_change || 0) > 0 || (p.horizon && p.horizon !== 'watch');
+      var equityGate = (p['class'] === 'equity' && agree === null && barConf(p) >= 60 && (p.score || 0) > 0 && planOk && confirming);
+      if (!protect && isTradable(p) && !newsFlagged[p.asset] && ((barConf(p) >= 60 && agree !== null && agree >= 4) || equityGate)) {
         push(buys, { verdict: 'BUY', asset: p.asset, name: p.name, info_url: p.info_url, 'class': p['class'], tradable: p.tradable,
-          reason: barConf(p) + '% confidence with ' + agree + ' of 5 timeframes agreeing — clears the buy bar.',
+          reason: (equityGate && agree === null
+            ? barConf(p) + '% confidence — clears the equity buy gate (score, plan, and confirming input aligned).'
+            : barConf(p) + '% confidence with ' + agree + ' of 5 timeframes agreeing — clears the buy bar.') + contractNote(p) + horizonNote(p),
           plan: { entry: p.price, take_profit: t.take_profit, stop_loss: t.stop_loss, exit_by: t.projected_exit },
           detail: detailLink(p, 'swing', 'long') });
       }
@@ -626,9 +657,9 @@
             ' — the buy bar needs 4 of 5 agreeing.';
         }
         closest = { verdict: 'CLOSEST TO A BUY', asset: p.asset, name: p.name, info_url: p.info_url, 'class': p['class'], tradable: p.tradable,
-          reason: protect
+          reason: (protect
             ? 'Held by PROTECT — conditions favor caution, so this is not a buy call. Closest long: ' + gap
-            : 'Closest thing to a buy right now: ' + gap,
+            : 'Closest thing to a buy right now: ' + gap) + contractNote(p) + horizonNote(p),
           plan: c.src === 'swing'
             ? { entry: p.price, take_profit: t.take_profit, stop_loss: t.stop_loss, exit_by: t.projected_exit }
             : (t.entry !== undefined ? { entry: t.entry, take_profit: t.take_profit, stop_loss: t.stop_loss, exit_by: t.exit_by } : null),
@@ -667,7 +698,7 @@
     if (lastSwing && lastSwing.protect_call) html += '<div class="card"><p><strong>' + escPulse(lastSwing.protect_call) + '</strong></p></div>';
     if (res.emptyNote) html += '<div class="card"><p>' + res.emptyNote + '</p></div>';
     if (res.cards.length) html += '<div class="grid">' + res.cards.map(verdictCard).join('') + '</div>';
-    html += '<p class="live-stamp">If it does not clear the gate, it is watch only. Real-money buys still follow your protocol: Queen B calls it first.</p>';
+    html += '<p class="live-stamp">Positions across stocks, crypto, bonds, ETFs, mutual funds, gold, and silver. If it does not clear the gate, it is watch only. Real-money buys still follow your protocol: Queen B calls it first.</p>';
     el.innerHTML = html;
   }
 
@@ -753,7 +784,12 @@
     });
   }
 
+  var _picksRefreshStarted = false;
   function init() {
+    if (!_picksRefreshStarted) {
+      _picksRefreshStarted = true;
+      setInterval(function () { init(); loadIntraday(); }, 5 * 60 * 1000);
+    }
     fetch('data/latest.json', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(function (d) {

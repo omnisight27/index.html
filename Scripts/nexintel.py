@@ -29,7 +29,12 @@ STOCK_SYMBOLS = ['SPY', 'QQQ', 'DIA', 'IWM', 'VOO', 'VTI', 'RSP', 'MDY', 'IJR', 
                  'XLK', 'XLF', 'XLE', 'XLV', 'XLI', 'XLU', 'XLP', 'XLY', 'XLRE', 'XLB', 'XLC', 'XBI', 'SMH', 'SOXX', 'IGV', 'KRE', 'XOP', 'GDX', 'SLV', 'GLD',
                  'TLT', 'IEF', 'SHY', 'BIL', 'LQD', 'HYG', 'AGG', 'BND', 'TIP', 'DBC', 'USO', 'UNG', 'UUP', 'FXE',
                  'SCHD', 'VYM', 'DVY', 'QUAL', 'MTUM', 'USMV', 'VUG', 'VTV', 'IWF', 'IWD', 'ARKK', 'IBIT', 'FBTC', 'ETHA', 'BITO', 'NRR',
-                 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'META', 'GOOGL', 'TSLA', 'AVGO', 'JPM', 'BRK-B', 'WMT', 'LLY', 'V', 'MA', 'XOM', 'CVX', 'UNH', 'COST', 'HD', 'PG', 'JNJ', 'BAC', 'ABBV', 'KO', 'PEP', 'MRK', 'ADBE', 'CRM', 'ORCL', 'AMD', 'NFLX', 'DIS', 'INTC', 'CSCO', 'ACN', 'MCD', 'ABT', 'TMO', 'WFC', 'GE', 'CAT', 'IBM', 'GS', 'MS', 'BLK', 'SCHW', 'AXP', 'LOW', 'TXN', 'QCOM', 'AMGN', 'HON', 'UNP', 'RTX', 'SPGI', 'BKNG', 'ISRG', 'ADI', 'VRTX', 'REGN', 'PANW', 'MU', 'LRCX', 'KLAC', 'AMAT', 'NOW', 'UBER', 'ABNB', 'SHOP', 'SQ', 'PYPL', 'COIN', 'MSTR', 'PLTR', 'HOOD', 'MARA', 'RIOT', 'CLSK']
+                 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'META', 'GOOGL', 'TSLA', 'AVGO', 'JPM', 'BRK-B', 'WMT', 'LLY', 'V', 'MA', 'XOM', 'CVX', 'UNH', 'COST', 'HD', 'PG', 'JNJ', 'BAC', 'ABBV', 'KO', 'PEP', 'MRK', 'ADBE', 'CRM', 'ORCL', 'AMD', 'NFLX', 'DIS', 'INTC', 'CSCO', 'ACN', 'MCD', 'ABT', 'TMO', 'WFC', 'GE', 'CAT', 'IBM', 'GS', 'MS', 'BLK', 'SCHW', 'AXP', 'LOW', 'TXN', 'QCOM', 'AMGN', 'HON', 'UNP', 'RTX', 'SPGI', 'BKNG', 'ISRG', 'ADI', 'VRTX', 'REGN', 'PANW', 'MU', 'LRCX', 'KLAC', 'AMAT', 'NOW', 'UBER', 'ABNB', 'SHOP', 'SQ', 'PYPL', 'COIN', 'MSTR', 'PLTR', 'HOOD', 'MARA', 'RIOT', 'CLSK',
+                 'LMT', 'NOC', 'GD', 'LHX', 'HII', 'LDOS', 'BAH', 'CACI', 'SAIC', 'PSN', 'KBR', 'FLR', 'J', 'ACM', 'TTEK', 'BA', 'TXT',
+                 'HUM', 'CNC', 'MOH', 'ELV', 'CVS', 'CAH', 'MCK', 'COR', 'PFE', 'MDT', 'BDX', 'DELL', 'HPE', 'HPQ', 'QCOM', 'AVGO',
+                 'WDAY', 'SNOW', 'CRWD', 'FTNT', 'ZS', 'OKTA', 'NET', 'DDOG', 'COP', 'OXY', 'SLB', 'HAL', 'BKR', 'DE', 'CMI', 'PCAR',
+                 'F', 'GM', 'RIVN', 'FDX', 'UPS', 'DAL', 'UAL', 'AAL', 'LUV', 'ALK', 'MAR', 'HLT', 'TGT', 'KR', 'VZ', 'T', 'TMUS', 'CMCSA', 'CHTR', 'C', 'PAYX', 'ADP', 'MAN', 'RHI', 'EPAM', 'CTSH', 'INFY', 'WIT',
+                 'VTSAX', 'VFIAX', 'FXAIX', 'SWPPX', 'VIGAX', 'VTIAX', 'VBTLX', 'FXNAX', 'SWAGX', 'VWELX', 'VGSTX']
 
 # Symbols that are cash, not trades — never picked (think()) and never
 # graded into the track record (remember()). Module-level so both paths
@@ -1374,12 +1379,27 @@ def build_thesis(asset, chg24, chg7d, price, score, conf, regime, fg_now, geo_ed
     # 4:1 would project a +100% LONG target and a $0 SHORT cover.
     # (Nic 2026-11-10: 2:1 was too low — 4:1.)
     vol = min(max(abs(chg24), 2.0), 12.5)
+    # Adaptive plan math (Nic 2026-12-04): do not force every plan to 4:1.
+    # The reward multiple is calculated from the live information: model
+    # confidence, score strength, pattern edge, trend alignment, regime,
+    # and sentiment extremes. 4:1 remains possible when the information
+    # earns it; weak information gets a smaller, honest target.
+    _trend_align = 1.0 if (chg24 > 0) == (chg7d > 0) and abs(chg24) > 1 else 0.0
+    _regime_help = 1.0 if (regime == 'RISK_ON' and direction == 'LONG') or (regime == 'RISK_OFF' and direction == 'SHORT') else 0.0
+    _sent_help = 1.0 if (direction == 'LONG' and fg_now <= 25) or (direction == 'SHORT' and fg_now >= 75) else 0.0
+    _info_strength = (
+        max(0.0, min(1.0, (conf - 50) / 40)) * 0.35 +
+        max(0.0, min(1.0, abs(score) / 15)) * 0.25 +
+        max(0.0, min(1.0, (geo_edge + 0.3) / 0.6)) * 0.20 +
+        _trend_align * 0.10 + _regime_help * 0.05 + _sent_help * 0.05
+    )
+    adaptive_rr = round(max(1.2, min(5.0, 1.2 + _info_strength * 3.8)), 2)
     if direction == 'LONG':
         stop = price * (1 - vol / 100 * 1.0)
-        target = price * (1 + vol / 100 * 4.0)
+        target = price * (1 + vol / 100 * adaptive_rr)
     else:
         stop = price * (1 + vol / 100 * 1.0)
-        target = price * (1 - vol / 100 * 4.0)
+        target = price * (1 - vol / 100 * adaptive_rr)
     rr_denom = abs(price - stop)
     # No absolute floor: max(..., 0.01) crushed the ratio for sub-cent
     # coins (2026-11-02: BEAM printed R:R 0.06 on a true 4:1 plan).
@@ -1388,6 +1408,11 @@ def build_thesis(asset, chg24, chg7d, price, score, conf, regime, fg_now, geo_ed
     exp_return_pct = abs(target - price) / price * 100 if price else 0
     # Max loss % if stopped out
     max_loss_pct = abs(price - stop) / price * 100 if price else 0
+    # Expected value from the information, not the fixed multiple:
+    # EV% = P(win) x target% - P(loss) x stop%. Confidence is the model's
+    # stated probability; the Proof Book grades whether it was honest.
+    _p_win = max(0.0, min(1.0, conf / 100))
+    expected_value_pct = _p_win * exp_return_pct - (1 - _p_win) * max_loss_pct
     # Dates: entry today, projected exit in 3 days (midpoint of 1-5d swing)
     today = datetime.now(timezone.utc).date()
     exit_date = today + timedelta(days=3)
@@ -1419,6 +1444,9 @@ def build_thesis(asset, chg24, chg7d, price, score, conf, regime, fg_now, geo_ed
         'stop_loss': round_price(stop),
         'take_profit': round_price(target),
         'risk_reward': round(rr, 2),
+        'info_rr': adaptive_rr,
+        'expected_value_pct': round(expected_value_pct, 2),
+        'plan_basis': f'adaptive: confidence {conf:.0f}%, score {score:+.1f}, pattern edge {geo_edge:+.2f}, trend {"aligned" if _trend_align else "not aligned"}',
         'time_horizon': '1-5 days (swing)',
         'entry_date': today.isoformat(),
         'projected_exit': exit_date.isoformat(),
@@ -1707,7 +1735,7 @@ def think(data, history):
         'NRR': 'Bitwise NEAR ETF', 'SCHD': 'Schwab US Dividend Equity ETF',
         'CRM': 'Salesforce Inc.', 'ORCL': 'Oracle Corp.', 'AMD': 'Advanced Micro Devices Inc.', 'NFLX': 'Netflix Inc.',
         'DIS': 'Walt Disney Co.', 'INTC': 'Intel Corp.', 'COIN': 'Coinbase Global Inc.', 'MSTR': 'MicroStrategy Inc.',
-        'PLTR': 'Palantir Technologies Inc.',
+        'PLTR': 'Palantir Technologies Inc.', 'VTSAX': 'Vanguard Total Stock Market Index Fund', 'VFIAX': 'Vanguard 500 Index Fund', 'FXAIX': 'Fidelity 500 Index Fund', 'SWPPX': 'Schwab S&P 500 Index Fund', 'VIGAX': 'Vanguard Growth Index Fund', 'VTIAX': 'Vanguard Total International Stock Index Fund', 'VBTLX': 'Vanguard Total Bond Market Index Fund', 'FXNAX': 'Fidelity U.S. Bond Index Fund', 'SWAGX': 'Schwab U.S. Aggregate Bond Index Fund', 'VWELX': 'Vanguard Wellington Fund', 'VGSTX': 'Vanguard STAR Fund',
     }
     # --- Insider flow feed (SEC EDGAR Form 4 buy/sell, Nic 2026-11-01) ---
     # Real per-form parsing (open-market P purchases vs S sales, 90d),
@@ -1720,51 +1748,38 @@ def think(data, history):
         _get_insider = None
         _N_INSIDER = 3  # len(INSIDER_FEATURE_NAMES); ranking pads to this
 
-    for sym, q in data.get('stocks', {}).items():
-        dp = q.get('dp') or 0  # day percent change
-        c = q.get('c') or 0
-        feats = extract_features(dp, dp * 2, psych_bias, fg_now, fg_delta)
-        score = sum(w * f for w, f in zip(weights, feats))
-        g_edge, _ = geometric_edge(feats, history)
-        score += g_edge * 10.0
-        raw_score = score  # pre-tilt, for the F-term decomposition
-        if score > 0: score *= adj['long_boost']
-        else: score *= adj['short_damp']
-        conf = clamp(50 + abs(score) * 2)
-        thesis = build_thesis(sym, dp, dp * 2, c, score, conf, regime, fg_now, g_edge, 'equity')
-        reason = f'{sym} {dp:+.2f}% today @ ${c:,.2f}. Ensemble score {score:+.1f} (w·x + geo + {regime}).'
-        pick = {'asset': sym, 'price': round_price(c), 'score': round(score, 1),
-                'confidence': round(conf), 'reason': reason, 'class': 'equity',
-                'market': 'stock',
-                'name': STOCK_NAMES.get(sym, sym),
-                'info_url': f'https://finance.yahoo.com/quote/{sym}',
-                'edgar_url': edgar_url(sym),
-                'cik': TICKER_CIK.get(sym),
-                'tf_align': None,  # Finnhub gives day change only — no multi-window data
-                'features': [round(f, 3) for f in feats], 'geo_edge': round(g_edge, 3),
-                # Milestone 2: stocks carry round-number stop distance only;
-                # the rest need crypto market data (recorded null, fail-open).
-                'econ_features': _stock_econ_vals(c, dp),
-                'thesis': thesis, 'position_pct': round(kelly * 100, 1),
-                'regime': regime}
-        # Insider flow (Form 4 buy/sell, 90d) — display + grading candidates.
-        # Direction-aware note; the score never feeds live scoring.
-        cik = TICKER_CIK.get(sym)
-        if cik and _get_insider is not None:
-            ins = _get_insider(sym, cik)
-            if ins:
-                pick['insider'] = ins
-                pick['insider_features'] = list(ins.get('features') or [0.0] * _N_INSIDER)
-                pick['insider_recent'] = ins.get('n_filings', 0)  # back-compat
-                for tag in ins.get('tags', []):
-                    pick['reason'] += ' ' + tag
-        # F verdict (corrected function only) — see the crypto loop.
-        if corrected_active:
-            _ft = f_terms_for(feats, weights, g_edge, raw_score, score)
-            pick['f_verdict'] = 'BUY' if score > 0 else 'NO'
-            pick['f_why'] = _ft.pop('why')
-            pick['f_terms'] = _ft
-        (longs if score > 0 else shorts).append(pick)
+    # Asset-group + horizon labels for wake-up positions. Nic wants the
+    # system to say plainly whether a result is a quick buy, a 1-year buy,
+    # or a 10-year core buy across stocks, crypto, bonds, ETFs, mutual
+    # funds, gold, and silver. Horizon is a label on the decision, not a
+    # promise: the buy gate still decides.
+    _BOND_SYMBOLS = {'TLT', 'IEF', 'SHY', 'BIL', 'LQD', 'HYG', 'AGG', 'BND', 'TIP', 'VBTLX', 'FXNAX', 'SWAGX'}
+    _METAL_SYMBOLS = {'GLD', 'SLV', 'GDX', 'DBC'}
+    _MUTUAL_FUNDS = {'VTSAX', 'VFIAX', 'FXAIX', 'SWPPX', 'VIGAX', 'VTIAX', 'VBTLX', 'FXNAX', 'SWAGX', 'VWELX', 'VGSTX'}
+    _CORE_10Y = {'SPY', 'VOO', 'VTI', 'VTSAX', 'VFIAX', 'FXAIX', 'SWPPX', 'VTIAX', 'AGG', 'BND', 'VBTLX', 'FXNAX', 'SWAGX', 'GLD', 'SCHD'}
+    _ETF_SYMBOLS = {x for x in STOCK_SYMBOLS if x not in _MUTUAL_FUNDS and len(x) <= 5 and x.isupper()}
+    def asset_group(sym):
+        if sym in _MUTUAL_FUNDS: return 'mutual fund'
+        if sym in _BOND_SYMBOLS: return 'bond'
+        if sym in _METAL_SYMBOLS: return 'metal'
+        if sym in {'SPY','QQQ','DIA','IWM','VOO','VTI','RSP','MDY','IJR','EFA','EEM','VEA','VWO','FXI','EWJ','EWZ','INDA','XLK','XLF','XLE','XLV','XLI','XLU','XLP','XLY','XLRE','XLB','XLC','XBI','SMH','SOXX','IGV','KRE','XOP','SCHD','VYM','DVY','QUAL','MTUM','USMV','VUG','VTV','IWF','IWD','ARKK','IBIT','FBTC','ETHA','BITO','NRR','USO','UNG','UUP','FXE'}: return 'ETF'
+        return 'stock'
+    def horizon_for(sym, score, conf, contract=None, insider=None):
+        group = asset_group(sym)
+        if score <= 0 or conf < 60:
+            return {'horizon': 'watch', 'horizon_label': 'Watch only', 'asset_group': group}
+        insider_score = 0
+        try:
+            insider_score = float((insider or {}).get('features', [0])[0] or 0)
+        except Exception:
+            insider_score = 0
+        if sym in _CORE_10Y and conf >= 60:
+            return {'horizon': '10y', 'horizon_label': '10-year core buy', 'asset_group': group}
+        if group in ('ETF', 'bond', 'metal', 'mutual fund') and conf >= 60:
+            return {'horizon': '1y', 'horizon_label': '1-year buy', 'asset_group': group}
+        if contract or insider_score > 0:
+            return {'horizon': '1y', 'horizon_label': '1-year buy', 'asset_group': group}
+        return {'horizon': 'quick', 'horizon_label': 'Quick buy', 'asset_group': group}
 
     # --- Contracts watch (Contract Intel): flag mega-awards with tickers ---
     # Major government contractors → ticker mapping
@@ -1829,6 +1844,7 @@ def think(data, history):
     except Exception:
         _cm = {'awards': {}}
     _seen = _cm.get('awards') or {}
+    _seen_before = set(_seen.keys())
     _now_iso = datetime.now(timezone.utc).isoformat()
     contract_notes = []
     for c in mega[:5]:
@@ -1837,9 +1853,9 @@ def think(data, history):
         tick_str = f' [{ticker}]' if ticker else ''
         _activity = c.get('Last Modified Date') or c.get('Start Date') or 'recent'
         _aid = str(c.get('Award ID') or f"{name}|{_activity}|{c.get('Award Amount')}")
-        _is_new = _aid not in _seen
+        _is_new = _aid not in _seen_before
         _seen[_aid] = {'first_seen': (_seen.get(_aid) or {}).get('first_seen') or _now_iso,
-                       'last_seen': _now_iso, 'recipient': name,
+                       'last_seen': _now_iso, 'recipient': name, 'ticker': ticker,
                        'amount': c.get('Award Amount'), 'activity': _activity}
         contract_notes.append(
             f"{'NEW · ' if _is_new else 'SEEN · '}${c['Award Amount']/1e9:.2f}B → {name}{tick_str} ({c.get('Awarding Agency','?')}) · activity {_activity}"
@@ -1859,10 +1875,37 @@ def think(data, history):
             'amount': c.get('Award Amount'),
             'activity': _activity,
             'place': c.get('Place of Performance State Code'),
-            'status': 'NEW' if _aid not in _seen else 'SEEN',
+            'status': 'NEW' if _aid not in _seen_before else 'SEEN',
         })
     contracts_ticker_watch.sort(key=lambda x: x.get('amount') or 0, reverse=True)
     contracts_ticker_watch = contracts_ticker_watch[:25]
+    # Aggregate contract wins by ticker for the decision loop: a contract is
+    # one variable among many, never a buy by itself. The stock loop below
+    # attaches this to the matching ticker pick and records candidate
+    # features so the significance ranking can grade whether contract wins
+    # actually predict outcomes.
+    contract_by_ticker = {}
+    for _cw in contracts_ticker_watch:
+        _t = _cw['ticker']
+        _agg = contract_by_ticker.setdefault(_t, {'ticker': _t, 'total_amount': 0, 'max_amount': 0,
+                                                  'count': 0, 'new_count': 0, 'agencies': [],
+                                                  'latest_activity': None, 'recipients': []})
+        _amt = _cw.get('amount') or 0
+        _agg['total_amount'] += _amt
+        _agg['max_amount'] = max(_agg['max_amount'], _amt)
+        _agg['count'] += 1
+        if _cw.get('status') == 'NEW': _agg['new_count'] += 1
+        if _cw.get('agency') and _cw['agency'] not in _agg['agencies']: _agg['agencies'].append(_cw['agency'])
+        if _cw.get('recipient') and _cw['recipient'] not in _agg['recipients']: _agg['recipients'].append(_cw['recipient'])
+        if _cw.get('activity') and (not _agg['latest_activity'] or _cw['activity'] > _agg['latest_activity']): _agg['latest_activity'] = _cw['activity']
+        _seen[_cw['award_id']] = {'first_seen': (_seen.get(_cw['award_id']) or {}).get('first_seen') or _now_iso,
+                                  'last_seen': _now_iso, 'recipient': _cw.get('recipient'), 'ticker': _t,
+                                  'amount': _cw.get('amount'), 'activity': _cw.get('activity')}
+    for _agg in contract_by_ticker.values():
+        _amt = _agg['total_amount'] or 0
+        _agg['contract_score'] = round(max(0.0, min(1.0, (math.log10(max(_amt, 1)) - 6) / 3 + (0.25 if _agg['new_count'] else 0))), 3)
+        _agg['amount_log'] = round(max(0.0, min(1.0, (math.log10(max(_amt, 1)) - 6) / 3)), 3)
+        _agg['new_flag'] = 1.0 if _agg['new_count'] else 0.0
     try:
         _items = sorted(_seen.items(), key=lambda kv: kv[1].get('last_seen') or '', reverse=True)[:200]
         os.makedirs(os.path.dirname(_cm_path), exist_ok=True)
@@ -1870,6 +1913,74 @@ def think(data, history):
             json.dump({'awards': dict(_items), 'updated': _now_iso}, _f, indent=2)
     except Exception:
         pass
+
+
+    for sym, q in data.get('stocks', {}).items():
+        dp = q.get('dp') or 0  # day percent change
+        c = q.get('c') or 0
+        feats = extract_features(dp, dp * 2, psych_bias, fg_now, fg_delta)
+        score = sum(w * f for w, f in zip(weights, feats))
+        g_edge, _ = geometric_edge(feats, history)
+        score += g_edge * 10.0
+        raw_score = score  # pre-tilt, for the F-term decomposition
+        if score > 0: score *= adj['long_boost']
+        else: score *= adj['short_damp']
+        conf = clamp(50 + abs(score) * 2)
+        thesis = build_thesis(sym, dp, dp * 2, c, score, conf, regime, fg_now, g_edge, 'equity')
+        reason = f'{sym} {dp:+.2f}% today @ ${c:,.2f}. Ensemble score {score:+.1f} (w·x + geo + {regime}).'
+        pick = {'asset': sym, 'price': round_price(c), 'score': round(score, 1),
+                'confidence': round(conf), 'reason': reason, 'class': 'equity',
+                'market': 'stock',
+                'name': STOCK_NAMES.get(sym, sym),
+                'info_url': f'https://finance.yahoo.com/quote/{sym}',
+                'edgar_url': edgar_url(sym),
+                'cik': TICKER_CIK.get(sym),
+                'tf_align': None,  # Finnhub gives day change only — no multi-window data
+                'features': [round(f, 3) for f in feats], 'geo_edge': round(g_edge, 3),
+                # Milestone 2: stocks carry round-number stop distance only;
+                # the rest need crypto market data (recorded null, fail-open).
+                'econ_features': _stock_econ_vals(c, dp),
+                'thesis': thesis, 'position_pct': round(kelly * 100, 1),
+                'regime': regime}
+        # Insider flow (Form 4 buy/sell, 90d) — display + grading candidates.
+        # Direction-aware note; the score never feeds live scoring.
+        cik = TICKER_CIK.get(sym)
+        if cik and _get_insider is not None:
+            ins = _get_insider(sym, cik)
+            if ins:
+                pick['insider'] = ins
+                pick['insider_features'] = list(ins.get('features') or [0.0] * _N_INSIDER)
+                pick['insider_recent'] = ins.get('n_filings', 0)  # back-compat
+                for tag in ins.get('tags', []):
+                    pick['reason'] += ' ' + tag
+        # Contract win (Contract Intel) — decision input, not a standalone
+        # buy. Attach the ticker's recent federal money flow and record
+        # candidate features for significance grading; the existing buy
+        # gates still decide whether the result is BUY.
+        _contract = contract_by_ticker.get(sym)
+        if _contract:
+            pick['contract'] = _contract
+            pick['contract_features'] = [_contract.get('contract_score', 0.0),
+                                         _contract.get('amount_log', 0.0),
+                                         _contract.get('new_flag', 0.0)]
+            _amt = _contract.get('total_amount') or 0
+            _amt_txt = f"${_amt/1e9:.2f}B" if _amt >= 1e9 else f"${_amt/1e6:.0f}M"
+            pick['reason'] += (f" Contract flow: {_amt_txt} recent federal award money to {sym}"
+                               f" ({_contract.get('count', 0)} award(s), {_contract.get('new_count', 0)} new).")
+        else:
+            pick['contract_features'] = [0.0, 0.0, 0.0]
+        pick['day_change'] = round(dp, 3)
+        _hz = horizon_for(sym, score, conf, pick.get('contract'), pick.get('insider'))
+        pick.update(_hz)
+        if _hz['horizon'] != 'watch':
+            pick['reason'] += f" Horizon: {_hz['horizon_label']} ({_hz['asset_group']})."
+        # F verdict (corrected function only) — see the crypto loop.
+        if corrected_active:
+            _ft = f_terms_for(feats, weights, g_edge, raw_score, score)
+            pick['f_verdict'] = 'BUY' if score > 0 else 'NO'
+            pick['f_why'] = _ft.pop('why')
+            pick['f_terms'] = _ft
+        (longs if score > 0 else shorts).append(pick)
 
     longs.sort(key=lambda p: -p['score'])
     shorts.sort(key=lambda p: p['score'])
@@ -2029,7 +2140,25 @@ def think(data, history):
             'timestamp': datetime.now(timezone.utc).isoformat(),
         })
 
-    # Contract Intel alerts — mega awards (>$500M) with tickers
+    # Contract Intel alerts — NEW ticker contract wins are decision inputs.
+    # They tell Nic "TICKER just won $X" so the full gate can decide; a
+    # contract alone is never a buy call.
+    for _cw in contracts_ticker_watch:
+        if _cw.get('status') != 'NEW' or (_cw.get('amount') or 0) < 10_000_000:
+            continue
+        _amt = _cw.get('amount') or 0
+        _amt_txt = f"${_amt/1e9:.2f}B" if _amt >= 1e9 else f"${_amt/1e6:.0f}M"
+        alerts.append({
+            'type': 'CONTRACT',
+            'asset': _cw.get('ticker'),
+            'price': 0,
+            'award_billions': round(_amt / 1e9, 2),
+            'confidence': 70,
+            'asset_class': 'contract',
+            'reason': f"NEW contract: {_cw.get('ticker')} won {_amt_txt} — {_cw.get('recipient')} ({_cw.get('agency')}). Decision input only; buy only if the full gate clears.",
+            'timestamp': datetime.now(timezone.utc).isoformat(),
+        })
+    # Mega awards (>$500M) remain context alerts even without a ticker.
     for c in mega[:3]:
         name = c.get('Recipient Name', '?')
         ticker = recipient_ticker(name)

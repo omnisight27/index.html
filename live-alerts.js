@@ -30,8 +30,9 @@
       return top ? 'Online — top long ' + top.asset + ' at ' + top.confidence + '%. No buy call unless the full gate clears.' : 'Online — engine feed read. No decision alert right now.';
     }
     if (name === 'Contract Intel') {
-      var contracts = latest.contracts_watch || [];
-      return contracts.length ? 'Online — ' + contracts.length + ' contract watch item(s) read. Awarded contracts are context, not buy alerts.' : 'Online — contract feed read. No open opportunity alert right now.';
+      var tw = latest.contracts_ticker_watch || [];
+      var fresh = tw.filter(function (c) { return c.status === 'NEW'; }).length;
+      return tw.length ? 'Online — ' + tw.length + ' ticker contract(s) read, ' + fresh + ' new. Contract wins are decision inputs; buy only if the full gate clears.' : 'Online — contract feed read. No new ticker contract win right now.';
     }
     if (name === 'Liquidity Engine') {
       var macro = latest.macro || {};
@@ -300,7 +301,7 @@
 
       function isDecisionAlert(ma) {
         if (ma.type === 'BUY' || ma.type === 'SELL' || ma.type === 'REGIME_FLIP' || ma.type === 'REGIME') return true;
-        if (ma.type === 'CONTRACT') return !ma.award_billions && isFutureDeadline(ma);
+        if (ma.type === 'CONTRACT') return (/^NEW contract:/.test(ma.reason || '')) || (!ma.award_billions && isFutureDeadline(ma));
         return false;
       }
 
@@ -316,7 +317,7 @@
         var engines = ['NexIntel'];
         if (engines.indexOf(mappedEngine) < 0) engines.push(mappedEngine);
         var icon = ma.type === 'CONTRACT' ? '📋 ' : ma.type === 'MACRO' ? '💧 ' : '🤖 ';
-        var title = ma.type === 'REGIME_FLIP' ? '🔄 Market conditions changed'
+        var title = ma.type === 'CONTRACT' && /^NEW contract:/.test(ma.reason || '') ? '📋 NEW contract: ' + ma.asset + ' won' : ma.type === 'REGIME_FLIP' ? '🔄 Market conditions changed'
           : ma.type === 'REGIME' ? '🤖 AI read: market conditions'
           : icon + ma.type + ': ' + ma.asset;
         var ts = ma.timestamp ? new Date(ma.timestamp).getTime() : generatedMs;

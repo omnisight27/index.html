@@ -476,8 +476,20 @@ def build_mover_plan(price, vol, chg_1h=None, chg_24h=None, rsi=None,
         _record_gate_rejection('FEE_FLOOR_GROSS')
         return None
     entry = price
+    # Adaptive target: the multiple follows live tape strength instead of
+    # forcing 4:1. Strong 1h/24h momentum with RSI headroom earns a larger
+    # target; weak tape gets a smaller honest target and must still clear
+    # the net gate below.
+    _strength = 0.35
+    if chg_1h is not None: _strength += max(0.0, min(0.30, chg_1h / 5 * 0.30))
+    if chg_24h is not None: _strength += max(0.0, min(0.25, chg_24h / 25 * 0.25))
+    if rsi is not None: _strength += 0.10 if rsi < 70 else -0.15
+    if funding_score is not None: _strength += max(-0.10, min(0.10, funding_score * 0.10))
+    if oi_score is not None: _strength += max(-0.10, min(0.10, oi_score * 0.10))
+    _strength = max(0.0, min(1.0, _strength))
+    _target_mult = round(max(1.2, min(3.2, 1.2 + _strength * 2.0)), 2)
     stop = entry * (1 - vol / 100 * 0.6)
-    target = entry * (1 + vol / 100 * 2.4)
+    target = entry * (1 + vol / 100 * _target_mult)
     gate, order_type, order_note = _apply_net_gate(
         entry, target, stop, 'LONG', current_price=price)
     if gate is None:
@@ -498,6 +510,9 @@ def build_mover_plan(price, vol, chg_1h=None, chg_24h=None, rsi=None,
         'order_type': order_type,
         'order_note': order_note,
         'net_return_pct': round(gate['net_return'] * 100, 2),
+        'info_rr': round(_target_mult / 0.6, 2),
+        'expected_value_pct': round(0.60 * abs(target - entry) / entry * 100 - 0.40 * abs(entry - stop) / entry * 100, 2),
+        'plan_basis': f'adaptive tape strength {_strength:.2f} (1h {chg_1h}, 24h {chg_24h}, RSI {rsi})',
     }
     # Runner: only when the tape supports reaching higher.
     momentum_ok = (chg_1h is not None and chg_1h >= STRETCH_1H_PCT
@@ -567,7 +582,10 @@ def build_accum_plan(price, vol, range_high=None):
         trigger = range_high
     else:
         trigger = price * (1 + vol / 100 * 0.5)
-    target = trigger * (1 + vol / 100 * 2.4)
+    _trigger_gap = abs(trigger - price) / price * 100 if price else 0
+    _strength = max(0.0, min(1.0, 0.45 + min(0.25, vol / 4 * 0.25) + (0.15 if _trigger_gap <= 2 else 0)))
+    _target_mult = round(max(1.2, min(3.2, 1.2 + _strength * 2.0)), 2)
+    target = trigger * (1 + vol / 100 * _target_mult)
     stop = trigger * (1 - vol / 100 * 0.6)
     gate, order_type, order_note = _apply_net_gate(
         trigger, target, stop, 'LONG', current_price=price)
@@ -589,6 +607,9 @@ def build_accum_plan(price, vol, range_high=None):
         'order_type': order_type,
         'order_note': order_note,
         'net_return_pct': round(gate['net_return'] * 100, 2),
+        'info_rr': round(_target_mult / 0.6, 2),
+        'expected_value_pct': round(0.55 * abs(target - trigger) / trigger * 100 - 0.45 * abs(trigger - stop) / trigger * 100, 2),
+        'plan_basis': f'adaptive setup strength {_strength:.2f}',
     }
 
 def _sig(v):

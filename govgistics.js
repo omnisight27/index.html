@@ -104,6 +104,14 @@
       var fresh = d.contracts_watch.filter(function (c) { return prev.indexOf(c) < 0; });
       var repeats = d.contracts_watch.filter(function (c) { return prev.indexOf(c) >= 0; });
       var html = '';
+      var tw = d.contracts_ticker_watch || [];
+      if (tw.length) {
+        html += '<p><strong>Ticker money flow:</strong> ' + tw.slice(0, 6).map(function (c) {
+          var amt = Number(c.amount || 0);
+          var amtTxt = amt >= 1e9 ? '$' + (amt / 1e9).toFixed(2) + 'B' : '$' + Math.round(amt / 1e6) + 'M';
+          return (c.status === 'NEW' ? 'NEW ' : '') + c.ticker + ' ' + amtTxt;
+        }).join(' · ') + '</p>';
+      }
       if (!prev.length) {
         html += '<p><strong>First check on this device:</strong> saving the current list so repeats can be hidden next time.</p>';
         html += d.contracts_watch.map(function (c) { return '<p>· ' + esc(c) + '</p>'; }).join('');
