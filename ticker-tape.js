@@ -1,19 +1,26 @@
 // OmniSight ticker tape — Loop 7
-// Scrolling live price ticker on the homepage (CoinGecko, free, no key).
+// Scrolling Coinbase live ticker (Coinbase Exchange public stats, no key).
 
 (function () {
   'use strict';
 
-  var COINS = [
-    { id: 'bitcoin', symbol: 'BTC' },
-    { id: 'ethereum', symbol: 'ETH' },
-    { id: 'solana', symbol: 'SOL' },
-    { id: 'ripple', symbol: 'XRP' }
-  ];
+  var MAX_ITEMS = 30;
 
   function fmt(n) {
     if (n >= 1000) return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
-    return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    if (n >= 1) return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    if (n >= 0.01) return '$' + n.toFixed(4);
+    return '$' + n.toPrecision(3);
+  }
+
+  function coinbaseRows(stats) {
+    return Object.keys(stats || {}).filter(function (id) { return /-USD$/.test(id); }).map(function (id) {
+      var st = stats[id] && stats[id].stats_24hour;
+      if (!st) return null;
+      var last = parseFloat(st.last), open = parseFloat(st.open), vol = parseFloat(st.volume);
+      if (!(last > 0) || !(open > 0)) return null;
+      return { symbol: id.replace('-USD', ''), price: last, chg: ((last - open) / open) * 100, dollarVolume: last * (vol || 0) };
+    }).filter(function (x) { return x; }).sort(function (a, b) { return b.dollarVolume - a.dollarVolume; }).slice(0, MAX_ITEMS);
   }
 
   // Freshness: a failed 60s refresh used to be swallowed silently, so
@@ -28,14 +35,11 @@
     if (!tape) return;
     lastGood = Date.now();
     tape.style.display = '';
-    var items = COINS.map(function (c) {
-      var d = prices[c.id];
-      if (!d || d.usd == null) return null; // missing coin: skip, never $0.00
-      var chg = d.usd_24h_change || 0;
-      var cls = chg >= 0 ? 'up' : 'down';
-      return '<span class="ticker-item"><strong>' + c.symbol + '</strong> ' + fmt(d.usd) +
-        ' <span class="' + cls + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%</span></span>';
-    }).filter(function (x) { return x; }).join('<span class="ticker-sep">·</span>');
+    var items = coinbaseRows(prices).map(function (c) {
+      var cls = c.chg >= 0 ? 'up' : 'down';
+      return '<span class="ticker-item"><strong>' + c.symbol + '</strong> ' + fmt(c.price) +
+        ' <span class="' + cls + '">' + (c.chg >= 0 ? '+' : '') + c.chg.toFixed(2) + '%</span></span>';
+    }).join('<span class="ticker-sep">·</span>');
     if (!items) { tape.style.display = 'none'; return; }
     // duplicate for seamless loop
     tape.innerHTML = '<div class="ticker-track">' + items +
@@ -43,9 +47,7 @@
   }
 
   function init() {
-    var ids = COINS.map(function (c) { return c.id; }).join(',');
-    fetch('https://api.coingecko.com/api/v3/simple/price?ids=' + encodeURIComponent(ids) +
-      '&vs_currencies=usd&include_24hr_change=true')
+    fetch('https://api.exchange.coinbase.com/products/stats')
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(render)
       .catch(function () {
@@ -54,8 +56,7 @@
       });
     // refresh every 60s
     setInterval(function () {
-      fetch('https://api.coingecko.com/api/v3/simple/price?ids=' + encodeURIComponent(ids) +
-        '&vs_currencies=usd&include_24hr_change=true')
+      fetch('https://api.exchange.coinbase.com/products/stats')
         .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
         .then(render)
         .catch(function () {

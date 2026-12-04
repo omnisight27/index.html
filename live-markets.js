@@ -1,16 +1,11 @@
 // OmniSight live market data — Loop 1
-// Pulls real prices from CoinGecko's free API (no key required).
+// Pulls Coinbase Exchange public ticker stats (no key required).
 // If the API is unreachable, the dashboard keeps its static content.
 
 (function () {
   'use strict';
 
-  var COINS = [
-    { id: 'bitcoin', symbol: 'BTC', label: 'Bitcoin' },
-    { id: 'ethereum', symbol: 'ETH', label: 'Ethereum' },
-    { id: 'solana', symbol: 'SOL', label: 'Solana' },
-    { id: 'ripple', symbol: 'XRP', label: 'XRP' }
-  ];
+  var MAX_CARDS = 12;
 
   // Freshness: the cards keep showing the last good prices after a
   // failed refresh, so the stamp must say how old they are — a stale
@@ -19,7 +14,19 @@
 
   function fmt(n) {
     if (n >= 1000) return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
-    return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    if (n >= 1) return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    if (n >= 0.01) return '$' + n.toFixed(4);
+    return '$' + n.toPrecision(3);
+  }
+
+  function coinbaseRows(stats) {
+    return Object.keys(stats || {}).filter(function (id) { return /-USD$/.test(id); }).map(function (id) {
+      var st = stats[id] && stats[id].stats_24hour;
+      if (!st) return null;
+      var last = parseFloat(st.last), open = parseFloat(st.open), vol = parseFloat(st.volume);
+      if (!(last > 0) || !(open > 0)) return null;
+      return { symbol: id.replace('-USD', ''), price: last, chg: ((last - open) / open) * 100, dollarVolume: last * (vol || 0) };
+    }).filter(function (x) { return x; }).sort(function (a, b) { return b.dollarVolume - a.dollarVolume; }).slice(0, MAX_CARDS);
   }
 
   function render(prices) {
@@ -29,31 +36,25 @@
     if (!grid) return;
     grid.innerHTML = '';
     lastGood = new Date();
-    COINS.forEach(function (c) {
-      var d = prices[c.id];
-      if (!d || d.usd == null) return; // missing coin: skip, never show $0.00
-      var chg = d.usd_24h_change;
-      var cls = chg >= 0 ? 'up' : 'down';
-      var arrow = chg >= 0 ? '▲' : '▼';
+    coinbaseRows(prices).forEach(function (c) {
+      var cls = c.chg >= 0 ? 'up' : 'down';
+      var arrow = c.chg >= 0 ? '▲' : '▼';
       var card = document.createElement('div');
       card.className = 'card';
       card.innerHTML =
-        '<h4>' + c.label + ' <span class="sym">' + c.symbol + '</span></h4>' +
-        '<p class="price">' + fmt(d.usd) + '</p>' +
-        '<p class="change ' + cls + '">' + arrow + ' ' + Math.abs(chg).toFixed(2) + '% (24h)</p>';
+        '<h4>' + c.symbol + ' <span class="sym">Coinbase</span></h4>' +
+        '<p class="price">' + fmt(c.price) + '</p>' +
+        '<p class="change ' + cls + '">' + arrow + ' ' + Math.abs(c.chg).toFixed(2) + '% (24h)</p>';
       grid.appendChild(card);
     });
     var stamp = document.getElementById('live-stamp');
     if (stamp) {
-      stamp.textContent = 'Live via CoinGecko · updated ' + new Date().toLocaleTimeString();
+      stamp.textContent = 'Live via Coinbase · updated ' + new Date().toLocaleTimeString();
     }
   }
 
   function init() {
-    var ids = COINS.map(function (c) { return c.id; }).join(',');
-    var url = 'https://api.coingecko.com/api/v3/simple/price?ids=' +
-      encodeURIComponent(ids) +
-      '&vs_currencies=usd&include_24hr_change=true';
+    var url = 'https://api.exchange.coinbase.com/products/stats';
     function load() {
       fetch(url)
         .then(function (r) { if (!r.ok) throw new Error('bad status'); return r.json(); })
