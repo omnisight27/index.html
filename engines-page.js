@@ -15,6 +15,9 @@
   };
   // Feed-backed engines: verified against NexIntel's own data output
   var FEED_CHECKS = {
+    'NexIntel': function (model) {
+      return !!(model && model.generated && (model.longs || model.alerts || model.protect_call));
+    },
     'Contract Intel': function (model) {
       var cw = model && model.contracts_watch;
       return cw && cw.length > 0;

@@ -12,6 +12,44 @@
     ripple:   { symbol: 'XRP', engine: 'Chain Signal' }
   };
 
+  var ENGINE_NAMES = ['NexIntel', 'Contract Intel', 'Liquidity Engine', 'Crypto Pulse', 'Commerce Radar', 'Macro Scope', 'Chain Signal'];
+  var engineContext = { latest: {}, prices: {}, greed: null };
+
+  function pctChange(prices, id) {
+    var d = prices && prices[id];
+    return d && typeof d.usd_24h_change === 'number' ? d.usd_24h_change : null;
+  }
+
+  function engineStatus(name) {
+    var latest = engineContext.latest || {};
+    var prices = engineContext.prices || {};
+    var greed = engineContext.greed;
+    if (name === 'NexIntel') {
+      if (latest.protect_call) return 'Firing — PROTECT is active. No new buys until conditions favor buying again.';
+      var top = latest.longs && latest.longs[0];
+      return top ? 'Online — top long ' + top.asset + ' at ' + top.confidence + '%. No buy call unless the full gate clears.' : 'Online — engine feed read. No decision alert right now.';
+    }
+    if (name === 'Contract Intel') {
+      var contracts = latest.contracts_watch || [];
+      return contracts.length ? 'Online — ' + contracts.length + ' contract watch item(s) read. Awarded contracts are context, not buy alerts.' : 'Online — contract feed read. No open opportunity alert right now.';
+    }
+    if (name === 'Liquidity Engine') {
+      var macro = latest.macro || {};
+      return (macro.cpi || macro.gdp || macro.m2) ? 'Online — macro/liquidity feed read. No liquidity decision alert right now.' : 'Standby — no liquidity trigger in the current feed.';
+    }
+    if (name === 'Crypto Pulse') {
+      var btc = pctChange(prices, 'bitcoin'), eth = pctChange(prices, 'ethereum');
+      return 'Online — BTC ' + (btc === null ? 'n/a' : btc.toFixed(2) + '%') + ', ETH ' + (eth === null ? 'n/a' : eth.toFixed(2) + '%') + ' in 24h. Alerts fire at ±5%.';
+    }
+    if (name === 'Commerce Radar') return 'Standby — no free retail-demand data source connected yet.';
+    if (name === 'Macro Scope') return 'Online — Fear & Greed ' + (greed === null ? 'n/a' : greed) + '; conditions favor buying ' + (latest.buy_pct == null ? 'n/a' : latest.buy_pct + '%') + '.';
+    if (name === 'Chain Signal') {
+      var sol = pctChange(prices, 'solana'), xrp = pctChange(prices, 'ripple');
+      return 'Online — SOL ' + (sol === null ? 'n/a' : sol.toFixed(2) + '%') + ', XRP ' + (xrp === null ? 'n/a' : xrp.toFixed(2) + '%') + ' in 24h. Alerts fire at ±5%.';
+    }
+    return 'Online — no decision alert right now.';
+  }
+
   function fmt(n) {
     if (n >= 1000) return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
     return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -84,7 +122,8 @@
     var cfg = window.OmniSightConfig ? window.OmniSightConfig.load()
                                      : { engines: {}, minConfidence: 0 };
     var visible = alerts.filter(function (a) {
-      if (cfg.engines && cfg.engines[a.engine] === false) return false;
+      var engines = a.engines || [a.engine];
+      if (cfg.engines && !engines.some(function (e) { return cfg.engines[e] !== false; })) return false;
       return a.confidence >= (cfg.minConfidence || 0);
     });
 
@@ -116,7 +155,7 @@
     visible.forEach(function (a) {
       var card = document.createElement('div');
       card.className = 'alert-card alert-' + a.type;
-      card.setAttribute('data-engine', a.engine);
+      card.setAttribute('data-engine', (a.engines || [a.engine]).join('|'));
       var meaning = a.title.indexOf('Protect capital') > -1
         ? '<p><strong>What this means:</strong> protect capital first. No new buys until conditions improve.</p>'
         : a.type === 'buy'
@@ -128,11 +167,28 @@
         '<h4>' + a.title + '</h4>' +
         meaning +
         '<details class="card-details"><summary>Details</summary>' +
-        '<p><strong>Engine:</strong> ' + a.engine + '</p>' +
+        '<p><strong>Engine:</strong> ' + (a.engines || [a.engine]).join(' · ') + '</p>' +
         '<p><strong>Confidence:</strong> ' + a.confidence + '%</p>' +
         '<p>' + a.body + '</p></details>' +
         '<p class="timestamp">' + (a.stale ? 'Stale · ' : '') + a.time + '</p>';
       feed.appendChild(card);
+    });
+
+    var represented = {};
+    visible.forEach(function (a) {
+      (a.engines || [a.engine]).forEach(function (e) { represented[e] = true; });
+    });
+    ENGINE_NAMES.forEach(function (name) {
+      if (represented[name]) return;
+      var statusCard = document.createElement('div');
+      statusCard.className = 'alert-card alert-hold engine-status';
+      statusCard.setAttribute('data-engine', name);
+      statusCard.innerHTML =
+        '<h4>' + name + ' — engine status</h4>' +
+        '<p><strong>What this means:</strong> this engine is accounted for; it has no separate decision alert in this feed.</p>' +
+        '<details class="card-details"><summary>Details</summary><p>' + engineStatus(name) + '</p></details>' +
+        '<p class="timestamp">' + stamp() + '</p>';
+      feed.appendChild(statusCard);
     });
 
     var note = document.getElementById('alerts-stamp');
@@ -144,10 +200,23 @@
     if (!sel) return;
     sel.addEventListener('change', function () {
       var want = sel.value;
+      var shown = 0;
       document.querySelectorAll('.alert-card').forEach(function (card) {
-        var eng = card.getAttribute('data-engine');
-        card.style.display = (want === 'All Engines' || eng === want) ? '' : 'none';
+        if (card.classList.contains('filter-empty')) { card.remove(); return; }
+        var engines = String(card.getAttribute('data-engine') || '').split('|');
+        var show = want === 'All Engines' || engines.indexOf(want) > -1;
+        card.style.display = show ? '' : 'none';
+        if (show) shown++;
       });
+      if (!shown) {
+        var feed = document.querySelector('.alert-feed');
+        if (feed) {
+          var empty = document.createElement('div');
+          empty.className = 'alert-card alert-hold filter-empty';
+          empty.innerHTML = '<h4>No ' + want + ' alerts right now</h4><p>This engine has no decision-changing alert in the current feed. Switch to All Engines to see the live decision cards.</p>';
+          feed.appendChild(empty);
+        }
+      }
     });
   }
 
@@ -179,7 +248,7 @@
       }
 
       function isDecisionAlert(ma) {
-        if (ma.type === 'BUY' || ma.type === 'SELL' || ma.type === 'REGIME_FLIP') return true;
+        if (ma.type === 'BUY' || ma.type === 'SELL' || ma.type === 'REGIME_FLIP' || ma.type === 'REGIME') return true;
         if (ma.type === 'CONTRACT') return !ma.award_billions && isFutureDeadline(ma);
         return false;
       }
@@ -189,16 +258,19 @@
         'contract': 'Contract Intel', 'macro': 'Liquidity Engine' };
       modelAlerts.filter(isDecisionAlert).forEach(function (ma) {
         var type = ma.type === 'BUY' ? 'buy' : ma.type === 'SELL' ? 'sell' : 'hold';
-        var eng = ma.type === 'REGIME_FLIP' ? 'Macro Scope'
+        var mappedEngine = ma.type === 'REGIME_FLIP' || ma.type === 'REGIME' ? 'Macro Scope'
           : ma.type === 'CONTRACT' ? 'Contract Intel'
           : ma.type === 'MACRO' ? 'Liquidity Engine'
           : (CLASS_TO_ENGINE[ma.asset_class] || 'NexIntel');
+        var engines = ['NexIntel'];
+        if (engines.indexOf(mappedEngine) < 0) engines.push(mappedEngine);
         var icon = ma.type === 'CONTRACT' ? '📋 ' : ma.type === 'MACRO' ? '💧 ' : '🤖 ';
         var title = ma.type === 'REGIME_FLIP' ? '🔄 Market conditions changed'
+          : ma.type === 'REGIME' ? '🤖 AI read: market conditions'
           : icon + ma.type + ': ' + ma.asset;
         var ts = ma.timestamp ? new Date(ma.timestamp).getTime() : generatedMs;
         alerts.unshift({
-          type: type, engine: eng, asset: ma.asset,
+          type: type, engine: 'NexIntel', engines: engines, asset: ma.asset,
           title: title,
           confidence: ma.confidence,
           body: ma.reason + ' <a href="picks.html" style="color:var(--accent)">See thesis →</a>',
@@ -209,7 +281,7 @@
 
       if (latest.protect_call) {
         alerts.unshift({
-          type: 'hold', engine: 'Macro Scope', asset: 'MARKET',
+          type: 'hold', engine: 'NexIntel', engines: ['NexIntel', 'Macro Scope'], asset: 'MARKET',
           title: '🛡️ Protect capital',
           confidence: 100,
           body: latest.protect_call,
@@ -221,12 +293,13 @@
       var seen = {};
       alerts = alerts.filter(function (a) {
         var day = new Date().toISOString().slice(0, 10);
-        var key = String(a.asset || a.title || '').toUpperCase() + '|' + day;
+        var key = String(a.asset || '').toUpperCase() + '|' + String(a.title || '').toUpperCase() + '|' + day;
         if (seen[key]) return false;
         seen[key] = true;
         return true;
       });
 
+      engineContext = { latest: latest, prices: res[0] || {}, greed: res[1] };
       render(alerts);
     });
   }

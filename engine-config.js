@@ -9,6 +9,7 @@
 
   var DEFAULTS = {
     engines: {
+      'NexIntel': true,
       'Contract Intel': true,
       'Liquidity Engine': true,
       'Crypto Pulse': true,
