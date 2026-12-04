@@ -40,7 +40,7 @@
       : '';
     return '<div class="card tier-' + tierCls + '">' +
       '<h3><span class="tier-badge ' + tierCls + '">' + badgeTxt + '</span>' + esc(g.name) + '</h3>' +
-      '<p class="grant-meta"><span class="lvl-badge">' + esc(g.level) + '</span><span class="lvl-badge">' + esc(geoLabel(g, state, county)) + '</span>' +
+      '<p class="grant-meta"><span class="lvl-badge">' + esc(g.level) + '</span>' +
       '<strong>' + esc(g.amount) + '</strong> · 📅 ' + esc(g.deadline) + dlHtml + '</p>' +
       '<p><strong>Funds:</strong> ' + esc(g.funds) + '</p>' +
       '<p><strong>Eligibility:</strong> ' + esc(g.eligibility) + '</p>' +
@@ -105,6 +105,69 @@
     if (stateExact(g, state)) return STATE_NAMES[state] || state;
     return 'National';
   }
+  function geoRank(g, state, county) {
+    if (countyExact(g, county)) return 0;
+    if (stateExact(g, state)) return 1;
+    return 2;
+  }
+  function amountValue(g) {
+    var txt = String(g.amount || '');
+    var matches = txt.match(/\$\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*([kKmMbB])?/g) || [];
+    var best = 0;
+    matches.forEach(function (m) {
+      var parts = m.replace(/[$,\s]/g, '').match(/^([0-9.]+)([kKmMbB])?$/);
+      if (!parts) return;
+      var n = parseFloat(parts[1]);
+      var mult = parts[2] ? ({ k: 1000, K: 1000, m: 1000000, M: 1000000, b: 1000000000, B: 1000000000 }[parts[2]] || 1) : 1;
+      best = Math.max(best, n * mult);
+    });
+    return best;
+  }
+  function deadlineValue(g) {
+    var txt = String(g.deadline || '');
+    var dates = [];
+    var iso = txt.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g) || [];
+    iso.forEach(function (d) { dates.push(d); });
+    var monthNames = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, sept:8, oct:9, nov:10, dec:11 };
+    var re = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/gi;
+    var m;
+    while ((m = re.exec(txt)) !== null) {
+      var mon = monthNames[m[1].toLowerCase().slice(0, 4)] !== undefined ? monthNames[m[1].toLowerCase().slice(0, 4)] : monthNames[m[1].toLowerCase().slice(0, 3)];
+      if (mon === undefined) continue;
+      var d = new Date(Date.UTC(parseInt(m[3], 10), mon, parseInt(m[2], 10)));
+      dates.push(d.toISOString().slice(0, 10));
+    }
+    if (dates.length) {
+      dates.sort();
+      var today = new Date().toISOString().slice(0, 10);
+      var future = dates.filter(function (d) { return d >= today; });
+      return future.length ? future[0] : dates[dates.length - 1];
+    }
+    if (/rolling|open|now|varies|confirm/i.test(txt)) return '9998-01-01';
+    return '9999-12-31';
+  }
+  function sortScored(scored, sort, state, county) {
+    scored.sort(function (a, b) {
+      var ga = a.g, gb = b.g;
+      if (sort === 'local') {
+        var lr = geoRank(ga, state, county) - geoRank(gb, state, county);
+        if (lr) return lr;
+      }
+      if (sort === 'amount-desc') return amountValue(gb) - amountValue(ga) || b.score - a.score;
+      if (sort === 'amount-asc') return amountValue(ga) - amountValue(gb) || b.score - a.score;
+      if (sort === 'deadline') {
+        var da = deadlineValue(ga), db = deadlineValue(gb);
+        if (da !== db) return da < db ? -1 : 1;
+      }
+      if (sort === 'name') return String(ga.name || '').localeCompare(String(gb.name || ''));
+      if (sort === 'funder') return String(ga.funder || '').localeCompare(String(gb.funder || '')) || String(ga.name || '').localeCompare(String(gb.name || ''));
+      return b.score - a.score || amountValue(gb) - amountValue(ga) || String(ga.name || '').localeCompare(String(gb.name || ''));
+    });
+    return scored;
+  }
+  function sortLabel(sort) {
+    return ({ best: 'best fit', local: 'local first', 'amount-desc': 'amount high to low', 'amount-asc': 'amount low to high', deadline: 'deadline soonest', name: 'name A-Z', funder: 'funder A-Z' })[sort] || 'best fit';
+  }
 
   function initSearch() {
     var catSel = document.getElementById('gs-cat');
@@ -117,6 +180,8 @@
     stateSel.innerHTML = '<option value="">— State —</option>' +
       STATES.map(function (s) { return '<option value="' + s + '">' + s + '</option>'; }).join('');
     document.getElementById('gs-go').addEventListener('click', runSearch);
+    var sortSel = document.getElementById('gs-sort');
+    if (sortSel) sortSel.addEventListener('change', runSearch);
     var countyEl = document.getElementById('gs-county');
     if (countyEl) countyEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') runSearch(); });
     var flBtn = document.getElementById('gs-florida');
@@ -129,6 +194,7 @@
       stateSel.value = '';
       var countyEl = document.getElementById('gs-county'); if (countyEl) countyEl.value = '';
       var ent = document.getElementById('gs-entity'); if (ent) ent.value = 'nonprofit';
+      var sortSel = document.getElementById('gs-sort'); if (sortSel) sortSel.value = 'best';
       document.getElementById('gs-results').innerHTML = '';
       document.getElementById('gs-status').textContent = 'Search cleared. Pick a state or county to pull grants.';
       catSel.focus();
@@ -140,6 +206,7 @@
     var state = document.getElementById('gs-state').value;
     var county = (document.getElementById('gs-county') || {}).value || '';
     var entity = document.getElementById('gs-entity').value;
+    var sort = (document.getElementById('gs-sort') || {}).value || 'best';
     var statusEl = document.getElementById('gs-status');
     var resEl = document.getElementById('gs-results');
     if (!cat && !state && !county.trim()) { statusEl.textContent = 'Pick a state or county, or choose a business type.'; return; }
@@ -162,14 +229,14 @@
       else return;
       scored.push({ g: g, score: score });
     });
-    scored.sort(function (a, b) { return b.score - a.score; });
+    sortScored(scored, sort, state, county);
 
     if (!scored.length) {
       statusEl.textContent = 'No matches in the database for that place/combination yet — try All Florida or clear the county.';
       resEl.innerHTML = '';
       return;
     }
-    statusEl.textContent = scored.length + ' match' + (scored.length > 1 ? 'es' : '') + (county.trim() ? ' for ' + county.trim() + ' County' : state ? ' for ' + (STATE_NAMES[state] || state) : '') + ' — local first, then statewide, then national.';
+    statusEl.textContent = scored.length + ' match' + (scored.length > 1 ? 'es' : '') + (county.trim() ? ' for ' + county.trim() + ' County' : state ? ' for ' + (STATE_NAMES[state] || state) : '') + ' — sorted by ' + sortLabel(sort) + '.';
     resEl.innerHTML = scored.slice(0, 50).map(function (s) {
       var g = s.g;
       return '<div class="card"><h3>' + esc(g.name) + '</h3>' +
