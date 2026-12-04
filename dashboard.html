@@ -28,6 +28,12 @@
     <h2>Analytics Dashboard</h2>
     <p>Real-time engine status, predictions, and risk metrics.</p>
     <p class="live-stamp" id="data-stamp"></p>
+    <div class="card" style="max-width:760px;margin:16px 0 28px">
+      <h3>What’s happening</h3>
+      <p><strong>Decision:</strong> <span id="now-decision">Loading…</span></p>
+      <p><strong>Why:</strong> <span id="now-why">Loading…</span></p>
+      <p><strong>Next:</strong> <span id="now-next">Loading…</span></p>
+    </div>
 
     <section id="live-markets" class="section" style="padding: 0 0 40px;">
       <h3>Live Markets</h3>
@@ -50,8 +56,8 @@
       <div class="card" style="text-align: center; max-width: 320px;">
         <div id="sentiment-gauge"><p class="live-stamp">Loading sentiment…</p></div>
       </div>
-      <div class="card" style="max-width: 640px; margin-top: 16px;">
-        <h4>What is the Fear &amp; Greed gauge?</h4>
+      <details class="card" style="max-width: 640px; margin-top: 16px;">
+        <summary><strong>What is the Fear &amp; Greed gauge?</strong></summary>
         <p>It measures crowd emotion on a 0–100 scale, blended from volatility, momentum, social media, surveys, and search trends.</p>
         <p><strong>0–25 Extreme Fear</strong> — panic selling. Contrarians see opportunity: the crowd has given up, so downside is often exhausted.</p>
         <p><strong>25–45 Fear</strong> — caution dominates. Good entries form here if the trend is intact.</p>
@@ -59,7 +65,7 @@
         <p><strong>55–75 Greed</strong> — optimism builds. Ride winners but tighten stops.</p>
         <p><strong>75–100 Extreme Greed</strong> — euphoria. The crowd is all-in, which means there's nobody left to buy. Time to trim.</p>
         <p class="hint">NexIntel uses this as a contrarian input: extreme fear adds long bias, extreme greed adds short bias.</p>
-      </div>
+      </details>
     </section>
 
     <section id="fed-commentary" class="section" style="padding: 0 0 40px;">
@@ -73,7 +79,8 @@
     <section id="foresight" class="section" style="padding: 0 0 40px;">
       <h3>🔭 Foresight — See It Before It Happens</h3>
       <div class="card">
-        <p class="live-stamp">Where long-term plans leak in public: Federal Register rulemaking, CBO budget analysis, government contracts, and Fed commentary — matched to the parts of your life they touch. These are hints from public sources, not predictions. The system earns trust by being right on the record over time.</p>
+        <p class="live-stamp">Public hints, not predictions.</p>
+        <details><summary>How Foresight works</summary><p class="live-stamp">Where long-term plans leak in public: Federal Register rulemaking, CBO budget analysis, government contracts, and Fed commentary — matched to the parts of your life they touch. These are hints from public sources, not predictions. The system earns trust by being right on the record over time.</p></details>
         <div id="foresight-list"><p class="live-stamp">Loading foresight signals…</p></div>
         <p class="live-stamp" id="foresight-stamp"></p>
       </div>
@@ -82,7 +89,8 @@
     <section id="quantum-lab" class="section" style="padding: 0 0 40px;">
       <h3>⚛️ Quantum Lab — Simulated Today, Ready for Hardware</h3>
       <div class="card">
-        <p class="live-stamp">The quantum algorithms from the videos, run on a classical simulator and graded against the methods the engine already uses. No quantum hardware exists here — a simulated result is never a speedup claim. The lab proves the algorithms work and keeps the system ready for the day hardware can run them at scale.</p>
+        <p class="live-stamp">Simulated results only — no speedup claim.</p>
+        <details><summary>How Quantum Lab works</summary><p class="live-stamp">The quantum algorithms from the videos, run on a classical simulator and graded against the methods the engine already uses. No quantum hardware exists here — a simulated result is never a speedup claim. The lab proves the algorithms work and keeps the system ready for the day hardware can run them at scale.</p></details>
         <div id="quantum-lab-list"><p class="live-stamp">Loading quantum lab results…</p></div>
         <p class="live-stamp" id="quantum-lab-stamp"></p>
       </div>
@@ -103,5 +111,6 @@
   <script src="config.js"></script>
   <script src="auth.js?v=3"></script>
   <script src="ticker-tape.js"></script>
+  <script src="home.js"></script>
 </body>
 </html>

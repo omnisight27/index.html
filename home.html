@@ -51,7 +51,7 @@
 <main class="container home-head">
   <p class="eyebrow">OmniSight · Understanding Engine v1.0</p>
   <h1>Am I okay?</h1>
-  <p class="subtitle">The first answer from the knowledge graph — read live from Supabase. Nothing on this page is hard-coded: every number below comes from a query.</p>
+  <p class="subtitle">Your first answer, read live.</p>
 
   <div class="card">
     <p class="status-line"><span class="dot off" id="status-dot"></span><span id="graph-status">Connecting to Supabase…</span></p>
@@ -95,10 +95,10 @@
     <p class="note">Every hop above is a real relationship row in the graph — the label under each hop is the relationship stored in Supabase.</p>
   </div>
 
-  <div class="card">
-    <h2>How this works</h2>
+  <details class="card">
+    <summary><strong>How this works</strong></summary>
     <p class="note">This page reads <b>people</b>, <b>organizations</b>, <b>projects</b>, <b>relationships</b> and <b>financial_snapshots</b> from Supabase, using the publishable key in <b>config.js</b> and your signed-in session. The JSON files the site already reads stay as the fallback until this connection is proven. The service-role key is never used in the browser.</p>
-  </div>
+  </details>
 </main>
 
 <footer><p>OmniSight — educational only, not financial advice.</p></footer>

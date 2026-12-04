@@ -20,6 +20,10 @@
       if (fg !== undefined && fg !== null) parts.push('Fear & Greed ' + fg);
       if (!d.protect_call && topLong) parts.push('Top long: ' + topLong.asset + ' ' + topLong.confidence + '%');
       if (parts.length) setText('hero-status', parts.join(' · ') + (d.protect_call ? ' · Meaning: protect capital first; no new buys.' : ''));
+      var topConf = topLong ? ((topLong.conf_raw !== undefined && topLong.conf_raw !== null) ? topLong.conf_raw : (topLong.confidence || 0)) : 0;
+      setText('now-decision', d.protect_call ? 'Protect capital — no new buys.' : (topLong && topConf >= 60 ? 'Watch for Queen B’s call.' : 'No buy yet.'));
+      setText('now-why', [regime, (fg !== undefined && fg !== null ? 'Fear & Greed ' + fg : ''), (topLong ? 'Top long ' + topLong.asset + ' ' + topLong.confidence + '%' : '')].filter(Boolean).join(' · ') || 'Waiting on fresh engine data.');
+      setText('now-next', d.protect_call ? 'Wait for conditions to favor buying again.' : (topLong && topConf >= 60 ? 'Use the plan levels on Picks; Queen B calls real buys.' : 'Wait for 60% confidence, 4 of 5 timeframes agreeing, and a complete plan.'));
       if (topLong) {
         var topConf = (topLong.conf_raw !== undefined && topLong.conf_raw !== null) ? topLong.conf_raw : (topLong.confidence || 0);
         setText('hint-picks', 'Top long right now: ' + topLong.asset + ' at ' + topLong.confidence + '% confidence. ' + (topConf >= 60 ? 'It cleared the model bar; still needs Queen B’s call.' : 'Not a buy yet — it has not cleared the 60% bar.'));
