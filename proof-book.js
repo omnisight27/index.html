@@ -121,7 +121,25 @@
     return html + '</details>';
   }
 
-  function render(proof, swing) {
+  function renderFindings(findings) {
+    var list = (findings && findings.findings) || findings || [];
+    if (!list.length || !list.filter) return '';
+    var body = list.map(function (f) {
+      var ev = (f.evidence || []).map(function (e) {
+        return '<li>' + esc(e) + '</li>';
+      }).join('');
+      return '<div style="margin-bottom:14px;"><strong>' + esc(f.date || '') + ' — ' +
+        esc(f.title || '') + '</strong> (' + esc(f.status || '') + ')<br>' +
+        esc(f.finding || '') + (ev ? '<ul style="margin:6px 0 6px 18px;">' + ev + '</ul>' : '') +
+        (f.verdict ? '<em>Verdict: ' + esc(f.verdict) + '</em><br>' : '') +
+        (f.fix ? 'Fix: ' + esc(f.fix) : '') + '</div>';
+    }).join('');
+    return '<details open style="margin-top:16px;"><summary><strong>Findings</strong> — ' +
+      'what the record shows the system getting wrong, in plain words, with the evidence</summary>' +
+      '<div style="margin-top:10px;">' + body + '</div></details>';
+  }
+
+  function render(proof, swing, findings) {
     var el = document.getElementById('proof-book');
     if (!el) return;
     var html = '';
@@ -153,6 +171,8 @@
         st.open + (st.open === 1 ? ' call' : ' calls') + ' on the books, still open — ' +
         'they grade themselves over the following hours.</p>';
     }
+
+    html += renderFindings(findings);
 
     if (rec.length) {
       var rows = rec.slice(0, 20).map(function (e) {
@@ -353,7 +373,10 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (h) { return (h && h.stats) || null; })
       .catch(function () { return null; });
-    Promise.all([proofP, swingP]).then(function (res) { render(res[0], res[1]); });
+    var findingsP = fetch('data/proof_findings.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+    Promise.all([proofP, swingP, findingsP]).then(function (res) { render(res[0], res[1], res[2]); });
   }
 
   if (document.readyState === 'loading') {
