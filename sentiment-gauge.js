@@ -13,20 +13,26 @@
     return '#00d9ff';               // extreme greed
   }
 
+  // Meter stick: a horizontal bar reading left to right, gauging market
+  // conditions on a spectrum (Extreme Fear -> Extreme Greed) — not a
+  // stop sign. A marker sits at the current reading.
   function render(value, label) {
     var el = document.getElementById('sentiment-gauge');
     if (!el) return;
     var color = gaugeColor(value);
-    // semicircle gauge via conic-gradient
     var pct = Math.max(0, Math.min(100, value));
     el.innerHTML =
-      '<div class="gauge-dial" style="background: conic-gradient(' +
-      'from 270deg, ' + color + ' 0deg, ' + color + ' ' + (pct * 1.8) + 'deg, ' +
-      '#1f2937 ' + (pct * 1.8) + 'deg, #1f2937 180deg)">' +
-      '<div class="gauge-center"><span class="gauge-value">' + value + '</span>' +
-      '<span class="gauge-label">' + label + '</span></div></div>' +
+      '<div style="text-align:center">' +
+      '<div style="font-size:30px;font-weight:700;line-height:1.1;color:' + color + '">' + value + '</div>' +
+      '<div style="font-size:13px;font-weight:600;margin:2px 0 12px">' + label + '</div>' +
+      '<div style="position:relative;height:16px;border-radius:8px;background:linear-gradient(to right,#dc2626 0%,#dc2626 25%,#f59e0b 25%,#f59e0b 45%,#9ca3af 45%,#9ca3af 55%,#10b981 55%,#10b981 75%,#00d9ff 75%,#00d9ff 100%)">' +
+      '<div style="position:absolute;left:' + pct + '%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #fff"></div>' +
+      '<div style="position:absolute;left:' + pct + '%;top:0;transform:translateX(-50%);width:3px;height:16px;background:#fff"></div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:10px;color:#9ca3af;margin-top:6px"><span>Extreme Fear</span><span>Fear</span><span>Neutral</span><span>Greed</span><span>Extreme Greed</span></div>' +
       '<p class="live-stamp">Fear &amp; Greed Index · updated ' +
-      new Date().toLocaleTimeString() + '</p>';
+      new Date().toLocaleTimeString() + '</p>' +
+      '</div>';
   }
 
   function labelFor(v) {
