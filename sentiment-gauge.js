@@ -29,6 +29,14 @@
       new Date().toLocaleTimeString() + '</p>';
   }
 
+  function labelFor(v) {
+    if (v < 25) return 'Extreme Fear';
+    if (v < 45) return 'Fear';
+    if (v < 55) return 'Neutral';
+    if (v < 75) return 'Greed';
+    return 'Extreme Greed';
+  }
+
   function init() {
     fetch('https://api.alternative.me/fng/?limit=1')
       .then(function (r) { if (!r.ok) throw new Error('bad status'); return r.json(); })
@@ -38,8 +46,20 @@
         render(parseInt(d.value, 10), d.value_classification);
       })
       .catch(function () {
-        var el = document.getElementById('sentiment-gauge');
-        if (el) el.innerHTML = '<p class="live-stamp">Sentiment data unavailable</p>';
+        // Fallback: our own pipeline data (data/latest.json carries fear_greed),
+        // so the meter still renders when alternative.me is unreachable.
+        fetch('data/latest.json', { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error('bad status'); return r.json(); })
+          .then(function (j) {
+            var v = j && (j.fear_greed != null ? j.fear_greed : (j.psychology && j.psychology.fear_greed));
+            if (v == null) throw new Error('no data');
+            v = parseInt(v, 10);
+            render(v, labelFor(v));
+          })
+          .catch(function () {
+            var el = document.getElementById('sentiment-gauge');
+            if (el) el.innerHTML = '<p class="live-stamp">Sentiment data unavailable</p>';
+          });
       });
   }
 
