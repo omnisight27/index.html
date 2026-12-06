@@ -480,6 +480,34 @@ def test_accum_plan_none_without_vol_and_subcent_order():
     assert plan['stop_loss'] < plan['trigger_price'] < plan['take_profit']
 
 
+# ----------------------- coil (pre-move) plans — entry at spot
+
+def test_coil_plan_entry_is_spot_not_a_breakout_trigger():
+    # Nic 2026-12-06: the accum trigger sits above spot and mostly never
+    # fires — a coiled coin gets an entry at the CURRENT price, buy the
+    # squeeze now. The net gate therefore labels it IMMEDIATE, and the
+    # fixed 4:1 form holds (2.4x / 0.6x of hourly vol).
+    plan = intraday.build_coil_plan(0.0965, 4.0)
+    assert plan is not None
+    assert plan['entry'] == intraday.round_price(0.0965)
+    assert plan['trigger_price'] == plan['entry']
+    assert plan['stop_loss'] < plan['entry'] < plan['take_profit']
+    assert plan['order_type'] == 'IMMEDIATE'
+    assert plan['horizon'] == 'pre-move coil'
+    assert plan['expected_return_pct'] == round(4.0 * 2.4, 2)
+    assert plan['max_loss_pct'] == round(4.0 * 0.6, 2)
+    assert plan['exit_by'].endswith('UTC')
+
+
+def test_coil_plan_none_without_vol_or_below_fee_floor():
+    assert intraday.build_coil_plan(0.0965, None) is None
+    assert intraday.build_coil_plan(0.0965, 0) is None
+    assert intraday.build_coil_plan(0, 4.0) is None
+    # 1.5 x 2.4 = 3.6% gross clears the fee floor, but net ~1.96% < 2.8%
+    # -> no plan (the binding net gate, same as accum/mover plans).
+    assert intraday.build_coil_plan(5.17, 1.5) is None
+
+
 # ----------------------- Proof Book: scenario cells + setups (2026-10-21)
 #
 # Nic: "running as many scenarios as possible to bring the win/loss
@@ -570,6 +598,42 @@ def test_setup_trigger_then_stop_loses():
     assert e['triggered'] is True
     assert e['status'] == 'lost'
     assert e['result_pct'] == -5.0
+
+
+def test_coil_setup_recorded_distinct_from_accum_setup():
+    # Nic 2026-12-06: the coil plan joins the book as a setup, graded
+    # like every other setup. It must not dedup against the same
+    # asset's accum trigger setup (dedup is asset+kind+horizon+
+    # variable), and its trigger is already met at entry (price is
+    # there), so the grader scores target/stop first-touch from entry.
+    coil_plan = intraday.build_coil_plan(100.0, 4.0)
+    accum_plan = intraday.build_accum_plan(100.0, 4.0, range_high=102.0)
+    assert coil_plan is not None and accum_plan is not None
+    tags = {'band': 'na', 'regime': 'risk_on'}
+    accum_cand = intraday._proof_candidate(
+        'setup', 'COIL', 'Coil Coin', 'LONG', dict(accum_plan), BASE, 3,
+        tags=tags)
+    coil_cand = intraday._proof_candidate(
+        'setup', 'COIL', 'Coil Coin', 'LONG', dict(coil_plan), BASE, 3,
+        tags=tags, extra={'variable': 'coil'})
+    assert accum_cand is not None and coil_cand is not None
+    assert coil_cand['kind'] == 'setup'
+    assert coil_cand['variable'] == 'coil'
+    assert coil_cand['trigger_price'] == coil_cand['entry']
+    assert coil_cand['status'] == 'open'
+    rec = []
+    n = intraday.proof_record_new(rec, [accum_cand, coil_cand], BASE)
+    assert n == 2  # both recorded — the coil row is distinct
+    assert len(rec) == 2
+    # The coil entry grades as a win when the target is touched first:
+    # price starts at the trigger, so it is triggered at open.
+    coil_e = [e for e in rec if e.get('variable') == 'coil'][0]
+    charts = {'COIL': chart_from(BASE, [(0.5, 100.0), (1, 105.0), (2, 110.0)])}
+    mkt = {'COIL': {'price': 110.0, 'high_24h': 110.0, 'low_24h': 100.0}}
+    intraday.proof_grade(rec, mkt, charts, BASE + _dt.timedelta(hours=2))
+    assert coil_e['triggered'] is True
+    assert coil_e['status'] == 'won'
+    assert coil_e['result_pct'] == 9.6
 
 
 def test_setup_pretrigger_dip_below_stop_is_not_a_loss():

@@ -203,10 +203,14 @@ def score_intraday(f):
 # steady volume + low directional efficiency = the readable pre-breakout
 # state.
 #
-# DISPLAY ONLY. balance_score never feeds a buy gate, alert threshold, or
-# verdict — changing what triggers a buy is Nic's decision, never the
-# engine's. Missing/insufficient data fails open: returns (None, {}) and the
-# asset ships balance_score: null, coiled: false.
+# The coil feeds ONE thing: the coil plan (build_coil_plan, Nic
+# 2026-12-06: "notify me before it happens") — a coiled coin gets an
+# entry at the current price, before the move, recorded in the Proof
+# Book as a setup so it is graded. It never feeds a buy gate, alert
+# threshold for a BUY verdict, or the score — changing what triggers a
+# BUY is Nic's decision, never the engine's. Missing/insufficient data
+# fails open: returns (None, {}) and the asset ships balance_score:
+# null, coiled: false.
 BALANCE_WEIGHTS = {'compression': 0.45, 'efficiency': 0.30, 'volume': 0.25}
 BALANCE_WEIGHTS_NOVOL = {'compression': 0.60, 'efficiency': 0.40}
 COILED_THRESHOLD = 0.70
@@ -610,6 +614,58 @@ def build_accum_plan(price, vol, range_high=None):
         'info_rr': round(_target_mult / 0.6, 2),
         'expected_value_pct': round(0.55 * abs(target - trigger) / trigger * 100 - 0.45 * abs(trigger - stop) / trigger * 100, 2),
         'plan_basis': f'adaptive setup strength {_strength:.2f}',
+    }
+
+def build_coil_plan(price, vol):
+    """Immediate-entry plan for a coiled (pre-move) setup — the levels a
+    buy needs BEFORE the move starts (Nic 2026-12-06: "notify me before
+    it happens"). Entry is the CURRENT price — buy the squeeze now —
+    not a breakout trigger above it. The accum trigger plan sits above
+    spot and mostly never fires (324 of 369 setups expired: the price
+    never reached the trigger), so a coiled coin gets a plan it can
+    actually act on at the moment it is flagged.
+
+    Same hourly-vol machinery as build_accum_plan, fixed 4:1 form:
+    target = entry x (1 + vol x 2.4), stop = entry x (1 - vol x 0.6),
+    exit +3h like mover/accum plans. Fee-floor and net gates are
+    identical (a plan that can't clear fees is never emitted). Because
+    entry == spot, the net gate labels the order IMMEDIATE, not
+    STOP_BUY — there is nothing to wait for. Returns None when no
+    volatility is available or the gates reject, so the caller ships
+    plan: null instead of invented numbers."""
+    from datetime import timedelta
+    if not price or not vol:
+        return None
+    if not clears_fee_floor(vol):
+        # Target (vol x 2.4) can't clear twice the round-trip fee —
+        # emitting it would be a guaranteed net loser.
+        _record_gate_rejection('FEE_FLOOR_GROSS')
+        return None
+    entry = price
+    target = entry * (1 + vol / 100 * 2.4)
+    stop = entry * (1 - vol / 100 * 0.6)
+    gate, order_type, order_note = _apply_net_gate(
+        entry, target, stop, 'LONG', current_price=price)
+    if gate is None:
+        # Net gate (binding): sub-2.8%-net or required-sell miss.
+        return None
+    exit_time = datetime.now(timezone.utc) + timedelta(hours=3)
+    entry_r, target_r, stop_r = _round_plan(entry, target, stop)
+    return {
+        'trigger_price': entry_r,  # entry IS the trigger — price is already there
+        'entry': entry_r,
+        'take_profit': target_r,
+        'stop_loss': stop_r,
+        'exit_by': exit_time.strftime('%H:%M UTC'),
+        'horizon': 'pre-move coil',
+        'expected_return_pct': round(abs(target - entry) / entry * 100, 2),
+        'max_loss_pct': round(abs(entry - stop) / entry * 100, 2),
+        'order_type': order_type,
+        'order_note': order_note,
+        'net_return_pct': round(gate['net_return'] * 100, 2),
+        'info_rr': 4.0,
+        'expected_value_pct': round(0.55 * abs(target - entry) / entry * 100 - 0.45 * abs(entry - stop) / entry * 100, 2),
+        'plan_basis': 'coil entry at spot, fixed 4:1 (2.4x / 0.6x hourly vol)',
     }
 
 def _sig(v):
@@ -3782,6 +3838,59 @@ def main():
     accum = accum[:8]
     print(f'  Accumulation scan: {len(accum)} setting up')
 
+    # --- Coiled pre-move plans (🌀 Coil) ---
+    # The coil is the earliest signal: a coin compressing before the
+    # move, price still quiet (chg_24h < 5%). The balance read is
+    # display-only for the score and the buy gates — but at Nic's Dec 6
+    # direction ("notify me before it happens") it now feeds a plan:
+    # entry is the CURRENT price, buy the squeeze now, not a breakout
+    # trigger above it (the accum trigger sits above spot and mostly
+    # never fires). A coiling coin need not be in watch/accum — FET
+    # dropped out of both lists Dec 6 yet stayed coiled — so this scans
+    # the full universe with the cheap sparkline balance read and only
+    # builds a full entry for coins that qualify. Fee floor and net
+    # gate apply (build_coil_plan); a coin that can't clear them ships
+    # no plan, never invented numbers.
+    coils = []
+    for c in scanned:
+        sym = (c['symbol'] or '').upper()
+        chg24 = c.get('price_change_percentage_24h_in_currency')
+        if chg24 is None:
+            chg24 = c.get('price_change_percentage_24h') or 0
+        if chg24 >= 5:
+            continue  # already ran — not before the move
+        _spark7 = [p for p in ((c.get('sparkline_in_7d') or {}).get('price') or [])
+                   if p is not None]
+        _bs, _ = balance_score(_spark7[-24:], closes_7d=_spark7)
+        if _bs is None or _bs < COILED_THRESHOLD:
+            continue
+        if not tradable_on(sym):
+            continue  # Nic can only act on Coinbase / Crypto.com
+        co = mover_fields(c, 'UP')
+        co.pop('direction', None)  # a coil has no direction call yet
+        co['coil'] = True
+        co['plan'] = build_coil_plan(
+            co['price'], vol_by_id.get(c.get('id')) or median_vol)
+        if co['plan'] is None:
+            continue
+        coils.append(co)
+    # Cap first (top 5 by balance_score — headroom past the notifier's
+    # top-3 cap, so a 4th coil still surfaces and gets graded), then
+    # attach: every consumer (the `coils` list, the `coil_plan` on
+    # watch/accum items, the Proof Book) reads the same capped list.
+    coils.sort(key=lambda co: -(co.get('balance_score') or 0))
+    coils = coils[:5]
+    # Attach the coil plan to the same asset wherever it already appears
+    # in watch/accum (additive — the breakout trigger plan in `plan`
+    # stays as-is; the coil plan rides in `coil_plan`).
+    _coil_by_sym = {co['asset']: co['plan'] for co in coils}
+    for _coll in (watch, accum):
+        for _it in _coll:
+            _cp = _coil_by_sym.get((_it or {}).get('asset'))
+            if _cp:
+                _it['coil_plan'] = _cp
+    print(f'  Coil scan: {len(coils)} coiling with a plan')
+
     # --- Price-action pattern track, Phase 1 (display-only research) ---
     # Kraken public OHLC (keyless, interval=60) for the bounded
     # universe: assets with active plans + movers + watch + setting-up,
@@ -4260,6 +4369,22 @@ def main():
             tags={'band': 'na', 'regime': regime_tag},
             gate_src={'tradable': a.get('tradable'),
                       'news_flag': a.get('news_flag')}))
+    for co in coils:
+        # Coil plans join the book as setups (Nic 2026-12-06): entry is
+        # the current price, so the trigger is already met — the grader
+        # scores target/stop first-touch from entry, exactly like a
+        # mover. variable='coil' keeps the coil row distinct from the
+        # same asset's accum trigger setup (dedup is on
+        # asset+kind+horizon+variable). No plan -> no candidate.
+        proof_cands.append(_proof_candidate(
+            'setup', co['asset'], co.get('name'), 'LONG',
+            co.get('plan'), proof_now, 3,
+            tags={'band': 'na', 'regime': regime_tag},
+            gate_src={'tradable': co.get('tradable'),
+                      'news_flag': co.get('news_flag'),
+                      'chg_1h': co.get('chg_1h'),
+                      'chg_24h': co.get('chg_24h')},
+            extra={'variable': 'coil'}))
     # Pattern track, Phase 2 (shadow grading only): every firing
     # becomes 6h + 24h paper candidates. No gate, no alert, no
     # confidence input — the book just gains rows.
@@ -4409,6 +4534,7 @@ def main():
         'movers': movers,
         'watch': watch,
         'accum': accum,
+        'coils': coils,
         'accum_history': new_history,
         'oi_history': oi_hist,
         'funding_history': fund_hist,
