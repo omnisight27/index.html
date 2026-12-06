@@ -231,6 +231,28 @@
       fmtPrice(price) + levels + ' · ' + venue(p) + '</span>';
   }
 
+  // Freshness: the buys are only as fresh as the data files. Show the data
+  // age in the header so stale picks are never read as live (never surface
+  // old data as current).
+  function dataAgeText(intra, swing) {
+    var gen = null;
+    [intra, swing].forEach(function (d) {
+      var t = d && d.generated ? Date.parse(d.generated) : NaN;
+      if (!isNaN(t) && (gen === null || t > gen)) gen = t;
+    });
+    if (gen === null) return '';
+    var mins = Math.round((Date.now() - gen) / 60000);
+    var timeET = '';
+    try {
+      timeET = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date(gen));
+    } catch (e) { timeET = ''; }
+    if (mins >= 60) {
+      var h = Math.floor(mins / 60);
+      return ' · ⚠ Data ' + h + 'h ' + (mins % 60) + 'm old (as of ' + timeET + ' ET)';
+    }
+    return ' · Updated ' + timeET + ' ET';
+  }
+
   function render(swing, intra) {
     var tape = document.getElementById('picks-tape');
     if (!tape) return;
@@ -240,6 +262,7 @@
     var head = '🎯 <strong>PICKS</strong> ' + esc(swing.regime_label || '');
     if (swing.protect_call) head += ' · ' + esc(swing.protect_call);
     else if (!v.buys.length && !v.closest) head += ' · No buy right now';
+    head += dataAgeText(intra, swing);
     items.push('<span class="ticker-item">' + head + '</span>');
     v.buys.slice(0, 6).forEach(function (b) {
       var pt = planText(b.plan);
@@ -284,5 +307,5 @@
   } else {
     load();
   }
-  setInterval(load, 300000);
+  setInterval(load, 60000);
 })();
