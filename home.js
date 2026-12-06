@@ -8,6 +8,13 @@
     var el = document.getElementById(id);
     if (el && text) el.textContent = text;
   }
+  // Today's date up top, so the home page always says what day it is.
+  var todayEl = document.getElementById('today-date');
+  if (todayEl) {
+    try {
+      todayEl.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    } catch (e) { /* leave blank */ }
+  }
   fetch('data/latest.json?_=' + Date.now())
     .then(function (r) { return r.json(); })
     .then(function (d) {

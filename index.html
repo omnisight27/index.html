@@ -24,6 +24,7 @@
 
   <section class="hero hero-home">
     <p class="eyebrow">NexIntel AI Engine · Live</p>
+    <p class="live-stamp" id="today-date"></p>
     <h1>See it <span class="grad">before it happens.</span></h1>
     <p class="hero-sub">Built for you: what to do now, why, and what would change it — without reading the whole engine.</p>
     <div class="hero-cta">
@@ -38,6 +39,22 @@
       <p><strong>Why:</strong> <span id="now-why">Loading…</span></p>
       <p><strong>What changes it:</strong> <span id="now-next">Loading…</span></p>
       <p><strong>Weather:</strong> <span id="weather-place">Your location</span> · <span id="weather-now" data-compact="true">Loading…</span></p>
+    </div>
+    <div id="sentiment" style="max-width:760px;margin:18px auto 0;text-align:left">
+      <h3>Market mood</h3>
+      <div class="card" style="text-align: center;">
+        <div id="sentiment-gauge"><p class="live-stamp">Loading sentiment…</p></div>
+      </div>
+      <details class="card" style="margin-top: 16px;">
+        <summary><strong>What is the Fear &amp; Greed gauge?</strong></summary>
+        <p>It measures crowd emotion on a 0–100 scale, blended from volatility, momentum, social media, surveys, and search trends.</p>
+        <p><strong>0–25 Extreme Fear</strong> — panic selling. Contrarians see opportunity: the crowd has given up, so downside is often exhausted.</p>
+        <p><strong>25–45 Fear</strong> — caution dominates. Good entries form here if the trend is intact.</p>
+        <p><strong>45–55 Neutral</strong> — no edge from sentiment. Follow price action.</p>
+        <p><strong>55–75 Greed</strong> — optimism builds. Ride winners but tighten stops.</p>
+        <p><strong>75–100 Extreme Greed</strong> — euphoria. The crowd is all-in, which means there's nobody left to buy. Time to trim.</p>
+        <p class="hint">NexIntel uses this as a contrarian input: extreme fear adds long bias, extreme greed adds short bias.</p>
+      </details>
     </div>
   </section>
 
@@ -79,31 +96,6 @@
       <div id="ranked-decisions-list"><p class="live-stamp">Loading ranked decisions…</p></div>
       <p class="live-stamp" id="ranked-decisions-stamp"></p>
     </section>
-<section id="sentiment" class="section" style="padding: 0 0 40px;">
-      <h3>Market mood</h3>
-      <div class="card" style="text-align: center; max-width: 320px;">
-        <div id="sentiment-gauge"><p class="live-stamp">Loading sentiment…</p></div>
-      </div>
-      <details class="card" style="max-width: 640px; margin-top: 16px;">
-        <summary><strong>What is the Fear &amp; Greed gauge?</strong></summary>
-        <p>It measures crowd emotion on a 0–100 scale, blended from volatility, momentum, social media, surveys, and search trends.</p>
-        <p><strong>0–25 Extreme Fear</strong> — panic selling. Contrarians see opportunity: the crowd has given up, so downside is often exhausted.</p>
-        <p><strong>25–45 Fear</strong> — caution dominates. Good entries form here if the trend is intact.</p>
-        <p><strong>45–55 Neutral</strong> — no edge from sentiment. Follow price action.</p>
-        <p><strong>55–75 Greed</strong> — optimism builds. Ride winners but tighten stops.</p>
-        <p><strong>75–100 Extreme Greed</strong> — euphoria. The crowd is all-in, which means there's nobody left to buy. Time to trim.</p>
-        <p class="hint">NexIntel uses this as a contrarian input: extreme fear adds long bias, extreme greed adds short bias.</p>
-      </details>
-    </section>
-
-    <section id="live-markets" class="section" style="padding: 0 0 40px;">
-      <h3>Prices now</h3>
-      <div class="grid">
-        <div class="card"><h4>Loading…</h4><p>Fetching live prices.</p></div>
-      </div>
-      <p id="live-stamp" class="live-stamp"></p>
-    </section>
-
     <section id="fed-commentary" class="section" style="padding: 0 0 40px;">
       <h3>Fed notes</h3>
       <div class="card">
