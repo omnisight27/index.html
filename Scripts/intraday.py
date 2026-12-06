@@ -446,6 +446,54 @@ STRETCH_VOL_MULT = 3.2   # runner sits one more vol-step past the base target
     # guard below requires the runner to sit strictly above the base
     # target, so it must track the base target's multiplier)
 
+# --- Coinbase prices for plan levels (Nic 2026-12-06) ---
+# The engine built plans on CoinGecko prices, but Nic trades on
+# Coinbase — and for thin coins the two differ by ~4% (RITUAL:
+# CoinGecko $0.0559 vs Coinbase $0.0536 at the same moment, so the
+# plan's entry was a price that doesn't exist on Coinbase and its stop
+# was already breached there when the alert arrived). The live price
+# tape already reads Coinbase (api.exchange.coinbase.com/products/stats,
+# no key) — the plans use the same source, so the entry is a price Nic
+# can actually trade at. One bulk call, no per-coin requests.
+COINBASE_STATS_URL = 'https://api.exchange.coinbase.com/products/stats'
+
+def fetch_coinbase_prices(fetch_fn=None):
+    """{SYMBOL: last-price} from the Coinbase Exchange public stats —
+    the same source the ticker tape reads. Returns ({}, False) on any
+    failure (fail-open: the caller falls back to CoinGecko and flags
+    it). `last` is the last traded price on Coinbase for the -USD
+    product."""
+    fn = fetch_fn or fetch_json
+    try:
+        data = fn(COINBASE_STATS_URL)
+    except Exception as e:
+        print(f'  [warn] Coinbase stats failed: {e}')
+        return {}, False
+    if not isinstance(data, dict):
+        return {}, False
+    out = {}
+    for pid, row in data.items():
+        if not isinstance(pid, str) or not pid.endswith('-USD'):
+            continue
+        try:
+            last = float(((row or {}).get('stats_24hour') or {}).get('last'))
+        except (TypeError, ValueError):
+            continue
+        if last and last > 0:
+            out[pid[:-4].upper()] = last
+    return out, bool(out)
+
+def resolve_plan_price(asset, cg_price, cb_prices):
+    """The price a plan is built on: the Coinbase spot when the coin
+    trades there (what Nic can actually get), else the CoinGecko price
+    with a 'coingecko' flag — never silently build a plan on a price
+    Nic can't trade at. Returns (price, source)."""
+    sym = (asset or '').upper()
+    cb = (cb_prices or {}).get(sym)
+    if cb and cb > 0:
+        return cb, 'coinbase'
+    return cg_price, 'coingecko'
+
 def build_mover_plan(price, vol, chg_1h=None, chg_24h=None, rsi=None,
                      funding_score=None, funding_ann_pct=None,
                      oi_score=None, oi_chg_1h_pct=None):
@@ -626,24 +674,29 @@ def build_coil_plan(price, vol):
     actually act on at the moment it is flagged.
 
     Same hourly-vol machinery as build_accum_plan, fixed 4:1 form:
-    target = entry x (1 + vol x 2.4), stop = entry x (1 - vol x 0.6),
-    exit +3h like mover/accum plans. Fee-floor and net gates are
-    identical (a plan that can't clear fees is never emitted). Because
-    entry == spot, the net gate labels the order IMMEDIATE, not
-    STOP_BUY — there is nothing to wait for. Returns None when no
-    volatility is available or the gates reject, so the caller ships
-    plan: null instead of invented numbers."""
+    target = entry x (1 + vol x 4.0), stop = entry x (1 - vol x 1.0),
+    exit +3h like mover/accum plans. The stop is a FULL hourly std
+    (1.0x), not 0.6x: the old 0.6x stop sat inside the normal noise —
+    a 0.6-std move — and got hit by routine moves (Dec 6, 2026:
+    RITUAL blew through its 0.6x stop in ~6 minutes, and WLFI/AR sat
+    <1% from theirs). A 1.0x stop is outside a single routine hourly
+    move; the target widens with it to 4.0x so the 4:1 ratio holds.
+    Fee-floor and net gates are identical (a plan that can't clear
+    fees is never emitted). Because entry == spot, the net gate labels
+    the order IMMEDIATE, not STOP_BUY — there is nothing to wait for.
+    Returns None when no volatility is available or the gates reject,
+    so the caller ships plan: null instead of invented numbers."""
     from datetime import timedelta
     if not price or not vol:
         return None
     if not clears_fee_floor(vol):
-        # Target (vol x 2.4) can't clear twice the round-trip fee —
+        # Target (vol x 4.0) can't clear twice the round-trip fee —
         # emitting it would be a guaranteed net loser.
         _record_gate_rejection('FEE_FLOOR_GROSS')
         return None
     entry = price
-    target = entry * (1 + vol / 100 * 2.4)
-    stop = entry * (1 - vol / 100 * 0.6)
+    target = entry * (1 + vol / 100 * 4.0)
+    stop = entry * (1 - vol / 100 * 1.0)
     gate, order_type, order_note = _apply_net_gate(
         entry, target, stop, 'LONG', current_price=price)
     if gate is None:
@@ -665,7 +718,7 @@ def build_coil_plan(price, vol):
         'net_return_pct': round(gate['net_return'] * 100, 2),
         'info_rr': 4.0,
         'expected_value_pct': round(0.55 * abs(target - entry) / entry * 100 - 0.45 * abs(entry - stop) / entry * 100, 2),
-        'plan_basis': 'coil entry at spot, fixed 4:1 (2.4x / 0.6x hourly vol)',
+        'plan_basis': 'coil entry at spot, fixed 4:1 (4.0x / 1.0x hourly vol) — stop is a full hourly std, outside routine noise (Nic 2026-12-06)',
     }
 
 def _sig(v):
@@ -3307,6 +3360,14 @@ def main():
     # this map (median fallback included); per-coin chart fetches are NOT
     # used for plans (free-tier throttling killed them, 2026-10-20).
     vol_by_id, median_vol = sparkline_vol_map(universe)
+    # Coinbase spot prices for plan levels (Nic 2026-12-06): the plans
+    # are built on the price Nic can trade at (Coinbase), not the
+    # CoinGecko aggregate — same source the ticker tape reads. One bulk
+    # call; fail-open (an empty map falls back to CoinGecko per coin
+    # and flags it on the plan, never silently).
+    cb_prices, cb_ok = fetch_coinbase_prices()
+    print(f"  Coinbase prices: {len(cb_prices)} symbols"
+          f"{'' if cb_ok else ' (FAILED — plans fall back to CoinGecko)'}")
     # RSI per coin from the same sparkline series — feeds the runner/stretch
     # gate in build_mover_plan (missing/short series -> None -> gate fails
     # open on RSI, momentum gates still bind).
@@ -3767,7 +3828,12 @@ def main():
                                          m.get('chg_1h'), run_ts)
             except Exception:
                 oflow = None
-        m['plan'] = build_mover_plan(m.get('price') or 0, vol,
+        # Plan entry is the Coinbase spot (what Nic can trade at), not
+        # the CoinGecko aggregate — resolve_plan_price falls back to
+        # CoinGecko and flags it when Coinbase has no price.
+        _pp, _ps = resolve_plan_price(m.get('asset'), m.get('price') or 0,
+                                      cb_prices)
+        m['plan'] = build_mover_plan(_pp, vol,
                                      chg_1h=m.get('chg_1h'),
                                      chg_24h=m.get('chg_24h'),
                                      rsi=rsi_by_id.get(m.get('id')),
@@ -3775,6 +3841,8 @@ def main():
                                      funding_ann_pct=fentry.get('ann_pct'),
                                      oi_score=(oflow or {}).get('score'),
                                      oi_chg_1h_pct=(oflow or {}).get('oi_chg_1h_pct'))
+        if m['plan'] is not None:
+            m['plan']['price_source'] = _ps
         if fentry:
             m['funding'] = {'ann_pct': fentry['ann_pct'],
                             'score': fentry['score']}
@@ -3830,9 +3898,12 @@ def main():
         # volatility exists anywhere or when the gross target can't
         # clear the fee floor (build_accum_plan gates both) — the
         # alert then shows WATCH.
-        a['plan'] = build_accum_plan(a['price'],
+        _pp, _ps = resolve_plan_price(a.get('asset'), a['price'], cb_prices)
+        a['plan'] = build_accum_plan(_pp,
                                      vol_by_id.get(c.get('id')) or median_vol,
                                      c.get('high_24h'))
+        if a['plan'] is not None:
+            a['plan']['price_source'] = _ps
         accum.append(a)
     accum.sort(key=lambda a: (not a['tradable'], not a.get('track'), -a['vol_growth_pct']))
     accum = accum[:8]
@@ -3869,8 +3940,11 @@ def main():
         co = mover_fields(c, 'UP')
         co.pop('direction', None)  # a coil has no direction call yet
         co['coil'] = True
+        _pp, _ps = resolve_plan_price(co.get('asset'), co['price'], cb_prices)
         co['plan'] = build_coil_plan(
-            co['price'], vol_by_id.get(c.get('id')) or median_vol)
+            _pp, vol_by_id.get(c.get('id')) or median_vol)
+        if co['plan'] is not None:
+            co['plan']['price_source'] = _ps
         if co['plan'] is None:
             continue
         coils.append(co)

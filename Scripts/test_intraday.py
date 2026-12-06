@@ -486,7 +486,9 @@ def test_coil_plan_entry_is_spot_not_a_breakout_trigger():
     # Nic 2026-12-06: the accum trigger sits above spot and mostly never
     # fires — a coiled coin gets an entry at the CURRENT price, buy the
     # squeeze now. The net gate therefore labels it IMMEDIATE, and the
-    # fixed 4:1 form holds (2.4x / 0.6x of hourly vol).
+    # fixed 4:1 form holds (4.0x / 1.0x of hourly vol) — the stop is a
+    # full hourly std, outside routine noise (the old 0.6x stop got hit
+    # by ordinary moves: RITUAL blew through it in ~6 minutes).
     plan = intraday.build_coil_plan(0.0965, 4.0)
     assert plan is not None
     assert plan['entry'] == intraday.round_price(0.0965)
@@ -494,8 +496,8 @@ def test_coil_plan_entry_is_spot_not_a_breakout_trigger():
     assert plan['stop_loss'] < plan['entry'] < plan['take_profit']
     assert plan['order_type'] == 'IMMEDIATE'
     assert plan['horizon'] == 'pre-move coil'
-    assert plan['expected_return_pct'] == round(4.0 * 2.4, 2)
-    assert plan['max_loss_pct'] == round(4.0 * 0.6, 2)
+    assert plan['expected_return_pct'] == round(4.0 * 4.0, 2)
+    assert plan['max_loss_pct'] == round(4.0 * 1.0, 2)
     assert plan['exit_by'].endswith('UTC')
 
 
@@ -503,9 +505,50 @@ def test_coil_plan_none_without_vol_or_below_fee_floor():
     assert intraday.build_coil_plan(0.0965, None) is None
     assert intraday.build_coil_plan(0.0965, 0) is None
     assert intraday.build_coil_plan(0, 4.0) is None
-    # 1.5 x 2.4 = 3.6% gross clears the fee floor, but net ~1.96% < 2.8%
-    # -> no plan (the binding net gate, same as accum/mover plans).
-    assert intraday.build_coil_plan(5.17, 1.5) is None
+    # 1.0 x 2.4 = 2.4% gross below the 2.8% fee floor -> no plan.
+    # (With the wider 4.0x target, any vol clearing the fee floor also
+    # clears the 2.8% net gate, so the low-vol rejection now comes from
+    # the fee floor, not the net gate.)
+    assert intraday.build_coil_plan(5.17, 1.0) is None
+
+
+def test_coinbase_prices_parsed_from_exchange_stats():
+    # Nic 2026-12-06: plans are built on the Coinbase spot (the price
+    # Nic can trade at), same source as the ticker tape. The stats
+    # payload is keyed by product id; `last` sits under stats_24hour.
+    payload = {
+        'BTC-USD': {'stats_24hour': {'last': '46434.36', 'open': '46000', 'volume': '123.4'}},
+        'RITUAL-USD': {'stats_24hour': {'last': '0.0536', 'open': '0.055', 'volume': '999'}},
+        'ETH-EUR': {'stats_24hour': {'last': '3000', 'open': '2900', 'volume': '1'}},
+        'BAD-USD': {'stats_24hour': {'last': 'nonsense', 'open': '1', 'volume': '1'}},
+    }
+    prices, ok = intraday.fetch_coinbase_prices(lambda url: payload)
+    assert ok is True
+    assert prices['BTC'] == 46434.36
+    assert prices['RITUAL'] == 0.0536
+    assert 'ETH' not in prices  # EUR product, not -USD
+    assert 'BAD' not in prices  # unparsable last
+
+
+def test_coinbase_prices_fail_open():
+    prices, ok = intraday.fetch_coinbase_prices(lambda url: None)
+    assert prices == {} and ok is False
+    prices, ok = intraday.fetch_coinbase_prices(lambda url: 1 / 0)
+    assert prices == {} and ok is False
+    prices, ok = intraday.fetch_coinbase_prices(lambda url: ['not', 'a', 'dict'])
+    assert prices == {} and ok is False
+
+
+def test_resolve_plan_price_prefers_coinbase():
+    cb = {'RITUAL': 0.0536, 'WLFI': 0.00724}
+    price, src = intraday.resolve_plan_price('RITUAL', 0.0559, cb)
+    assert price == 0.0536 and src == 'coinbase'
+    # No Coinbase price -> CoinGecko, flagged.
+    price, src = intraday.resolve_plan_price('AR', 1.88, cb)
+    assert price == 1.88 and src == 'coingecko'
+    # Empty map -> CoinGecko, flagged.
+    price, src = intraday.resolve_plan_price('RITUAL', 0.0559, {})
+    assert price == 0.0559 and src == 'coingecko'
 
 
 # ----------------------- Proof Book: scenario cells + setups (2026-10-21)
@@ -628,12 +671,12 @@ def test_coil_setup_recorded_distinct_from_accum_setup():
     # The coil entry grades as a win when the target is touched first:
     # price starts at the trigger, so it is triggered at open.
     coil_e = [e for e in rec if e.get('variable') == 'coil'][0]
-    charts = {'COIL': chart_from(BASE, [(0.5, 100.0), (1, 105.0), (2, 110.0)])}
-    mkt = {'COIL': {'price': 110.0, 'high_24h': 110.0, 'low_24h': 100.0}}
+    charts = {'COIL': chart_from(BASE, [(0.5, 100.0), (1, 105.0), (2, 117.0)])}
+    mkt = {'COIL': {'price': 117.0, 'high_24h': 117.0, 'low_24h': 100.0}}
     intraday.proof_grade(rec, mkt, charts, BASE + _dt.timedelta(hours=2))
     assert coil_e['triggered'] is True
     assert coil_e['status'] == 'won'
-    assert coil_e['result_pct'] == 9.6
+    assert coil_e['result_pct'] == 16.0
 
 
 def test_setup_pretrigger_dip_below_stop_is_not_a_loss():
