@@ -719,6 +719,16 @@ html { scroll-behavior: smooth; }
   font-size: 14px;
   margin: 0 0 4px;
 }
+/* Compact Fear & Greed meter in the hero (fix 4) — links down to the full gauge */
+.hero-sentiment {
+  display: inline-block;
+  margin: 10px auto 0;
+  font-size: 14px;
+  color: var(--text-light);
+  text-decoration: none;
+}
+.hero-sentiment:hover { color: var(--accent); }
+.hero-sentiment .live-stamp { margin-top: 0; }
 .pulse-dot {
   display: inline-block;
   width: 8px;

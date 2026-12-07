@@ -18,9 +18,18 @@
   // stop sign. A marker sits at the current reading.
   function render(value, label) {
     var el = document.getElementById('sentiment-gauge');
-    if (!el) return;
+    var stamp = new Date().toLocaleTimeString();
     var color = gaugeColor(value);
     var pct = Math.max(0, Math.min(100, value));
+    // Compact hero meter (fix 4): same fetch, same render — value + label
+    // + updated stamp, visible on first paint. Links down to the full gauge.
+    var hero = document.getElementById('hero-sentiment');
+    if (hero) {
+      hero.innerHTML =
+        'Fear &amp; Greed <strong style="color:' + color + '">' + value + ' — ' + label + '</strong>' +
+        ' <span class="live-stamp">· updated ' + stamp + '</span>';
+    }
+    if (!el) return;
     el.innerHTML =
       '<div style="text-align:center">' +
       '<div style="font-size:30px;font-weight:700;line-height:1.1;color:' + color + '">' + value + '</div>' +
@@ -31,7 +40,7 @@
       '</div>' +
       '<div style="display:flex;justify-content:space-between;font-size:10px;color:#9ca3af;margin-top:6px"><span>Extreme Fear</span><span>Fear</span><span>Neutral</span><span>Greed</span><span>Extreme Greed</span></div>' +
       '<p class="live-stamp">Fear &amp; Greed Index · updated ' +
-      new Date().toLocaleTimeString() + '</p>' +
+      stamp + '</p>' +
       '</div>';
   }
 
@@ -65,6 +74,8 @@
           .catch(function () {
             var el = document.getElementById('sentiment-gauge');
             if (el) el.innerHTML = '<p class="live-stamp">Sentiment data unavailable</p>';
+            var hero = document.getElementById('hero-sentiment');
+            if (hero) hero.innerHTML = '<span class="live-stamp">Sentiment data unavailable</span>';
           });
       });
   }
