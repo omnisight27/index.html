@@ -12,7 +12,7 @@ Run: python3 -m pytest Scripts/test_stock_feed.py
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -243,6 +243,62 @@ def test_scan_stock_with_too_few_bars():
     assert stock_feed.scan_stock_with(
         'AAPL', [[1, 100.0], [2, 101.0]], intraday.hourly_features,
         intraday.score_intraday, intraday.balance_score) is None
+
+
+# ---------------------------------------------------------------- daily vol for the 7-day swing plan (Nic 2026-12-07)
+
+def _bars_for_daily_closes(daily_closes, bars_per_day=3):
+    """Hourly bars ([ts_ms, close]) spanning one ET day per close.
+    All bars of a day carry that day's close (the last bar of the day
+    is the daily close). Base: 2026-12-03 14:00 ET."""
+    from zoneinfo import ZoneInfo
+    et = ZoneInfo('America/New_York')
+    base = datetime(2026, 12, 3, 14, 0, tzinfo=et)
+    out = []
+    for d, c in enumerate(daily_closes):
+        for h in range(bars_per_day):
+            ts = int((base + timedelta(days=d, hours=h)).timestamp() * 1000)
+            out.append([ts, float(c)])
+    return out
+
+
+def test_daily_vol_from_closes_groups_by_et_day():
+    # Daily closes 100, 102, 101, 103 -> returns +2.00, -0.98, +1.98.
+    # RMS = sqrt((4 + 0.9612 + 3.9212) / 3) ~= 1.72.
+    dv = stock_feed.daily_vol_from_closes(
+        _bars_for_daily_closes([100.0, 102.0, 101.0, 103.0]))
+    assert dv is not None
+    assert abs(dv - 1.72) < 0.05
+    # A flat week measures ~0 (no daily movement at all).
+    assert stock_feed.daily_vol_from_closes(
+        _bars_for_daily_closes([100.0, 100.0, 100.0, 100.0])) == 0.0
+
+
+def test_daily_vol_from_closes_none_when_too_few_days():
+    # Only 2 daily closes -> not enough to measure.
+    assert stock_feed.daily_vol_from_closes(
+        _bars_for_daily_closes([100.0, 102.0])) is None
+    assert stock_feed.daily_vol_from_closes([]) is None
+    assert stock_feed.daily_vol_from_closes([[1, 100.0]]) is None
+
+
+def test_scan_stock_with_attaches_daily_vol():
+    # The rising series (24 hourly bars) spans < 3 ET days, so the
+    # daily vol is the hourly-vol floor (hourly x 2.75) — but the
+    # field is present and positive, and the thesis is unchanged.
+    rets = ([0.6, -0.5, 0.7, -0.4] * 5) + [1.2, 0.9, 1.1, 1.0]
+    closes = closes_for(rets, start=340.0)
+    pts = [[1_793_367_000 * 1000 + i * 3600000, c]
+           for i, c in enumerate(closes)]
+    sig = stock_feed.scan_stock_with(
+        'AAPL', pts, intraday.hourly_features, intraday.score_intraday,
+        intraday.balance_score, volumes=[5_000_000] * len(pts),
+        closes_7d=closes_for([0.05] * 48, start=335.0))
+    assert sig is not None
+    assert 'daily_vol' in sig and sig['daily_vol'] > 0
+    # The 2h thesis is untouched (hourly levels) — only the plan
+    # rescales from daily vol, so the thesis still grades on 2h.
+    assert sig['thesis']['expected_return_pct'] < 5.0
 
 
 # ---------------------------------------------------------------- tail rotation + universe cache (Phase 2)

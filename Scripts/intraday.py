@@ -850,6 +850,20 @@ def build_coil_plan(price, vol, asset=None):
         'take_profit_pct': 50,
     }
 
+# Stock 7-day swing plan levels (Nic 2026-12-07): the stock thesis
+# levels are hourly-scaled (stop 0.8x / target 1.2x hourly vol) for
+# the 2h Proof Book grade, but the plan is a 7-day swing — hourly
+# levels sit inside a single day's normal move (CMG Dec 7: stop
+# -0.51%, target +0.77% vs daily vol 2.63% and p90 daily range 5.03%).
+# The swing plan is therefore sized from DAILY volatility, same 2:1
+# construction as the Dec 6 coil fix (stop 2.0x vol / target 4.0x
+# vol, Dec 6 commit f7bfcc8) — the stop sits at/above the p90 daily
+# range, the target is a real 7-day swing. Only stocks rescale;
+# commodities keep their thesis levels plus the 10% floor.
+STOCK_PLAN_STOP_DAILY_MULT = 2.0    # stock swing stop = 2.0x daily vol
+STOCK_PLAN_TARGET_DAILY_MULT = 4.0  # stock swing target = 4.0x daily vol
+
+
 def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
                       exit_days=7, price_source='yahoo', basis_note=''):
     """Build a plan dict from a signal's thesis levels (stock/commodity
@@ -858,9 +872,13 @@ def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
     free, 0.5% net floor); this only reframes it as a plan: a 7-day
     swing horizon (stocks/commodities move slower than intraday crypto,
     so the thesis target gets a week, not 2 hours), an optional
-    minimum-target floor, and a plain-English watch_for. Returns None
-    when the thesis has no usable levels or the (possibly floored)
-    target fails the shadow net gate. Never touches a buy gate."""
+    minimum-target floor, and a plain-English watch_for. For stocks,
+    the plan's stop/target are sized from DAILY volatility (Nic
+    2026-12-07) when the signal carries one — the thesis levels are
+    hourly-scaled for the 2h grade and sit inside a day's normal move.
+    Returns None when the thesis has no usable levels or the
+    (possibly floored) target fails the shadow net gate. Never
+    touches a buy gate."""
     from datetime import timedelta
     th = (sig or {}).get('thesis') or {}
     try:
@@ -873,6 +891,29 @@ def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
         return None
     direction = (th.get('direction')
                  or (sig or {}).get('direction') or 'LONG').upper()
+    # Stock swing levels from daily vol (Nic 2026-12-07): when the
+    # signal carries a daily vol (stock_feed.scan_stock_with), the
+    # plan's stop/target are rebuilt from it — stop 2.0x daily vol,
+    # target 4.0x daily vol (2:1 reward:risk, same construction as the
+    # Dec 6 coil fix). The thesis itself is untouched, so the 2h stock
+    # ledger keeps grading the intraday signal. A stock signal without
+    # a daily vol keeps its thesis levels (backward compatible).
+    # Commodities never rescale here.
+    rescaled = False
+    dvol = None
+    if asset_type == 'stock':
+        try:
+            dvol = float((sig or {}).get('daily_vol') or 0) or None
+        except (TypeError, ValueError):
+            dvol = None
+        if dvol and dvol > 0:
+            rescaled = True
+            if direction == 'LONG':
+                sl = entry * (1 - STOCK_PLAN_STOP_DAILY_MULT * dvol / 100)
+                tp = entry * (1 + STOCK_PLAN_TARGET_DAILY_MULT * dvol / 100)
+            else:
+                sl = entry * (1 + STOCK_PLAN_STOP_DAILY_MULT * dvol / 100)
+                tp = entry * (1 - STOCK_PLAN_TARGET_DAILY_MULT * dvol / 100)
     floored = False
     if floor_pct:
         pct = abs(tp - entry) / entry * 100
@@ -882,11 +923,12 @@ def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
                 tp = entry * (1 + floor_pct / 100)
             else:
                 tp = entry * (1 - floor_pct / 100)
-    # Re-check the (possibly floored) target against the stock shadow
-    # fee tier — the same tier the thesis was built under. A floored
-    # target is bigger, so it still passes; this is a safety net, not a
-    # second gate. When the stock feed is unavailable, trust the
-    # thesis's own net figure instead of inventing a rejection.
+    # Re-check the (possibly floored / rescaled) target against the
+    # stock shadow fee tier — the same tier the thesis was built under.
+    # A floored or rescaled target is bigger, so it still passes; this
+    # is a safety net, not a second gate. When the stock feed is
+    # unavailable, trust the thesis's own net figure instead of
+    # inventing a rejection.
     if stock_feed is not None:
         try:
             passed, net_pct, _reason = stock_feed.stock_net_gate(
@@ -900,7 +942,14 @@ def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
     entry_r, tp_r, sl_r = _round_plan(entry, tp, sl)
     exit_by = (datetime.now(timezone.utc)
                + timedelta(days=exit_days)).strftime('%Y-%m-%d')
-    return {
+    _basis = basis_note
+    if floored:
+        _basis += ' — target floored at 10% minimum ($25 on $250)'
+    if rescaled:
+        _basis += (' — levels from daily volatility (stop 2.0x / target'
+                   ' 4.0x daily vol), so the stop sits below a normal'
+                   " day's move, not inside hourly noise (Nic 2026-12-07)")
+    plan = {
         'entry': entry_r,
         'take_profit': tp_r,
         'stop_loss': sl_r,
@@ -914,12 +963,14 @@ def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
         'net_return_pct': round(net_pct, 2),
         'price_source': price_source,
         'asset_type': asset_type,
-        'plan_basis': basis_note + (' — target floored at 10% minimum'
-                                    ' ($25 on $250)' if floored else ''),
+        'plan_basis': _basis,
         'watch_for': _watch_for_text((sig or {}).get('asset'), asset_type,
                                      entry_r, tp_r, sl_r,
                                      direction=direction),
     }
+    if rescaled:
+        plan['daily_vol_pct'] = round(dvol, 2)
+    return plan
 
 def _sig(v):
     """Round to 6 significant digits — keeps accum_history payloads lean."""
@@ -4048,15 +4099,18 @@ def main():
             stock_diag['skipped'] = 'market_closed'
             print('  Stock scan: skipped (market closed)')
 
-    # --- Stock plans (Nic 2026-12-06): a stock signal now carries a
-    # plan built from its thesis levels — same shape as the crypto
-    # plans, so the notifier can alert on it the same way. The thesis
-    # target is used as computed (stocks move slower, so a 10% target
-    # in 2 hours is unrealistic) but the horizon is extended to a
-    # 7-day swing so the target has time to be reached. Stock signals
-    # still NEVER join longs/shorts — they stay stock_longs /
-    # stock_shorts, and only LONG plans alert as trades. The stock
-    # shadow fee tier is unchanged.
+    # --- Stock plans (Nic 2026-12-06; levels widened 2026-12-07): a
+    # stock signal now carries a plan built from its thesis levels —
+    # same shape as the crypto plans, so the notifier can alert on it
+    # the same way. The thesis levels are hourly-scaled for the 2h
+    # Proof Book grade, but the plan is a 7-day swing, so its
+    # stop/target are sized from DAILY volatility (stop 2.0x / target
+    # 4.0x daily vol) — hourly levels sat inside a single day's normal
+    # move (CMG Dec 7: stop -0.51%, target +0.77% vs daily vol 2.63%).
+    # The thesis itself is untouched, so the 2h stock ledger keeps
+    # grading the intraday signal. Stock signals still NEVER join
+    # longs/shorts — they stay stock_longs / stock_shorts, and only
+    # LONG plans alert as trades. The stock shadow fee tier is unchanged.
     for _s in stock_longs + stock_shorts:
         _sp = _plan_from_thesis(
             _s, 'stock', floor_pct=None, horizon='7-day swing',

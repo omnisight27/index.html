@@ -83,6 +83,23 @@ STOCK_STOP_SLIP = 0.001
 STOCK_NET_FLOOR = 0.005           # 0.5% net
 STOCK_TARGET_FLOOR_PCT = 0.2      # target >= 2x round-trip cost (0.2%)
 
+# 7-day swing plan levels (Nic 2026-12-07): the stock thesis levels
+# are hourly-scaled (stop 0.8x / target 1.2x hourly vol) for the 2h
+# Proof Book grade, but the plan is a 7-day swing — hourly levels sit
+# inside a single day's normal move (CMG Dec 7: stop -0.51%, target
+# +0.77%, while its daily vol is 2.63% and its p90 daily range is
+# 5.03%). The swing plan is therefore sized from DAILY volatility,
+# same 2:1 construction as the Dec 6 coil fix (stop 2.0x vol /
+# target 4.0x vol, Dec 6 commit f7bfcc8). Daily vol is measured from
+# the daily closes implied by the hourly bars and floored at
+# hourly_vol x STOCK_DAILY_VOL_SCALE (measured long-run daily/hourly
+# scaling 2.48-2.89 across VALE/VYLR/CMG/UI/SN, ~sqrt(6.5h) plus the
+# overnight gap) so a quiet week can never shrink the stop below the
+# theoretical daily minimum. The thesis itself is untouched — the 2h
+# stock ledger keeps grading the intraday signal; only the plan
+# levels are rescaled (see intraday._plan_from_thesis).
+STOCK_DAILY_VOL_SCALE = 2.75   # hourly -> daily vol floor
+
 YAHOO_HOSTS = ('query1.finance.yahoo.com', 'query2.finance.yahoo.com')
 ET = ZoneInfo('America/New_York')
 
@@ -290,6 +307,38 @@ def _round_price(p):
     return round(p, 8)
 
 
+def daily_vol_from_closes(closes):
+    """Daily volatility (RMS of daily close-to-close returns, %) from
+    hourly bars. Groups bars by ET calendar date and takes the last
+    close of each day as the daily close. Returns None when fewer
+    than 3 daily closes (not enough to measure) — the caller falls
+    back to hourly vol x STOCK_DAILY_VOL_SCALE. Pure function, no
+    network. `closes` is [[ts_ms, close], ...] (the volume column,
+    if present, is ignored)."""
+    if not closes or len(closes) < 5:
+        return None
+    by_day = {}
+    for bar in closes:
+        try:
+            ts_ms, c = bar[0], bar[1]
+            dt = datetime.fromtimestamp(ts_ms / 1000, tz=timezone.utc)
+            dt = dt.astimezone(ET)
+        except Exception:
+            continue
+        if c is None:
+            continue
+        by_day[dt.strftime('%Y-%m-%d')] = float(c)
+    days = sorted(by_day)
+    if len(days) < 3:
+        return None
+    dcloses = [by_day[d] for d in days]
+    rets = [(dcloses[i] - dcloses[i - 1]) / dcloses[i - 1] * 100
+            for i in range(1, len(dcloses)) if dcloses[i - 1]]
+    if not rets:
+        return None
+    return (sum(r * r for r in rets) / len(rets)) ** 0.5
+
+
 def build_stock_thesis(sym, f, score):
     """Vol-based thesis for a stock signal, same construction as
     build_intraday_thesis (target = vol x 1.2, stop = vol x 0.8, 2h
@@ -379,6 +428,24 @@ def scan_stock_with(sym, closes, hourly_features, score_intraday,
         bs, _ = balance_score(_closes, volumes=volumes, closes_7d=_c7)
     except Exception:
         bs = None
+    # Daily vol for the 7-day swing plan (Nic 2026-12-07): the thesis
+    # is hourly-scaled for the 2h Proof Book grade, but the plan is a
+    # 7-day swing, so intraday._plan_from_thesis sizes its stop/target
+    # from daily volatility. Measured from the daily closes implied by
+    # these hourly bars; floored at hourly vol x STOCK_DAILY_VOL_SCALE
+    # so a quiet week can never shrink the stop below the theoretical
+    # daily minimum. When too few daily closes, the floor IS the
+    # estimate. Fail-open: any measurement problem falls back to the
+    # floor rather than breaking the scan.
+    try:
+        _dvol = daily_vol_from_closes(closes)
+    except Exception:
+        _dvol = None
+    _hvol = f['vol']
+    if _dvol is None:
+        _dvol = _hvol * STOCK_DAILY_VOL_SCALE
+    else:
+        _dvol = max(_dvol, _hvol * STOCK_DAILY_VOL_SCALE)
     return {
         'asset': sym, 'score': round(score, 2),
         'confidence': round(conf),
@@ -388,4 +455,5 @@ def scan_stock_with(sym, closes, hourly_features, score_intraday,
         'tradable': True,
         'timestamp': datetime.now(timezone.utc).isoformat(),
         'balance_score': bs,
+        'daily_vol': round(_dvol, 2),
     }

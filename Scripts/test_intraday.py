@@ -1698,6 +1698,65 @@ def test_stock_plan_from_thesis_keeps_thesis_target_7day():
     assert 'VOO is a stock swing' in plan['watch_for']
 
 
+def test_stock_plan_from_thesis_rescales_to_daily_vol():
+    # CMG Dec 7 shape (Nic 2026-12-07): the thesis levels are
+    # hourly-scaled (target +0.77%, stop -0.51%) but the plan is a
+    # 7-day swing, so its stop/target are sized from daily vol
+    # (2.63%): stop 2.0x daily vol (-5.26%), target 4.0x daily vol
+    # (+10.52%). The thesis itself is untouched; only the plan levels
+    # widen. The stop now sits below a normal day's move, not inside
+    # hourly noise.
+    sig = _thesis_sig('CMG')
+    sig['thesis'].update({'entry': 39.275, 'take_profit': 39.5759,
+                          'stop_loss': 39.0744,
+                          'expected_return_pct': 0.77,
+                          'max_loss_pct': 0.51})
+    sig['daily_vol'] = 2.63
+    plan = intraday._plan_from_thesis(sig, 'stock')
+    assert plan is not None
+    assert abs(plan['take_profit'] - 43.4067) < 0.001
+    assert abs(plan['stop_loss'] - 37.2091) < 0.001
+    assert plan['expected_return_pct'] == 10.52
+    assert plan['max_loss_pct'] == 5.26
+    assert plan['daily_vol_pct'] == 2.63
+    assert plan['horizon'] == '7-day swing'
+    assert 'daily volatility' in plan['plan_basis']
+    assert 'Buy at $39.275, sell at $43.4067, stop at $37.2091' \
+        in plan['watch_for']
+
+
+def test_stock_plan_from_thesis_rescales_short_from_daily_vol():
+    # SHORT mirrors: stop 2.0x daily vol above, target 4.0x below.
+    sig = _thesis_sig('CMG', direction='SHORT')
+    sig['thesis'].update({'entry': 39.275, 'take_profit': 38.9741,
+                          'stop_loss': 39.4759,
+                          'expected_return_pct': 0.77,
+                          'max_loss_pct': 0.51})
+    sig['daily_vol'] = 2.63
+    plan = intraday._plan_from_thesis(sig, 'stock')
+    assert plan is not None
+    assert abs(plan['take_profit'] - 35.1433) < 0.001
+    assert abs(plan['stop_loss'] - 41.3409) < 0.001
+    assert plan['expected_return_pct'] == 10.52
+    assert plan['max_loss_pct'] == 5.26
+    assert 'daily volatility' in plan['plan_basis']
+
+
+def test_commodity_plan_from_thesis_not_rescaled_by_daily_vol():
+    # Commodities never rescale from daily vol — a commodity signal
+    # that happens to carry one keeps its thesis levels plus the 10%
+    # floor. (Guards the stock-only scope of the Dec 7 fix.)
+    sig = _thesis_sig('GC=F')
+    sig['daily_vol'] = 2.63
+    plan = intraday._plan_from_thesis(sig, 'commodity',
+                                      floor_pct=intraday.MIN_TARGET_PCT)
+    assert plan is not None
+    assert plan['take_profit'] == intraday.round_price(665.0 * 1.10)
+    assert plan['expected_return_pct'] == 10.0
+    assert 'daily_vol_pct' not in plan
+    assert 'daily volatility' not in plan['plan_basis']
+
+
 def test_commodity_plan_from_thesis_floors_at_10pct():
     # Gold shape: thesis target 0.6% is floored to 10% for commodities.
     plan = intraday._plan_from_thesis(_thesis_sig('GC=F'), 'commodity',
