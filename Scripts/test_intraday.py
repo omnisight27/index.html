@@ -144,9 +144,11 @@ def test_mover_plans_from_sparkline_no_network(monkeypatch):
                              'exit_by', 'horizon'}
         assert plan['entry'] == c['current_price']
         assert plan['stop_loss'] < plan['entry'] < plan['take_profit']
-        # stop = vol x 0.6, target = vol x 2.4 (4:1 reward:risk)
+        # stop = vol x 0.6; target = vol x adaptive mult (1.9 with no
+        # momentum args — strength 0.35), floored at 10% minimum
+        # (Nic 2026-12-06: a good trade is >= $25 on $250).
         assert plan['max_loss_pct'] == round(vol * 0.6, 2)
-        assert plan['expected_return_pct'] == round(vol * 2.4, 2)
+        assert plan['expected_return_pct'] == round(max(vol * 1.9, 10.0), 2)
 
 
 def test_mover_plan_subcent_rounding():
@@ -317,7 +319,9 @@ def test_missing_sparkline_falls_back_to_median():
     plan = intraday.build_mover_plan(5.0, vol)
     assert plan is not None
     assert plan['max_loss_pct'] == round(median_vol * 0.6, 2)
-    assert plan['expected_return_pct'] == round(median_vol * 2.4, 2)
+    # No-momentum adaptive mult is 1.9 (strength 0.35); the 10% floor
+    # binds only when vol x 1.9 < 10 (median vol 6.0 -> 11.4, no floor).
+    assert plan['expected_return_pct'] == round(max(median_vol * 1.9, 10.0), 2)
 
 
 # --------------------- (c) no volatility anywhere -> null plan (honest null)
@@ -401,19 +405,30 @@ def test_fee_floor_gates_low_vol_thesis():
 
 
 def test_fee_floor_gates_low_vol_mover():
-    # 1.5 x 2.4 = 3.6% gross clears the fee floor, but net ~1.96% < 2.8%
-    # -> no plan (the binding net gate, not the gross floor)
-    assert intraday.build_mover_plan(100.0, 1.5) is None
+    # Nic 2026-12-06 correction: vol 1.5 used to die in the net gate
+    # (3.6% gross -> ~1.96% net < 2.8%). The 10% minimum target floor
+    # lifts the target to 10% (net ~8.26%), so a plan IS now emitted —
+    # a low-vol coin gets a real target instead of no plan at all.
+    # The gross fee floor still binds below vol ~1.17%.
+    plan = intraday.build_mover_plan(100.0, 1.5)
+    assert plan is not None
+    assert plan['expected_return_pct'] == 10.0
+    assert plan['net_return_pct'] >= 2.8
+    assert 'floored at 10% minimum' in plan['plan_basis']
 
 
 def test_fee_floor_gates_low_vol_accum():
     # Setting-up plans are still buy cards — a sub-fee target is a
     # guaranteed net loser, so no plan is emitted (2026-11-03: the
     # 2026-11-01 gate missed the accum path; 7 sub-floor cards printed).
-    # 1.5 x 2.4 = 3.6% gross clears the fee floor, but net ~1.96% < 2.8%
-    # -> no plan (the binding net gate, not the gross floor)
-    assert intraday.build_accum_plan(5.17, 1.5, range_high=5.30) is None
-    # boundary: 4.0 x 2.4 = 9.6% gross -> 7.86% net >= 2.8% -> plan emitted
+    # Nic 2026-12-06 correction: vol 1.5 used to die in the net gate
+    # (3.6% gross -> ~1.96% net < 2.8%). The 10% minimum target floor
+    # lifts the target to 10%, so a plan IS now emitted.
+    plan = intraday.build_accum_plan(5.17, 1.5, range_high=5.30)
+    assert plan is not None
+    assert plan['expected_return_pct'] == 10.0
+    assert plan['net_return_pct'] >= 2.8
+    # boundary: 4.0 x 2.6 = 10.4% gross -> net >= 2.8% -> plan emitted
     plan = intraday.build_accum_plan(5.17, 4.0, range_high=5.30)
     assert plan is not None
     assert plan['expected_return_pct'] >= 2.8
@@ -454,8 +469,9 @@ def test_accum_plan_uses_range_high_within_5pct():
     assert plan['trigger_price'] == 5.30  # the breakout level itself
     assert plan['entry'] == plan['trigger_price']
     assert plan['stop_loss'] < plan['trigger_price'] < plan['take_profit']
-    # mover ratios off the trigger: 2.4x / 0.6x of 5.0% hourly vol (4:1)
-    assert plan['expected_return_pct'] == round(5.0 * 2.4, 2)
+    # mover ratios off the trigger: adaptive mult 2.6 x 5.0% hourly vol
+    # (strength 0.70) = 13.0% target, 0.6x = 3.0% stop.
+    assert plan['expected_return_pct'] == round(5.0 * 2.6, 2)
     assert plan['max_loss_pct'] == round(5.0 * 0.6, 2)
     assert plan['exit_by'].endswith('UTC')
 
@@ -1370,12 +1386,20 @@ def test_trail_promotes_stretch_target():
 # ----------------- Trade Signal Gate v3.0: binding net-return gate
 # (Nic 2026-11-04). The gross 2.8% floor stays as a cheap pre-check; the
 # net gate (2.8% AFTER fees+slippage) is binding — so the effective vol
-# bar moves from ~1.17 to ~1.86.
+# bar moves from ~1.17 to ~1.86 for the thesis (which has no target
+# floor). For mover/accum/coil plans the Dec 6 10% minimum target floor
+# changes this: any vol clearing the gross floor now clears the net gate
+# too, because the target is floored at 10%.
 
 def test_net_gate_rejects_gross_passing_mover():
-    # vol 1.5 -> 3.6% gross target clears the gross floor, but only
-    # ~1.96% net at the measured cost tier -> no plan.
-    assert intraday.build_mover_plan(100.0, 1.5) is None
+    # Nic 2026-12-06 correction: vol 1.5 used to give a 3.6% gross
+    # target -> ~1.96% net < 2.8% -> no plan. The 10% floor lifts the
+    # target to 10% (net ~8.26%), so the net gate now PASSES and a
+    # floored plan is emitted.
+    plan = intraday.build_mover_plan(100.0, 1.5)
+    assert plan is not None
+    assert plan['expected_return_pct'] == 10.0
+    assert plan['net_return_pct'] >= 2.8
 
 
 def test_net_gate_rejects_gross_passing_thesis():
@@ -1387,9 +1411,14 @@ def test_net_gate_rejects_gross_passing_thesis():
 
 
 def test_net_gate_rejects_gross_passing_accum():
-    # vol 1.5 -> 3.6% gross target clears the gross floor, but only
-    # ~1.96% net at the measured cost tier -> no plan.
-    assert intraday.build_accum_plan(5.17, 1.5, range_high=5.30) is None
+    # Nic 2026-12-06 correction: vol 1.5 used to give a 3.6% gross
+    # target -> ~1.96% net < 2.8% -> no plan. The 10% floor lifts the
+    # target to 10%, so the net gate now PASSES and a floored plan is
+    # emitted.
+    plan = intraday.build_accum_plan(5.17, 1.5, range_high=5.30)
+    assert plan is not None
+    assert plan['expected_return_pct'] == 10.0
+    assert plan['net_return_pct'] >= 2.8
 
 
 def test_net_gate_passing_plan_carries_labels():
@@ -1447,3 +1476,110 @@ def test_main_carries_breaker_state_end_to_end(monkeypatch, tmp_path):
     assert out['gate_circuit']['publishing_disabled'] is False
     # 25h-old events are pruned from the carried list.
     assert len(out['gate_events']) < len(old) + 10
+
+
+# ----------------- Dec 6 2026 correction: 10% minimum target floor +
+# plain-English watch_for on every plan (Nic: "correct the math")
+
+def test_min_target_floor_binds_on_low_vol_coil():
+    # RITUAL shape: $0.05 coin, hourly vol 2% — old coil target was
+    # 2% x 4.0 = 8% ($0.004/coin); new target is max(8%, 10%) = 10%
+    # ($0.005/coin, $25 on $250). Stop stays 1.0x vol (2%) — NOT widened.
+    plan = intraday.build_coil_plan(0.05358, 2.0, asset='RITUAL')
+    assert plan is not None
+    assert plan['expected_return_pct'] == 10.0
+    assert plan['max_loss_pct'] == 2.0
+    assert plan['take_profit'] == intraday.round_price(0.05358 * 1.10)
+    assert plan['stop_loss'] == intraday.round_price(0.05358 * 0.98)
+    assert 'floored at 10% minimum' in plan['plan_basis']
+
+
+def test_min_target_floor_does_not_bind_above_10pct():
+    # COMP shape: $11 coin, hourly vol 5%, strong tape — computed target
+    # is above the floor, so the floor changes nothing.
+    plan = intraday.build_mover_plan(11.0, 5.0, chg_1h=3.0, chg_24h=20.0,
+                                     rsi=55, asset='COMP')
+    assert plan is not None
+    assert plan['expected_return_pct'] > 10.0
+    assert 'floored at 10% minimum' not in plan['plan_basis']
+
+
+def test_min_target_floor_does_not_fix_below_fee_floor():
+    # VOO shape: hourly vol 0.3% — the gross fee floor (vol x 2.4 >= 2.8%)
+    # still blocks the plan. The 10% floor does not rescue a coin that
+    # cannot clear fees; stocks use a different tier (see stock plans).
+    assert intraday.build_mover_plan(665.0, 0.3, asset='VOO') is None
+    assert intraday.build_coil_plan(665.0, 0.3, asset='VOO') is None
+
+
+def test_watch_for_on_all_three_builders():
+    coil = intraday.build_coil_plan(0.05358, 2.0, asset='RITUAL')
+    mover = intraday.build_mover_plan(11.0, 5.0, chg_1h=3.0, chg_24h=20.0,
+                                      rsi=55, asset='COMP')
+    accum = intraday.build_accum_plan(5.17, 5.0, range_high=5.30, asset='ACC')
+    for plan, asset in ((coil, 'RITUAL'), (mover, 'COMP'), (accum, 'ACC')):
+        assert plan is not None
+        wf = plan['watch_for']
+        assert asset in wf
+        # Names the three levels and says what confirms / kills it.
+        assert '$' in wf and 'Buy at' in wf and 'sell at' in wf \
+            and 'stop at' in wf
+        assert 'still strong' in wf and 'is dead' in wf
+
+
+def test_watch_for_ritual_example_verbatim_shape():
+    plan = intraday.build_coil_plan(0.05358, 2.0, asset='RITUAL')
+    assert plan['watch_for'] == (
+        'RITUAL is coiling at $0.05358 — squeezed tight, barely moving, '
+        'before it breaks up. Buy at $0.05358, sell at $0.058938, stop at '
+        '$0.052508. If it holds above $0.058938 it is still strong; if it '
+        'drops below $0.052508 the coil is dead.')
+
+
+def _thesis_sig(asset, direction='LONG'):
+    return {'asset': asset, 'direction': direction,
+            'thesis': {'direction': direction, 'entry': 665.0,
+                       'take_profit': 669.0, 'stop_loss': 662.0,
+                       'expected_return_pct': 0.6, 'max_loss_pct': 0.45,
+                       'order_type': 'LIMIT',
+                       'order_note': 'Stock shadow — paper only, never a live order',
+                       'net_return_pct': 0.5}}
+
+
+def test_stock_plan_from_thesis_keeps_thesis_target_7day():
+    # VOO shape: the stock plan uses the thesis target as computed
+    # (0.6% — the 10% floor does NOT apply to stocks) but extends the
+    # horizon to a 7-day swing.
+    plan = intraday._plan_from_thesis(_thesis_sig('VOO'), 'stock')
+    assert plan is not None
+    assert plan['take_profit'] == 669.0
+    assert plan['expected_return_pct'] == 0.6
+    assert plan['horizon'] == '7-day swing'
+    assert plan['price_source'] == 'yahoo'
+    assert plan['asset_type'] == 'stock'
+    assert 'VOO is a stock swing' in plan['watch_for']
+
+
+def test_commodity_plan_from_thesis_floors_at_10pct():
+    # Gold shape: thesis target 0.6% is floored to 10% for commodities.
+    plan = intraday._plan_from_thesis(_thesis_sig('GC=F'), 'commodity',
+                                      floor_pct=intraday.MIN_TARGET_PCT)
+    assert plan is not None
+    assert plan['take_profit'] == intraday.round_price(665.0 * 1.10)
+    assert plan['expected_return_pct'] == 10.0
+    assert plan['horizon'] == '7-day swing'
+    assert plan['asset_type'] == 'commodity'
+    assert 'GC=F is a commodity swing' in plan['watch_for']
+
+
+def test_commodity_feed_universe_and_thesis():
+    import commodity_feed
+    assert set(commodity_feed.COMMODITY_UNIVERSE) == {
+        'GC=F', 'SI=F', 'CL=F', 'BZ=F', 'NG=F', 'HG=F', 'PL=F', 'ZW=F', 'ZC=F'}
+    f = {'vol': 0.5, 'price': 3780.5, 'chg_1h': 0.8, 'rsi': 55.0,
+         'pos_in_range': 0.6}
+    t = commodity_feed.build_commodity_thesis('GC=F', f, 3.0)
+    assert t is not None
+    assert t['expected_return_pct'] == 10.0  # floored from 0.6%
+    assert t['horizon'] == '7-day swing'
+    assert t['target_floored'] is True

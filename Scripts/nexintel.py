@@ -1454,6 +1454,89 @@ def build_thesis(asset, chg24, chg7d, price, score, conf, regime, fg_now, geo_ed
         'max_loss_pct': round(max_loss_pct, 2),
     }
 
+def swing_watch_for(asset, entry, target, stop):
+    """Plain-English watch_for for a swing plan (Nic 2026-12-06: the
+    system must explain a trade the way Kelly would — what to watch
+    for, what confirms the move, what kills it, no jargon). Standalone
+    here (not imported from intraday) so the swing engine never
+    imports the intraday engine — no circular import."""
+    name = asset or 'This trade'
+    return (f"{name} is a 7-day swing at {fmt_price(entry)} — it has a "
+            f"week to reach the target, not hours. "
+            f"Buy at {fmt_price(entry)}, sell at {fmt_price(target)}, "
+            f"stop at {fmt_price(stop)}. "
+            f"If it holds above {fmt_price(target)} it is still strong; "
+            f"if it drops below {fmt_price(stop)} the swing is dead.")
+
+
+# --- Swing plan (Nic 2026-12-06: "correct the math") ---
+# A swing long that clears the BUY bar carries a plan in the same shape
+# as the intraday plans, so the notifier can alert on it the same way.
+# Entry is the current price; the target is the thesis target floored
+# at 10% minimum ($25 on $250) — the same floor as the intraday
+# builders; the stop is the thesis stop (a full daily-vol step — a
+# 7-day-appropriate stop). Exit is 7 days out. Only longs that are
+# tradable AND meet the BUY bar (confidence >= 60, tf_align >= 4/5)
+# get a plan — a weak signal ships plan: null, never invented numbers.
+# Daily vol is proxied by the 24h change (capped 2–12.5%, the same cap
+# build_thesis uses) — the swing engine has no hourly-vol feed.
+SWING_MIN_TARGET_PCT = 10.0
+SWING_BUY_CONF_MIN = 60
+SWING_BUY_TF_MIN = 4
+
+
+def build_swing_plan(asset, price, chg24, conf, tf_align, tradable, thesis):
+    """Plan for a swing long, or None when it fails the BUY bar
+    (confidence < 60, fewer than 4 of 5 timeframes agreeing, or not
+    tradable on a venue Nic can use). `conf` is the RAW confidence —
+    the 60% buy bar reads raw confidence (Nic's decision), not the
+    calibrated number. `tradable` is the pick's venue list; an empty
+    list means Nic cannot trade it. `thesis` is the pick's thesis dict
+    (its take_profit / stop_loss / expected_return_pct are reused)."""
+    if not price or price <= 0 or not thesis:
+        return None
+    if (conf or 0) < SWING_BUY_CONF_MIN:
+        return None
+    try:
+        tf_agree = int(str(tf_align or '').split('/')[0])
+    except (TypeError, ValueError):
+        tf_agree = 0
+    if tf_agree < SWING_BUY_TF_MIN:
+        return None
+    if not tradable:
+        return None
+    thesis_pct = thesis.get('expected_return_pct') or 0
+    target_pct = max(thesis_pct, SWING_MIN_TARGET_PCT)
+    floored = target_pct > thesis_pct
+    target = price * (1 + target_pct / 100)
+    stop = thesis.get('stop_loss') or price * (1 - 0.10)
+    today = datetime.now(timezone.utc).date()
+    exit_date = today + timedelta(days=7)
+    vol_proxy = min(max(abs(chg24 or 0), 2.0), 12.5)
+    return {
+        'entry': round_price(price),
+        'take_profit': round_price(target),
+        'stop_loss': round_price(stop),
+        'exit_by': exit_date.isoformat(),
+        'horizon': '7-day swing',
+        'expected_return_pct': round(target_pct, 2),
+        'max_loss_pct': thesis.get('max_loss_pct'),
+        'order_type': 'IMMEDIATE',
+        'order_note': 'Swing plan — paper only; entry is the current price',
+        # Net = gross minus the 1.4% round-trip Coinbase fee tier
+        # (documented approximation — the swing engine has no
+        # gate_math import; the intraday net gate is the binding one).
+        'net_return_pct': round(target_pct - 1.4, 2),
+        'price_source': 'coingecko',
+        'asset_type': 'swing',
+        'plan_basis': (f'swing: daily-move proxy {vol_proxy:.1f}% (24h'
+                       f' change, capped 2–12.5% like the thesis);'
+                       f' confidence {conf:.0f}%, {tf_agree}/5 timeframes')
+                      + (' — target floored at 10% minimum ($25 on $250)'
+                         if floored else ''),
+        'watch_for': swing_watch_for(asset, price, target, stop),
+    }
+
 def think(data, history):
     """Generate long/short picks using learned optimal weights + psychology layer."""
     print('THINK: scoring assets (optimization)...')
@@ -2099,6 +2182,24 @@ def think(data, history):
             print(f"  calibration v2 (shadow): {len(calib_v2_applied)} picks adjusted")
         else:
             print('  calibration v2 (shadow): no band has enough samples yet — raw confidence kept')
+
+    # --- Swing plans (Nic 2026-12-06): attach here, after calibration,
+    # so the plan reads the final confidence (the BUY bar reads RAW
+    # confidence — conf_raw when calibration moved it). Only longs that
+    # clear the bar get a plan; everything else ships plan: null.
+    # Shorts never carry a buy plan (long-only).
+    for p in longs:
+        _chg24 = 0
+        if p.get('tf_vector'):
+            _chg24 = p['tf_vector'][1]
+        elif p.get('day_change') is not None:
+            _chg24 = p['day_change']
+        p['plan'] = build_swing_plan(
+            p.get('asset'), p.get('price'), _chg24,
+            p.get('conf_raw', p.get('confidence')),
+            p.get('tf_align'), p.get('tradable'), p.get('thesis'))
+    for p in shorts:
+        p['plan'] = None
 
     # --- Generate buy/sell alerts from high-conviction picks ---
     # Nic's rule (2026-10-21): the alerts feed is a push surface, not a

@@ -38,6 +38,10 @@ try:
 except ImportError:
     stock_feed = None
 try:
+    import commodity_feed  # Commodities track (Nic 2026-12-06, display only)
+except ImportError:
+    commodity_feed = None
+try:
     import okx_feed  # OKX derivatives track, Phase 1 (display only)
 except ImportError:
     okx_feed = None
@@ -424,6 +428,19 @@ FEE_ROUNDTRIP_PCT = 1.4
 FEE_TARGET_MULT = 2.0
 FEE_TARGET_FLOOR_PCT = FEE_ROUNDTRIP_PCT * FEE_TARGET_MULT  # 2.8
 
+# --- Minimum target floor (Nic 2026-12-06: "Find the solution reverse
+# engineer do what you have to do correct the math") ---
+# A "good trade" is gross dollar upside >= $25 on a $250 max position
+# (PROTECT cap). That needs the target at least 10% above the entry on
+# $250 (25% on $100, 50% on $50). Every plan builder floors its target
+# percentage at MIN_TARGET_PCT: target_pct = max(computed, 10%). The
+# stop is NOT widened to match — a bigger target with the same stop is
+# a better reward:risk, and the stop is the risk control. The fee floor
+# and net gate still apply: a plan that cannot clear them returns None.
+# The $25 floor itself lives in the notifier cron (picks-buy-notify),
+# not here — this is only the engine-side target math.
+MIN_TARGET_PCT = 10.0
+
 def clears_fee_floor(vol):
     """True when the plan's gross target (vol x 2.4) clears the fee floor.
 
@@ -431,6 +448,62 @@ def clears_fee_floor(vol):
     can't gross twice its round-trip cost is a guaranteed net loser even
     when the direction call is right — so it is never emitted."""
     return vol is not None and vol * 2.4 >= FEE_TARGET_FLOOR_PCT
+
+# --- Plain-English watch_for (Nic 2026-12-06) ---
+# Kelly walks Nic through a trade in complete English (what to watch
+# for, why) but the system only gave numbers (entry/target/stop). Every
+# plan now carries a watch_for string built the same way: name the key
+# levels, what confirms the move, what kills it — plain English, no
+# jargon, no math the reader has to do. Explanation only: it never
+# changes the plan numbers. The notifier includes it verbatim in alerts.
+_WATCH_FOR_SETUP = {
+    'coil': ('is coiling',
+             'squeezed tight, barely moving, before it breaks up'),
+    'mover': ('is already moving up',
+              'momentum is carrying it higher'),
+    'accum': ('is setting up',
+              'volume is building while the price stays quiet'),
+    'swing': ('is a 7-day swing',
+              'it has a week to reach the target, not hours'),
+    'stock': ('is a stock swing',
+              'stocks move slower than crypto, so this plan gives it 7 days'),
+    'commodity': ('is a commodity swing',
+                  'commodities move slower than crypto, so this plan gives it 7 days'),
+}
+
+
+def _fmt_price(p):
+    """Short human price for watch_for strings: $665, $11.42, $0.05358."""
+    try:
+        p = float(p)
+    except (TypeError, ValueError):
+        return str(p)
+    if p >= 100:
+        return f'${p:,.2f}'
+    if p >= 1:
+        return f'${p:.4f}'.rstrip('0').rstrip('.')
+    if p >= 0.01:
+        return f'${p:.6f}'.rstrip('0').rstrip('.')
+    return f'${p:.8f}'.rstrip('0').rstrip('.')
+
+
+def _watch_for_text(asset, kind, entry, target, stop, direction='LONG'):
+    """Plain-English watch_for for one plan. 2-3 short sentences:
+    the setup, the three levels, what confirms the move, what kills it."""
+    name = asset or 'This trade'
+    verb, why = _WATCH_FOR_SETUP.get(
+        kind, ('is setting up', 'the setup is forming'))
+    e, t, s = _fmt_price(entry), _fmt_price(target), _fmt_price(stop)
+    kill = kind if kind in ('coil', 'mover', 'accum', 'swing') else 'setup'
+    if (direction or 'LONG').upper() == 'SHORT':
+        return (f"{name} {verb} at {e} — {why}. "
+                f"Sell at {e}, buy it back at {t}, stop at {s}. "
+                f"If it falls below {t} it is still weak; "
+                f"if it climbs above {s} the {kill} is dead.")
+    return (f"{name} {verb} at {e} — {why}. "
+            f"Buy at {e}, sell at {t}, stop at {s}. "
+            f"If it holds above {t} it is still strong; "
+            f"if it drops below {s} the {kill} is dead.")
 
 # --- Runner / stretch target (Nic 2026-10-29: HYPE printed its +1.6% target
 # then ran to +6% — "a little quick on the sell"). When hourly momentum is
@@ -496,7 +569,7 @@ def resolve_plan_price(asset, cg_price, cb_prices):
 
 def build_mover_plan(price, vol, chg_1h=None, chg_24h=None, rsi=None,
                      funding_score=None, funding_ann_pct=None,
-                     oi_score=None, oi_chg_1h_pct=None):
+                     oi_score=None, oi_chg_1h_pct=None, asset=None):
     """LONG trade plan for an UP mover: stop = entry x (1 - vol x 0.6),
     target = entry x (1 + vol x 2.4) — 4:1 reward:risk (Nic 2026-11-10:
     2:1 was too low). Volatility comes from the markets payload's sparkline
@@ -540,8 +613,13 @@ def build_mover_plan(price, vol, chg_1h=None, chg_24h=None, rsi=None,
     if oi_score is not None: _strength += max(-0.10, min(0.10, oi_score * 0.10))
     _strength = max(0.0, min(1.0, _strength))
     _target_mult = round(max(1.2, min(3.2, 1.2 + _strength * 2.0)), 2)
+    # Minimum target floor (Nic 2026-12-06): the target is at least 10%
+    # above the entry — $25 on a $250 position. The stop is NOT widened
+    # to match (same stop + bigger target = better reward:risk).
+    _target_pct = max(vol * _target_mult, MIN_TARGET_PCT)
+    _floored = _target_pct > vol * _target_mult
     stop = entry * (1 - vol / 100 * 0.6)
-    target = entry * (1 + vol / 100 * _target_mult)
+    target = entry * (1 + _target_pct / 100)
     gate, order_type, order_note = _apply_net_gate(
         entry, target, stop, 'LONG', current_price=price)
     if gate is None:
@@ -562,9 +640,10 @@ def build_mover_plan(price, vol, chg_1h=None, chg_24h=None, rsi=None,
         'order_type': order_type,
         'order_note': order_note,
         'net_return_pct': round(gate['net_return'] * 100, 2),
-        'info_rr': round(_target_mult / 0.6, 2),
+        'info_rr': round(_target_pct / (vol * 0.6), 2),
         'expected_value_pct': round(0.60 * abs(target - entry) / entry * 100 - 0.40 * abs(entry - stop) / entry * 100, 2),
-        'plan_basis': f'adaptive tape strength {_strength:.2f} (1h {chg_1h}, 24h {chg_24h}, RSI {rsi})',
+        'plan_basis': f'adaptive tape strength {_strength:.2f} (1h {chg_1h}, 24h {chg_24h}, RSI {rsi})' + (' — target floored at 10% minimum ($25 on $250)' if _floored else ''),
+        'watch_for': _watch_for_text(asset, 'mover', entry_r, target_r, stop_r),
     }
     # Runner: only when the tape supports reaching higher.
     momentum_ok = (chg_1h is not None and chg_1h >= STRETCH_1H_PCT
@@ -606,7 +685,7 @@ def build_mover_plan(price, vol, chg_1h=None, chg_24h=None, rsi=None,
         plan['stretch_note'] = "; ".join(blocks)
     return plan
 
-def build_accum_plan(price, vol, range_high=None):
+def build_accum_plan(price, vol, range_high=None, asset=None):
     """Trigger plan for a setting-up (accumulation) entry — the levels a
     resting limit buy needs BEFORE the move starts (Nic 2026-10-21: "I
     need to be before the jump up"). Same hourly-vol machinery as mover
@@ -637,7 +716,11 @@ def build_accum_plan(price, vol, range_high=None):
     _trigger_gap = abs(trigger - price) / price * 100 if price else 0
     _strength = max(0.0, min(1.0, 0.45 + min(0.25, vol / 4 * 0.25) + (0.15 if _trigger_gap <= 2 else 0)))
     _target_mult = round(max(1.2, min(3.2, 1.2 + _strength * 2.0)), 2)
-    target = trigger * (1 + vol / 100 * _target_mult)
+    # Minimum target floor (Nic 2026-12-06): the target is at least 10%
+    # above the trigger — $25 on a $250 position. Stop unchanged.
+    _target_pct = max(vol * _target_mult, MIN_TARGET_PCT)
+    _floored = _target_pct > vol * _target_mult
+    target = trigger * (1 + _target_pct / 100)
     stop = trigger * (1 - vol / 100 * 0.6)
     gate, order_type, order_note = _apply_net_gate(
         trigger, target, stop, 'LONG', current_price=price)
@@ -659,12 +742,13 @@ def build_accum_plan(price, vol, range_high=None):
         'order_type': order_type,
         'order_note': order_note,
         'net_return_pct': round(gate['net_return'] * 100, 2),
-        'info_rr': round(_target_mult / 0.6, 2),
+        'info_rr': round(_target_pct / (vol * 0.6), 2),
         'expected_value_pct': round(0.55 * abs(target - trigger) / trigger * 100 - 0.45 * abs(trigger - stop) / trigger * 100, 2),
-        'plan_basis': f'adaptive setup strength {_strength:.2f}',
+        'plan_basis': f'adaptive setup strength {_strength:.2f}' + (' — target floored at 10% minimum ($25 on $250)' if _floored else ''),
+        'watch_for': _watch_for_text(asset, 'accum', trigger_r, target_r, stop_r),
     }
 
-def build_coil_plan(price, vol):
+def build_coil_plan(price, vol, asset=None):
     """Immediate-entry plan for a coiled (pre-move) setup — the levels a
     buy needs BEFORE the move starts (Nic 2026-12-06: "notify me before
     it happens"). Entry is the CURRENT price — buy the squeeze now —
@@ -695,7 +779,13 @@ def build_coil_plan(price, vol):
         _record_gate_rejection('FEE_FLOOR_GROSS')
         return None
     entry = price
-    target = entry * (1 + vol / 100 * 4.0)
+    # Minimum target floor (Nic 2026-12-06): the target is at least 10%
+    # above the entry — $25 on a $250 position. The stop stays a full
+    # hourly std (1.0x) and the target stays 4.0x when vol earns it —
+    # the Dec 6 fix is untouched; the floor only lifts a small target.
+    _target_pct = max(vol * 4.0, MIN_TARGET_PCT)
+    _floored = _target_pct > vol * 4.0
+    target = entry * (1 + _target_pct / 100)
     stop = entry * (1 - vol / 100 * 1.0)
     gate, order_type, order_note = _apply_net_gate(
         entry, target, stop, 'LONG', current_price=price)
@@ -716,9 +806,81 @@ def build_coil_plan(price, vol):
         'order_type': order_type,
         'order_note': order_note,
         'net_return_pct': round(gate['net_return'] * 100, 2),
-        'info_rr': 4.0,
+        'info_rr': round(_target_pct / (vol * 1.0), 2),
         'expected_value_pct': round(0.55 * abs(target - entry) / entry * 100 - 0.45 * abs(entry - stop) / entry * 100, 2),
-        'plan_basis': 'coil entry at spot, fixed 4:1 (4.0x / 1.0x hourly vol) — stop is a full hourly std, outside routine noise (Nic 2026-12-06)',
+        'plan_basis': 'coil entry at spot, fixed 4:1 (4.0x / 1.0x hourly vol) — stop is a full hourly std, outside routine noise (Nic 2026-12-06)' + (' — target floored at 10% minimum ($25 on $250)' if _floored else ''),
+        'watch_for': _watch_for_text(asset, 'coil', entry_r, target_r, stop_r),
+    }
+
+def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
+                      exit_days=7, price_source='yahoo', basis_note=''):
+    """Build a plan dict from a signal's thesis levels (stock/commodity
+    tracks, Nic 2026-12-06). The thesis already carries entry/stop/
+    take-profit from its own fee tier (stock shadow tier: commission-
+    free, 0.5% net floor); this only reframes it as a plan: a 7-day
+    swing horizon (stocks/commodities move slower than intraday crypto,
+    so the thesis target gets a week, not 2 hours), an optional
+    minimum-target floor, and a plain-English watch_for. Returns None
+    when the thesis has no usable levels or the (possibly floored)
+    target fails the shadow net gate. Never touches a buy gate."""
+    from datetime import timedelta
+    th = (sig or {}).get('thesis') or {}
+    try:
+        entry = float(th.get('entry') or 0)
+        tp = float(th.get('take_profit') or 0)
+        sl = float(th.get('stop_loss') or 0)
+    except (TypeError, ValueError):
+        return None
+    if not (entry > 0 and tp > 0 and sl > 0):
+        return None
+    direction = (th.get('direction')
+                 or (sig or {}).get('direction') or 'LONG').upper()
+    floored = False
+    if floor_pct:
+        pct = abs(tp - entry) / entry * 100
+        if pct < floor_pct:
+            floored = True
+            if direction == 'LONG':
+                tp = entry * (1 + floor_pct / 100)
+            else:
+                tp = entry * (1 - floor_pct / 100)
+    # Re-check the (possibly floored) target against the stock shadow
+    # fee tier — the same tier the thesis was built under. A floored
+    # target is bigger, so it still passes; this is a safety net, not a
+    # second gate. When the stock feed is unavailable, trust the
+    # thesis's own net figure instead of inventing a rejection.
+    if stock_feed is not None:
+        try:
+            passed, net_pct, _reason = stock_feed.stock_net_gate(
+                entry, tp, sl, direction)
+        except Exception:
+            passed, net_pct = True, th.get('net_return_pct') or 0.0
+        if not passed:
+            return None
+    else:
+        net_pct = th.get('net_return_pct') or 0.0
+    entry_r, tp_r, sl_r = _round_plan(entry, tp, sl)
+    exit_by = (datetime.now(timezone.utc)
+               + timedelta(days=exit_days)).strftime('%Y-%m-%d')
+    return {
+        'entry': entry_r,
+        'take_profit': tp_r,
+        'stop_loss': sl_r,
+        'exit_by': exit_by,
+        'horizon': horizon,
+        'expected_return_pct': round(abs(tp - entry) / entry * 100, 2),
+        'max_loss_pct': round(abs(entry - sl) / entry * 100, 2),
+        'order_type': th.get('order_type') or 'LIMIT',
+        'order_note': th.get('order_note')
+                      or 'Shadow — paper only, never a live order',
+        'net_return_pct': round(net_pct, 2),
+        'price_source': price_source,
+        'asset_type': asset_type,
+        'plan_basis': basis_note + (' — target floored at 10% minimum'
+                                    ' ($25 on $250)' if floored else ''),
+        'watch_for': _watch_for_text((sig or {}).get('asset'), asset_type,
+                                     entry_r, tp_r, sl_r,
+                                     direction=direction),
     }
 
 def _sig(v):
@@ -3688,6 +3850,88 @@ def main():
             stock_diag['skipped'] = 'market_closed'
             print('  Stock scan: skipped (market closed)')
 
+    # --- Stock plans (Nic 2026-12-06): a stock signal now carries a
+    # plan built from its thesis levels — same shape as the crypto
+    # plans, so the notifier can alert on it the same way. The thesis
+    # target is used as computed (stocks move slower, so a 10% target
+    # in 2 hours is unrealistic) but the horizon is extended to a
+    # 7-day swing so the target has time to be reached. Stock signals
+    # still NEVER join longs/shorts — they stay stock_longs /
+    # stock_shorts, and only LONG plans alert as trades. The stock
+    # shadow fee tier is unchanged.
+    for _s in stock_longs + stock_shorts:
+        _sp = _plan_from_thesis(
+            _s, 'stock', floor_pct=None, horizon='7-day swing',
+            exit_days=7, price_source='yahoo',
+            basis_note=('Stock shadow fee tier (commission-free, 0.5% net'
+                        ' floor); 7-day swing horizon — stocks move slower'
+                        ' than intraday crypto, so the thesis target gets'
+                        ' a week, not 2 hours; Yahoo data delayed ~15 min'))
+        if _sp is not None:
+            _s['plan'] = _sp
+
+    # --- Commodities track (Nic 2026-12-06): gold, silver, oil, gas,
+    # copper, platinum, wheat, corn via Yahoo Finance v8 chart futures
+    # tickers (keyless, same verified pattern as stock_feed). Futures
+    # trade nearly 24h, so there is no market-hours gate — but a symbol
+    # whose latest candle is >6h old is skipped (daily halt / weekend),
+    # so no signal is ever scored on stale data. Commodity signals
+    # NEVER join longs/shorts — the top 5 each way publish as
+    # commodity_longs / commodity_shorts, each carrying a plan built
+    # from its thesis levels with the 10% minimum target floor and a
+    # 7-day swing horizon. Fail-open throughout: a throttled Yahoo
+    # fetch just means fewer commodity signals that run.
+    commodity_longs, commodity_shorts = [], []
+    commodity_diag = {'scanned': 0, 'signals': 0, 'skipped': []}
+    if commodity_feed is not None:
+        try:
+            _cm_charts = {}
+            for _sym in commodity_feed.COMMODITY_UNIVERSE:
+                _cd = commodity_feed.fetch_commodity_candles(_sym)
+                if not _cd:
+                    commodity_diag['skipped'].append(_sym)
+                    continue
+                _age_h = (datetime.now(timezone.utc).timestamp()
+                          - _cd['closes'][-1][0] / 1000) / 3600
+                if _age_h > 6:
+                    commodity_diag['skipped'].append(_sym)
+                    continue
+                _cm_charts[_sym] = _cd
+            _cm_signals = []
+            for _sym, _cd in _cm_charts.items():
+                _closes = _cd['closes']
+                _vols = [v for _, v in _cd['volumes']]
+                _cm_sig = commodity_feed.scan_commodity_with(
+                    _sym, _closes, hourly_features, score_intraday,
+                    balance_score, volumes=_vols, closes_7d=_closes)
+                if _cm_sig:
+                    _cm_signals.append(_cm_sig)
+            _cm_signals.sort(key=lambda s: -abs(s['score']))
+            commodity_longs = [s for s in _cm_signals
+                               if s['direction'] == 'LONG'][:commodity_feed.COMMODITY_TOP_N]
+            commodity_shorts = [s for s in _cm_signals
+                                if s['direction'] == 'SHORT'][:commodity_feed.COMMODITY_TOP_N]
+            for _s in commodity_longs + commodity_shorts:
+                _cp = _plan_from_thesis(
+                    _s, 'commodity', floor_pct=MIN_TARGET_PCT,
+                    horizon='7-day swing', exit_days=7,
+                    price_source='yahoo',
+                    basis_note=('Commodity shadow fee tier (commission-free,'
+                                ' 0.5% net floor, same as stocks); 7-day'
+                                ' swing horizon — commodities move slower'
+                                ' than intraday crypto; Yahoo futures data'
+                                ' delayed ~15 min'))
+                if _cp is not None:
+                    _s['plan'] = _cp
+            commodity_diag['scanned'] = len(_cm_charts)
+            commodity_diag['signals'] = len(_cm_signals)
+            print(f"  Commodity scan: {commodity_diag['scanned']} symbols, "
+                  f"{len(commodity_longs)} commodity longs, "
+                  f"{len(commodity_shorts)} commodity shorts")
+        except Exception as _e:
+            commodity_diag['skipped'] = f'error: {_e}'
+            print(f'  Commodity scan: failed ({_e})')
+
     # --- Movers scan (two tiers) over the full top-1,000 universe ---
     # 🚀 MOVER: already moving — |1h| >= 5% or |24h| >= 10%, mcap >= $100M.
     # 👀 WATCH: early signs — |1h| >= 3% AND (volume surge OR fresh inflection).
@@ -3840,7 +4084,8 @@ def main():
                                      funding_score=fentry.get('score'),
                                      funding_ann_pct=fentry.get('ann_pct'),
                                      oi_score=(oflow or {}).get('score'),
-                                     oi_chg_1h_pct=(oflow or {}).get('oi_chg_1h_pct'))
+                                     oi_chg_1h_pct=(oflow or {}).get('oi_chg_1h_pct'),
+                                     asset=m.get('asset'))
         if m['plan'] is not None:
             m['plan']['price_source'] = _ps
         if fentry:
@@ -3901,7 +4146,8 @@ def main():
         _pp, _ps = resolve_plan_price(a.get('asset'), a['price'], cb_prices)
         a['plan'] = build_accum_plan(_pp,
                                      vol_by_id.get(c.get('id')) or median_vol,
-                                     c.get('high_24h'))
+                                     c.get('high_24h'),
+                                     asset=a.get('asset'))
         if a['plan'] is not None:
             a['plan']['price_source'] = _ps
         accum.append(a)
@@ -3942,7 +4188,8 @@ def main():
         co['coil'] = True
         _pp, _ps = resolve_plan_price(co.get('asset'), co['price'], cb_prices)
         co['plan'] = build_coil_plan(
-            _pp, vol_by_id.get(c.get('id')) or median_vol)
+            _pp, vol_by_id.get(c.get('id')) or median_vol,
+            asset=co.get('asset'))
         if co['plan'] is not None:
             co['plan']['price_source'] = _ps
         if co['plan'] is None:
@@ -4596,6 +4843,77 @@ def main():
           f"{pstats['open']} open, "
           f"{pstats['graded']} graded, paper P&L ${pstats['paper_pnl_total']:+.2f}")
 
+    # --- Options view (Nic 2026-12-06): every plan-bearing signal,
+    # ranked by dollar upside on a $250 max position, so Nic can SEE
+    # his investment options and decide. VIEW ONLY — nothing here moves
+    # money, and the $80,000 emergency fund (Ally money market, floor
+    # $80,000) is untouched. The $1,000 column is a hypothetical larger
+    # deployment for comparison only, NOT a suggestion to deploy $1,000.
+    def _option_from(asset, asset_type, plan):
+        if not plan:
+            return None
+        try:
+            entry = float(plan.get('entry') or 0)
+            tp = float(plan.get('take_profit') or 0)
+        except (TypeError, ValueError):
+            return None
+        if not (entry > 0 and tp > entry):
+            return None  # long-only view; shorts carry no upside here
+        return {
+            'asset': asset,
+            'asset_type': asset_type,
+            'entry': plan.get('entry'),
+            'take_profit': plan.get('take_profit'),
+            'stop_loss': plan.get('stop_loss'),
+            'horizon': plan.get('horizon'),
+            'expected_return_pct': plan.get('expected_return_pct'),
+            'dollar_upside_250': round((tp - entry) / entry * 250, 2),
+            'dollar_upside_1000': round((tp - entry) / entry * 1000, 2),
+            'watch_for': plan.get('watch_for'),
+        }
+    _options = []
+    for _co in coils:
+        _o = _option_from(_co.get('asset'), 'crypto', _co.get('plan'))
+        if _o:
+            _options.append(_o)
+    for _m in movers:
+        if _m.get('direction') != 'UP':
+            continue
+        _o = _option_from(_m.get('asset'), 'crypto', _m.get('plan'))
+        if _o:
+            _options.append(_o)
+    for _a in accum:
+        _o = _option_from(_a.get('asset'), 'crypto', _a.get('plan'))
+        if _o:
+            _options.append(_o)
+    for _s in stock_longs:
+        _o = _option_from(_s.get('asset'), 'stock', _s.get('plan'))
+        if _o:
+            _options.append(_o)
+    for _c in commodity_longs:
+        _o = _option_from(_c.get('asset'), 'commodity', _c.get('plan'))
+        if _o:
+            _options.append(_o)
+    # Swing options come from the swing engine's latest.json when it has
+    # run (its longs carry a plan only when they clear the BUY bar).
+    _swing_source = 'swing options come from the swing engine (data/latest.json)'
+    try:
+        with open(os.path.join(DATA_DIR, 'latest.json')) as _lf:
+            _latest = json.load(_lf)
+        for _p in (_latest.get('longs') or []):
+            _o = _option_from(_p.get('asset'), 'swing', _p.get('plan'))
+            if _o:
+                _options.append(_o)
+        _swing_source = 'swing longs read from data/latest.json'
+    except Exception:
+        pass
+    _options.sort(key=lambda o: -o['dollar_upside_250'])
+    options = _options[:10]
+    print(f'  Options view: {len(options)} options '
+          f'(top upside on $250: '
+          f'${options[0]["dollar_upside_250"]:.2f})' if options
+          else '  Options view: no plan-bearing signals this run')
+
     pub_now = datetime.now(timezone.utc).isoformat()
     out = {
         'generated': pub_now,
@@ -4696,6 +5014,23 @@ def main():
         # Stocks research track, Phase 2: the rotating tail-slice
         # offset for the next run.
         'stock_tail_state': stock_tail_state,
+        # Commodities track (Nic 2026-12-06, display-only): top
+        # commodity longs/shorts (Yahoo futures) and the run diagnostic.
+        'commodity_longs': commodity_longs,
+        'commodity_shorts': commodity_shorts,
+        'commodity_diag': commodity_diag,
+        # Options view (Nic 2026-12-06): every plan-bearing signal
+        # ranked by dollar upside on $250 — view only, Nic decides.
+        # The $80,000 emergency fund is untouched (floor $80,000).
+        'options': options,
+        'options_view': {
+            'note': ('Investment options only — the $80,000 emergency fund'
+                     ' is untouched (floor $80,000). These are what the'
+                     ' system would do IF Nic chose to deploy money;'
+                     ' Nic decides.'),
+            'as_of': pub_now,
+            'swing_source': _swing_source,
+        },
         # Circuit-breaker state (Trade Signal Gate v3.0): merge this
         # run's rejection events with the prior run's carried events,
         # prune, and stamp the computed breaker state — the alert
@@ -4718,7 +5053,9 @@ def main():
           f' (+{len(shadow_longs)} shadow longs, {len(shadow_shorts)} shadow shorts'
           f' from {shadow_coins_scanned} shadow coins'
           f' +{len(stock_longs)} stock longs, {len(stock_shorts)} stock shorts'
-          f' from {stock_symbols_scanned} stock symbols)')
+          f' from {stock_symbols_scanned} stock symbols'
+          f' +{len(commodity_longs)} commodity longs, {len(commodity_shorts)} commodity shorts'
+          f' +{len(options)} options)')
 
 if __name__ == '__main__':
     main()

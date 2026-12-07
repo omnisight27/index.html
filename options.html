@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Options | OmniSight</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css?v=20261204h" />
+</head>
+<body>
+  <div id="ticker-tape" class="ticker-tape"></div>
+  <div id="picks-tape" class="ticker-tape picks-tape"></div>
+  <header class="nav">
+    <div class="nav-brand">OmniSight</div>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav class="nav-menu">
+      <a href="index.html">Home</a>
+      <a href="picks.html">Picks</a>
+      <a href="options.html" class="active">Options</a>
+      <a href="alerts.html">Alerts</a>
+      <a href="portfolio.html">Portfolio</a>
+    </nav>
+  </header>
+
+  <main class="section">
+    <h2>Investment options — what the system would do</h2>
+    <p class="live-stamp" id="options-stamp">Loading today's options…</p>
+    <div class="card" style="max-width:760px;margin:12px 0 18px">
+      <p><strong>View only.</strong> The $80,000 emergency fund is untouched (floor $80,000). These are what the system would do <em>if</em> Nic chose to deploy money — Nic decides. Nothing here moves money, invests anything, or places a trade.</p>
+      <p>Ranked by dollar upside on a $250 position (the most one trade gets). The $1,000 column is a hypothetical larger deployment for comparison only — not a suggestion to deploy $1,000. Every option carries a target of at least 10% above entry ($25 on $250), a stop loss, and a plain-English explanation of what to watch for.</p>
+    </div>
+    <p class="live-stamp">Auto-refreshes every 5 minutes</p>
+
+    <div id="options-list"><p class="live-stamp">Loading options…</p></div>
+  </main>
+
+  <footer class="footer">
+    <p>© OmniSight — NexIntel AI Engine</p>
+  </footer>
+  <script src="data-stamp.js"></script>
+  <script src="nav.js"></script>
+  <script src="link-guard.js"></script>
+  <script src="config.js"></script>
+  <script src="auth.js?v=3"></script>
+  <script src="ticker-tape.js?v=20261204b"></script>
+  <script>
+  (function () {
+    'use strict';
+    function money(n) {
+      if (n === null || n === undefined || isNaN(n)) return '—';
+      return '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+    function price(n) {
+      if (n === null || n === undefined || isNaN(n)) return '—';
+      if (n >= 100) return '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      return '$' + Number(n).toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+    }
+    function esc(s) {
+      return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function render(data) {
+      var stamp = document.getElementById('options-stamp');
+      var list = document.getElementById('options-list');
+      var opts = (data && data.options) || [];
+      var note = (data && data.options_view && data.options_view.note) || '';
+      var asOf = (data && data.options_view && data.options_view.as_of) || data.generated || '';
+      stamp.textContent = asOf ? ('As of ' + asOf) : 'Options';
+      if (!opts.length) {
+        list.innerHTML = '<div class="card"><p>No plan-bearing signals this run — nothing cleared the bar, so there is nothing to show. Check back next run.</p></div>';
+        return;
+      }
+      var rows = opts.map(function (o, i) {
+        return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(o.asset) + '</strong></td>' +
+          '<td>' + esc(o.asset_type) + '</td>' +
+          '<td>' + price(o.entry) + '</td><td>' + price(o.take_profit) + '</td>' +
+          '<td>' + price(o.stop_loss) + '</td><td>' + esc(o.horizon) + '</td>' +
+          '<td>' + (o.expected_return_pct !== null && o.expected_return_pct !== undefined ? o.expected_return_pct + '%' : '—') + '</td>' +
+          '<td><strong>' + money(o.dollar_upside_250) + '</strong></td>' +
+          '<td>' + money(o.dollar_upside_1000) + '</td></tr>' +
+          '<tr><td></td><td colspan="9" class="live-stamp">' + esc(o.watch_for || '') + '</td></tr>';
+      }).join('');
+      list.innerHTML =
+        '<div class="card"><p>' + esc(note) + '</p></div>' +
+        '<div style="overflow-x:auto"><table class="data-table"><thead><tr>' +
+        '<th>#</th><th>Asset</th><th>Type</th><th>Entry</th><th>Target</th><th>Stop</th>' +
+        '<th>Horizon</th><th>Return</th><th>Upside on $250</th><th>Upside on $1,000</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<p class="live-stamp">Paper only — no real-money trading. Targets are at least 10% above entry ($25 on $250).</p>';
+    }
+    function load() {
+      fetch('data/intraday.json', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(render)
+        .catch(function () {
+          document.getElementById('options-list').innerHTML =
+            '<div class="card"><p>Could not load options data. Try again in a few minutes.</p></div>';
+        });
+    }
+    load();
+    setInterval(load, 5 * 60 * 1000);
+  })();
+  </script>
+</body>
+</html>
