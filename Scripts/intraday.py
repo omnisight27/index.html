@@ -757,14 +757,34 @@ def build_coil_plan(price, vol, asset=None):
     never reached the trigger), so a coiled coin gets a plan it can
     actually act on at the moment it is flagged.
 
-    Same hourly-vol machinery as build_accum_plan, fixed 4:1 form:
-    target = entry x (1 + vol x 4.0), stop = entry x (1 - vol x 1.0),
-    exit +3h like mover/accum plans. The stop is a FULL hourly std
-    (1.0x), not 0.6x: the old 0.6x stop sat inside the normal noise —
-    a 0.6-std move — and got hit by routine moves (Dec 6, 2026:
-    RITUAL blew through its 0.6x stop in ~6 minutes, and WLFI/AR sat
-    <1% from theirs). A 1.0x stop is outside a single routine hourly
-    move; the target widens with it to 4.0x so the 4:1 ratio holds.
+    Stop gap (Nic 2026-12-06, Dec 6 fine-tune — "stop losses are the
+    biggest"): the stop is a FULL TWO hourly stds (2.0x), not 1.0x.
+    The old 1.0x stop sat inside the normal hourly wiggle — the p90
+    hourly range is ~1.5-2.0x the hourly RMS vol — so a moderately
+    volatile hour tagged it by noise (Dec 6: AR's 1.12% stop was hit
+    by a 1.7% hourly swing, then the coin recovered; WLFI's low came
+    within 0.17% of its stop). A 2.0x gap sits at/above the p90 range,
+    so a normal dip (downfall) does not catch it immediately. The
+    target stays 4.0x (floored at 10%) — the reward:risk narrows to
+    ~2:1 on the base leg, but the stop gets hit far less often and the
+    runner (below) captures the upside the base target used to leave
+    behind.
+
+    Take profit and let it run (Nic 2026-12-06, Dec 6 fine-tune):
+    the plan carries a runner — sell HALF at the base target, let the
+    other half run to runner_target (6.0x vol, floored at 15%) behind
+    a trailing stop (trail_gap_pct = 2.0x vol below the peak, only
+    moves up — you can see it on the rise). RITUAL hit its +20.7%
+    target and ran to +55%, but the old plan banked everything at the
+    target; the runner keeps half in the move. The Proof Book grades
+    the partial exit (see _proof_grade_setup_runner).
+
+    Let it ride (Nic 2026-12-06): exit +6h, not +3h. Compression
+    takes longer than 3h to resolve, and a position that is not
+    threatening its stop should not be cut short by the clock. The
+    grader extends a green riding position instead of force-selling
+    it at the window (same "ride the win" rule as the plain path).
+
     Fee-floor and net gates are identical (a plan that can't clear
     fees is never emitted). Because entry == spot, the net gate labels
     the order IMMEDIATE, not STOP_BUY — there is nothing to wait for.
@@ -781,19 +801,31 @@ def build_coil_plan(price, vol, asset=None):
     entry = price
     # Minimum target floor (Nic 2026-12-06): the target is at least 10%
     # above the entry — $25 on a $250 position. The stop stays a full
-    # hourly std (1.0x) and the target stays 4.0x when vol earns it —
-    # the Dec 6 fix is untouched; the floor only lifts a small target.
+    # TWO hourly stds (2.0x) and the target stays 4.0x when vol earns
+    # it — the Dec 6 fix is untouched; the floor only lifts a small
+    # target.
     _target_pct = max(vol * 4.0, MIN_TARGET_PCT)
     _floored = _target_pct > vol * 4.0
     target = entry * (1 + _target_pct / 100)
-    stop = entry * (1 - vol / 100 * 1.0)
+    # Stop gap: 2.0x hourly vol — outside the p90 hourly range, so a
+    # normal dip does not catch it immediately (Dec 6 fine-tune).
+    stop = entry * (1 - vol / 100 * 2.0)
+    # Runner: 6.0x vol, floored at 15% — meaningfully above the base
+    # target, so the half that rides has somewhere to go.
+    _runner_pct = max(vol * 6.0, 15.0)
+    runner = entry * (1 + _runner_pct / 100)
     gate, order_type, order_note = _apply_net_gate(
         entry, target, stop, 'LONG', current_price=price)
     if gate is None:
         # Net gate (binding): sub-2.8%-net or required-sell miss.
         return None
-    exit_time = datetime.now(timezone.utc) + timedelta(hours=3)
+    exit_time = datetime.now(timezone.utc) + timedelta(hours=6)
     entry_r, target_r, stop_r = _round_plan(entry, target, stop)
+    _, runner_r, _ = _round_plan(entry, runner, stop)
+    _wf = _watch_for_text(asset, 'coil', entry_r, target_r, stop_r)
+    _wf += (f" Sell half at {_fmt_price(target_r)}, let the rest run to "
+            f"{_fmt_price(runner_r)} — the stop trails up behind it, so a dip "
+            f"doesn't catch it on the way up.")
     return {
         'trigger_price': entry_r,  # entry IS the trigger — price is already there
         'entry': entry_r,
@@ -806,10 +838,16 @@ def build_coil_plan(price, vol, asset=None):
         'order_type': order_type,
         'order_note': order_note,
         'net_return_pct': round(gate['net_return'] * 100, 2),
-        'info_rr': round(_target_pct / (vol * 1.0), 2),
+        'info_rr': round(_target_pct / (vol * 2.0), 2),
         'expected_value_pct': round(0.55 * abs(target - entry) / entry * 100 - 0.45 * abs(entry - stop) / entry * 100, 2),
-        'plan_basis': 'coil entry at spot, fixed 4:1 (4.0x / 1.0x hourly vol) — stop is a full hourly std, outside routine noise (Nic 2026-12-06)' + (' — target floored at 10% minimum ($25 on $250)' if _floored else ''),
-        'watch_for': _watch_for_text(asset, 'coil', entry_r, target_r, stop_r),
+        'plan_basis': 'coil entry at spot, 4.0x target / 2.0x stop (hourly vol) — stop gap is two hourly stds, outside routine noise (Nic 2026-12-06 fine-tune)' + (' — target floored at 10% minimum ($25 on $250)' if _floored else ''),
+        'watch_for': _wf,
+        # Take profit and let it run: sell half at the base target,
+        # let the other half ride to the runner behind a trailing stop.
+        'runner_target': runner_r,
+        'runner_return_pct': round(abs(runner - entry) / entry * 100, 2),
+        'trail_gap_pct': round(vol * 2.0, 2),
+        'take_profit_pct': 50,
     }
 
 def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
@@ -1152,6 +1190,15 @@ def _proof_candidate(kind, asset, name, direction, plan, now, horizon_h,
     tags = tags or {}
     entry_out['band'] = tags.get('band') or 'na'
     entry_out['regime'] = tags.get('regime') or 'unknown'
+    if plan.get('runner_target'):
+        # Take profit and let it run (coil plans, Dec 6 fine-tune):
+        # the grader scores the partial exit (see
+        # _proof_grade_setup_runner). Plans without a runner (accum,
+        # mover) grade the old way — these fields are simply absent.
+        entry_out['runner_target'] = plan['runner_target']
+        entry_out['runner_return_pct'] = plan.get('runner_return_pct')
+        entry_out['trail_gap_pct'] = plan.get('trail_gap_pct')
+        entry_out['take_profit_pct'] = plan.get('take_profit_pct', 50)
     if extra:
         # Research-track fields only (pattern kinds). Plain dict merge
         # — never overwrites the core fields above (no shared keys).
@@ -1226,7 +1273,15 @@ def _proof_grade_setup(e, mkt, charts_by_sym, now, opened, cur):
     entered at the trigger; window end grades at the exit drift from
     the trigger. Once triggered, only observations at/after the
     trigger count — a pre-trigger dip can never grade as a stop-out
-    (the stop sits between spot and trigger by construction)."""
+    (the stop sits between spot and trigger by construction).
+
+    Coil entries carry a runner (take half at the base target, let the
+    rest run to the runner target behind a trailing stop — Dec 6
+    fine-tune). They grade in two phases (see
+    _proof_grade_setup_runner): the base-target touch banks half and
+    the remainder rides; the runner touch or the trailing stop closes
+    the second half. An accum setup (no runner) grades the old way
+    (full position at first touch)."""
     from datetime import timedelta
     tp, sl = e['take_profit'], e['stop_loss']
     trigger = e.get('trigger_price') or e['entry']
@@ -1243,6 +1298,11 @@ def _proof_grade_setup(e, mkt, charts_by_sym, now, opened, cur):
             if trig:
                 trig_ms = trig.timestamp() * 1000
                 pts = [pr for ts, pr in chart if ts >= trig_ms]
+        if e.get('riding') and e.get('trail_ts_ms'):
+            # Riding: only prices after the ride started count — a
+            # pre-target dip must never retro-trigger the trailing
+            # stop (same rule as the plain path's trail_ts_ms).
+            pts = [pr for ts, pr in chart if ts >= e['trail_ts_ms']]
     series = pts + ([cur] if cur else [])
     if not e.get('triggered'):
         if series:
@@ -1281,6 +1341,12 @@ def _proof_grade_setup(e, mkt, charts_by_sym, now, opened, cur):
             e['obs_hi'] = e['obs_lo'] = cur
             series = [cur]
     # Triggered: first touch of target / stop from the trigger onward.
+    # A coil entry carries a runner — it grades the partial exit
+    # (bank half at the base target, let the rest run), not the full
+    # position at first touch. See _proof_grade_setup_runner.
+    if e.get('runner_target'):
+        return _proof_grade_setup_runner(
+            e, series, pts, cur, now, opened, window_over, trigger)
     for p in series:
         if p >= tp:
             return 'won', e['expected_return_pct']
@@ -1301,6 +1367,138 @@ def _proof_grade_setup(e, mkt, charts_by_sym, now, opened, cur):
             return 'lost', -e['max_loss_pct']
     if window_over:
         last = series[-1] if series else (e.get('last_price') or trigger)
+        return 'expired', (last - trigger) / trigger * 100
+    return None, None
+
+
+def _proof_grade_setup_runner(e, series, pts, cur, now, opened,
+                              window_over, trigger):
+    """Two-phase partial-exit grading for a coil setup with a runner
+    (take profit and let it run — Nic 2026-12-06, Dec 6 fine-tune).
+    Returns (status, result_pct) or (None, None) to stay open.
+
+    Phase A — not riding: first touch of the base target banks
+    take_profit_pct (half) at the base target and the rest rides;
+    first touch of the initial stop loses the FULL position (nothing
+    banked yet). The ride state (riding / banked_pct / peak /
+    trail_ts_ms) is stamped on the entry so it persists across runs.
+
+    Phase B — riding: the banked half is locked. The remainder rides
+    to the runner target behind a trailing stop — the stop sits
+    trail_gap_pct below the highest price since the target and only
+    moves UP (you can see it on the rise). Runner touch wins the
+    second half at runner_return_pct; trailing-stop touch exits the
+    second half at the trailing stop; window close while riding exits
+    the second half at the last price (expired) — unless the riding
+    position is green, in which case the window extends +24h instead
+    of force-selling (let it ride — same "ride the win" rule as the
+    plain path, Nic 2026-10-30). The result is the blend:
+    bank_frac x banked + ride_frac x second-half outcome.
+
+    The riding phase only sees prices from the target touch onward —
+    a pre-target dip must never move the peak or retro-trigger the
+    trailing stop. When the entry flips to riding mid-series, the
+    loop continues from the touch onward; on later runs the caller
+    filters the chart to trail_ts_ms."""
+    from datetime import timedelta
+    tp = e['take_profit']
+    sl = e['stop_loss']
+    runner = e['runner_target']
+    runner_ret = e.get('runner_return_pct')
+    if runner_ret is None:
+        runner_ret = e['expected_return_pct']
+    trail_gap = e.get('trail_gap_pct')
+    if trail_gap is None:
+        trail_gap = e['max_loss_pct']
+    bank_frac = (e.get('take_profit_pct') or 50) / 100.0
+    ride_frac = 1.0 - bank_frac
+    entry = e['entry']
+    riding = bool(e.get('riding'))
+    banked = e.get('banked_pct')
+    peak = e.get('peak')
+    # Walk the series in time order. When Phase A flips to riding at
+    # the target touch, the loop continues from the touch onward, so
+    # only post-target prices feed the peak and the trailing stop.
+    for p in series:
+        if not riding:
+            if p >= tp:
+                riding = True
+                banked = e['expected_return_pct']
+                peak = tp
+                e['riding'] = True
+                e['banked_pct'] = banked
+                e['peak'] = peak
+                e['trail_ts_ms'] = now.timestamp() * 1000
+                # Restart the extremes so pre-target dips can never
+                # grade the ride (same rule as the trigger flip).
+                e['obs_hi'] = e['obs_lo'] = None
+                continue
+            if p <= sl:
+                return 'lost', -e['max_loss_pct']
+            continue
+        # Riding: the peak only moves up; the trailing stop trails it.
+        if peak is None or p > peak:
+            peak = p
+            e['peak'] = peak
+        trail_stop = peak * (1 - trail_gap / 100.0)
+        if p >= runner:
+            total = bank_frac * banked + ride_frac * runner_ret
+            return 'won', total
+        if p <= trail_stop:
+            trail_result = (trail_stop - entry) / entry * 100
+            total = bank_frac * banked + ride_frac * trail_result
+            return ('won' if total >= 0 else 'lost'), total
+    # No touch in the chart series. Chart-less: extremes observed
+    # since the trigger (or since the ride started — the extremes were
+    # reset at the flip), same trust rules as the main grader.
+    if not pts and cur:
+        hi = max(e.get('obs_hi') or cur, cur)
+        lo = min(e.get('obs_lo') or cur, cur)
+        e['obs_hi'], e['obs_lo'] = hi, lo
+        if not riding:
+            if hi >= tp and lo <= sl:
+                return 'lost', -e['max_loss_pct']
+            if hi >= tp:
+                riding = True
+                banked = e['expected_return_pct']
+                e['riding'] = True
+                e['banked_pct'] = banked
+                e['trail_ts_ms'] = now.timestamp() * 1000
+                e['obs_hi'] = e['obs_lo'] = None
+                # The current price is the only provably post-target
+                # observation — the peak starts there.
+                peak = max(tp, cur)
+                e['peak'] = peak
+            elif lo <= sl:
+                return 'lost', -e['max_loss_pct']
+        if riding:
+            if peak is None or cur > peak:
+                peak = cur
+                e['peak'] = peak
+            trail_stop = peak * (1 - trail_gap / 100.0)
+            if hi >= runner:
+                total = bank_frac * banked + ride_frac * runner_ret
+                return 'won', total
+            if lo <= trail_stop:
+                trail_result = (trail_stop - entry) / entry * 100
+                total = bank_frac * banked + ride_frac * trail_result
+                return ('won' if total >= 0 else 'lost'), total
+    if window_over:
+        last = series[-1] if series else (e.get('last_price') or trigger)
+        if riding:
+            # Let it ride: a green riding position is NOT force-sold
+            # at the window — the trailing stop already guards the
+            # riding half, so extend the window +24h and keep riding.
+            # Flat/red still exits at the drift.
+            if last > entry * 1.002:
+                e['exit_by'] = (now + timedelta(hours=24)).isoformat()
+                e['trail_note'] = (
+                    f"riding green at exit ({last}) — stop trails "
+                    f"behind the peak, +24h window")
+                return None, None
+            drift = (last - entry) / entry * 100
+            total = bank_frac * banked + ride_frac * drift
+            return 'expired', total
         return 'expired', (last - trigger) / trigger * 100
     return None, None
 
@@ -4697,9 +4895,11 @@ def main():
         # mover. variable='coil' keeps the coil row distinct from the
         # same asset's accum trigger setup (dedup is on
         # asset+kind+horizon+variable). No plan -> no candidate.
+        # Horizon 6h (Dec 6 fine-tune — let it ride): the coil plan
+        # exits at +6h, so the book window matches it.
         proof_cands.append(_proof_candidate(
             'setup', co['asset'], co.get('name'), 'LONG',
-            co.get('plan'), proof_now, 3,
+            co.get('plan'), proof_now, 6,
             tags={'band': 'na', 'regime': regime_tag},
             gate_src={'tradable': co.get('tradable'),
                       'news_flag': co.get('news_flag'),

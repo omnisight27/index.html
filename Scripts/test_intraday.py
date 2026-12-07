@@ -502,9 +502,13 @@ def test_coil_plan_entry_is_spot_not_a_breakout_trigger():
     # Nic 2026-12-06: the accum trigger sits above spot and mostly never
     # fires — a coiled coin gets an entry at the CURRENT price, buy the
     # squeeze now. The net gate therefore labels it IMMEDIATE, and the
-    # fixed 4:1 form holds (4.0x / 1.0x of hourly vol) — the stop is a
-    # full hourly std, outside routine noise (the old 0.6x stop got hit
-    # by ordinary moves: RITUAL blew through it in ~6 minutes).
+    # form is 4.0x target / 2.0x stop of hourly vol — the stop gap is
+    # TWO hourly stds, outside the p90 hourly range, so a normal dip
+    # does not catch it immediately (Dec 6 fine-tune: the old 1.0x stop
+    # sat inside routine noise — AR's 1.12% stop was tagged by a 1.7%
+    # hourly swing, then the coin recovered). The plan also carries a
+    # runner (sell half at the base target, let the rest run to the
+    # runner behind a trailing stop) and exits at +6h (let it ride).
     plan = intraday.build_coil_plan(0.0965, 4.0)
     assert plan is not None
     assert plan['entry'] == intraday.round_price(0.0965)
@@ -513,8 +517,15 @@ def test_coil_plan_entry_is_spot_not_a_breakout_trigger():
     assert plan['order_type'] == 'IMMEDIATE'
     assert plan['horizon'] == 'pre-move coil'
     assert plan['expected_return_pct'] == round(4.0 * 4.0, 2)
-    assert plan['max_loss_pct'] == round(4.0 * 1.0, 2)
+    assert plan['max_loss_pct'] == round(4.0 * 2.0, 2)
     assert plan['exit_by'].endswith('UTC')
+    # Runner: strictly above the base target, half banked at the target,
+    # trail gap is the same 2.0x vol as the initial stop.
+    assert plan['runner_target'] > plan['take_profit']
+    assert plan['runner_return_pct'] == round(4.0 * 6.0, 2)
+    assert plan['trail_gap_pct'] == round(4.0 * 2.0, 2)
+    assert plan['take_profit_pct'] == 50
+    assert 'Sell half at' in plan['watch_for']
 
 
 def test_coil_plan_none_without_vol_or_below_fee_floor():
@@ -665,6 +676,10 @@ def test_coil_setup_recorded_distinct_from_accum_setup():
     # asset's accum trigger setup (dedup is asset+kind+horizon+
     # variable), and its trigger is already met at entry (price is
     # there), so the grader scores target/stop first-touch from entry.
+    # Dec 6 fine-tune: the coil grades the partial exit — the base
+    # target touch banks half and the rest rides to the runner; the
+    # entry only closes as a win when the runner (or the trailing
+    # stop) completes the ride. Horizon 6h (let it ride).
     coil_plan = intraday.build_coil_plan(100.0, 4.0)
     accum_plan = intraday.build_accum_plan(100.0, 4.0, range_high=102.0)
     assert coil_plan is not None and accum_plan is not None
@@ -673,26 +688,139 @@ def test_coil_setup_recorded_distinct_from_accum_setup():
         'setup', 'COIL', 'Coil Coin', 'LONG', dict(accum_plan), BASE, 3,
         tags=tags)
     coil_cand = intraday._proof_candidate(
-        'setup', 'COIL', 'Coil Coin', 'LONG', dict(coil_plan), BASE, 3,
+        'setup', 'COIL', 'Coil Coin', 'LONG', dict(coil_plan), BASE, 6,
         tags=tags, extra={'variable': 'coil'})
     assert accum_cand is not None and coil_cand is not None
     assert coil_cand['kind'] == 'setup'
     assert coil_cand['variable'] == 'coil'
     assert coil_cand['trigger_price'] == coil_cand['entry']
     assert coil_cand['status'] == 'open'
+    assert coil_cand['runner_target'] == 124.0
+    assert coil_cand['trail_gap_pct'] == 8.0
     rec = []
     n = intraday.proof_record_new(rec, [accum_cand, coil_cand], BASE)
     assert n == 2  # both recorded — the coil row is distinct
     assert len(rec) == 2
-    # The coil entry grades as a win when the target is touched first:
-    # price starts at the trigger, so it is triggered at open.
+    # The base target touch (117 >= 116) banks half and starts the
+    # ride — the entry stays open, it does not close as a win yet.
     coil_e = [e for e in rec if e.get('variable') == 'coil'][0]
     charts = {'COIL': chart_from(BASE, [(0.5, 100.0), (1, 105.0), (2, 117.0)])}
     mkt = {'COIL': {'price': 117.0, 'high_24h': 117.0, 'low_24h': 100.0}}
     intraday.proof_grade(rec, mkt, charts, BASE + _dt.timedelta(hours=2))
     assert coil_e['triggered'] is True
+    assert coil_e['riding'] is True
+    assert coil_e['banked_pct'] == 16.0
+    assert coil_e['status'] == 'open'
+    # The runner touch (125 >= 124) completes the ride: half banked
+    # at +16%, half at the +24% runner — blended +20%.
+    charts2 = {'COIL': chart_from(BASE, [(3, 125.0)])}
+    mkt2 = {'COIL': {'price': 125.0, 'high_24h': 125.0, 'low_24h': 100.0}}
+    intraday.proof_grade(rec, mkt2, charts2, BASE + _dt.timedelta(hours=3))
     assert coil_e['status'] == 'won'
-    assert coil_e['result_pct'] == 16.0
+    assert coil_e['result_pct'] == 20.0
+
+
+# ----------------- Dec 6 2026 fine-tune: stops are the biggest problem
+# (Nic: "stop losses are the biggest") + take profit and let it run +
+# let it ride. The 10 PM paper test showed: AR's 1.12% stop was tagged
+# by a 1.7% hourly swing (noise, then the coin recovered); RITUAL hit
+# its +20.7% target and ran to +55% but the plan banked everything at
+# the target; 4 of 6 coils never moved in 3h (the clock is too short).
+
+def _coil_entry(price, vol, asset='COIL', horizon_h=6):
+    plan = intraday.build_coil_plan(price, vol, asset=asset)
+    assert plan is not None
+    e = intraday._proof_candidate(
+        'setup', asset, asset, 'LONG', dict(plan), BASE, horizon_h,
+        tags={'band': 'na', 'regime': 'risk_off'},
+        extra={'variable': 'coil'})
+    assert e is not None
+    return e
+
+
+def test_coil_stop_gap_survives_a_normal_dip():
+    # AR, Dec 6 2026: the old 1.0x stop (1.12% below entry) was tagged
+    # by a 1.7% hourly swing, then AR recovered to ~$1.89 — a noise
+    # stop, not a breakdown. The new 2.0x stop sits below the dip, so
+    # the entry stays open and expires at the drift, never a loss.
+    e = _coil_entry(1.88, 1.2, asset='AR')
+    assert e['stop_loss'] == intraday.round_price(1.88 * 0.976)
+    rec = [e]
+    # Dip to 1.85813 (the Dec 6 low that tagged the old stop), recover.
+    charts = {'AR': chart_from(BASE, [(0.5, 1.88), (1, 1.85813), (2, 1.89)])}
+    mkt = {'AR': {'price': 1.89, 'high_24h': 1.8942, 'low_24h': 1.85813}}
+    intraday.proof_grade(rec, mkt, charts, BASE + _dt.timedelta(hours=3))
+    assert e['status'] == 'open'
+    # Window closes (6h exit + 2h grace) with AR near flat — expired
+    # at the drift, not a loss.
+    intraday.proof_grade(rec, mkt, charts, BASE + _dt.timedelta(hours=9))
+    assert e['status'] == 'expired'
+    assert e['result_pct'] == pytest.approx((1.89 - 1.88) / 1.88 * 100, abs=0.1)
+
+
+def test_coil_runner_blends_target_and_runner():
+    # RITUAL, Dec 6 2026: target hit at +20.7%, then ran to +55%.
+    # The old plan banked everything at the target. The new plan
+    # sells half at the target and lets half run to the +31.1% runner.
+    e = _coil_entry(0.05358, 5.18, asset='RITUAL')
+    rec = [e]
+    charts = {'RITUAL': chart_from(
+        BASE, [(1, 0.055), (2, 0.06479), (3, 0.071), (4, 0.08315)])}
+    mkt = {'RITUAL': {'price': 0.08315, 'high_24h': 0.08315,
+                      'low_24h': 0.05358}}
+    intraday.proof_grade(rec, mkt, charts, BASE + _dt.timedelta(hours=4))
+    assert e['status'] == 'won'
+    # Half at +20.72%, half at the +31.08% runner = +25.90%.
+    assert e['result_pct'] == pytest.approx(25.90, abs=0.05)
+    assert e['paper_pnl'] == pytest.approx(259.0, abs=0.5)
+
+
+def test_coil_trailing_stop_protects_the_ride():
+    # Target hit, price peaks, then falls back: the trailing stop
+    # (2.0x vol below the peak, only moves up — you can see it on the
+    # rise) catches the fall and locks most of the gain. The second
+    # half exits at the trailing stop, not at the entry.
+    e = _coil_entry(100.0, 4.0, asset='TRAIL')
+    rec = [e]
+    # 116 = target (bank half), 120 = peak (trail stop 110.4),
+    # 110 = trailing-stop touch.
+    charts = {'TRAIL': chart_from(
+        BASE, [(0.5, 100.0), (1, 116.0), (2, 120.0), (3, 110.0)])}
+    mkt = {'TRAIL': {'price': 110.0, 'high_24h': 120.0, 'low_24h': 100.0}}
+    intraday.proof_grade(rec, mkt, charts, BASE + _dt.timedelta(hours=3))
+    assert e['status'] == 'won'
+    # Half at +16%, half at the trailing stop (+10.4%) = +13.2%.
+    assert e['result_pct'] == pytest.approx(13.2, abs=0.05)
+
+
+def test_coil_initial_stop_first_is_a_full_loss():
+    # The stop is hit BEFORE the target — nothing was banked yet, so
+    # the full position loses the (wider) stop distance.
+    e = _coil_entry(100.0, 4.0, asset='STOP')
+    rec = [e]
+    charts = {'STOP': chart_from(
+        BASE, [(0.5, 100.0), (1, 93.0), (2, 91.0)])}
+    mkt = {'STOP': {'price': 91.0, 'high_24h': 100.0, 'low_24h': 91.0}}
+    intraday.proof_grade(rec, mkt, charts, BASE + _dt.timedelta(hours=2))
+    assert e['status'] == 'lost'
+    assert e['result_pct'] == -8.0
+
+
+def test_coil_green_riding_position_extends_at_window():
+    # Let it ride (Nic 2026-12-06): a riding position that is green
+    # at the window is NOT force-sold — the window extends +24h and
+    # the trailing stop guards it, like the plain path's ride-the-win.
+    e = _coil_entry(100.0, 4.0, asset='RIDE')
+    rec = [e]
+    charts = {'RIDE': chart_from(
+        BASE, [(0.5, 100.0), (1, 116.0), (3, 118.0), (5, 118.0)])}
+    mkt = {'RIDE': {'price': 118.0, 'high_24h': 118.0, 'low_24h': 100.0}}
+    intraday.proof_grade(rec, mkt, charts, BASE + _dt.timedelta(hours=9))
+    assert e['status'] == 'open'
+    assert e['riding'] is True
+    assert e['banked_pct'] == 16.0
+    # Exit extended a full day past the grading time.
+    assert _dt.datetime.fromisoformat(e['exit_by']) > BASE + _dt.timedelta(hours=9)
 
 
 def test_setup_pretrigger_dip_below_stop_is_not_a_loss():
@@ -1484,13 +1612,18 @@ def test_main_carries_breaker_state_end_to_end(monkeypatch, tmp_path):
 def test_min_target_floor_binds_on_low_vol_coil():
     # RITUAL shape: $0.05 coin, hourly vol 2% — old coil target was
     # 2% x 4.0 = 8% ($0.004/coin); new target is max(8%, 10%) = 10%
-    # ($0.005/coin, $25 on $250). Stop stays 1.0x vol (2%) — NOT widened.
+    # ($0.005/coin, $25 on $250). Stop is 2.0x vol (4%) — widened by
+    # the Dec 6 fine-tune so a normal dip does not catch it (the old
+    # 1.0x stop sat inside routine noise). Runner is floored at 15%.
     plan = intraday.build_coil_plan(0.05358, 2.0, asset='RITUAL')
     assert plan is not None
     assert plan['expected_return_pct'] == 10.0
-    assert plan['max_loss_pct'] == 2.0
+    assert plan['max_loss_pct'] == 4.0
     assert plan['take_profit'] == intraday.round_price(0.05358 * 1.10)
-    assert plan['stop_loss'] == intraday.round_price(0.05358 * 0.98)
+    assert plan['stop_loss'] == intraday.round_price(0.05358 * 0.96)
+    assert plan['runner_return_pct'] == 15.0
+    assert plan['runner_target'] == intraday.round_price(0.05358 * 1.15)
+    assert plan['trail_gap_pct'] == 4.0
     assert 'floored at 10% minimum' in plan['plan_basis']
 
 
@@ -1528,12 +1661,17 @@ def test_watch_for_on_all_three_builders():
 
 
 def test_watch_for_ritual_example_verbatim_shape():
+    # Dec 6 fine-tune: the stop is now 2.0x vol ($0.051437, not
+    # $0.052508) and the watch_for names the runner — sell half at
+    # the target, let the rest run, stop trails up behind it.
     plan = intraday.build_coil_plan(0.05358, 2.0, asset='RITUAL')
     assert plan['watch_for'] == (
         'RITUAL is coiling at $0.05358 — squeezed tight, barely moving, '
         'before it breaks up. Buy at $0.05358, sell at $0.058938, stop at '
-        '$0.052508. If it holds above $0.058938 it is still strong; if it '
-        'drops below $0.052508 the coil is dead.')
+        '$0.051437. If it holds above $0.058938 it is still strong; if it '
+        'drops below $0.051437 the coil is dead. Sell half at $0.058938, '
+        'let the rest run to $0.061617 — the stop trails up behind it, so '
+        'a dip doesn\'t catch it on the way up.')
 
 
 def _thesis_sig(asset, direction='LONG'):
