@@ -3,6 +3,13 @@
 // itself into data/intraday.json under `proof`. Plus a one-line summary
 // of the swing engine's scored picks from data/history.json.
 // Paper convention: every call is graded as if $1,000 rode it.
+//
+// Pattern-flood fix (Nic 2026-12-08): pattern calls (chart-shape
+// reads — BOS, OTE, FVG, ...) no longer ride in the main 100-entry
+// record. They grade in their own ledger (`proof.pattern_record`,
+// 2,000 cap) with their own scoreboard below; the main board holds
+// only the kinds that produce alerts and decisions, and the headline
+// stats exclude patterns.
 
 (function () {
   'use strict';
@@ -186,7 +193,7 @@
     }
 
     html += renderCells(st);
-    html += renderPatternScoreboard(st);
+    html += renderPatternScoreboard(st, proof);
     html += renderCycleScoreboard(st);
     html += renderCmiScoreboard(st);
     html += renderShadowScoreboard(st);
@@ -301,10 +308,17 @@
   // Pattern scoreboard (research track, Phase 2): per-pattern shadow
   // results — win rate, Wilson 95% lower bound, expectancy per $1,000
   // paper. The CI is shown, never gated; promotion is Nic's call.
-  function renderPatternScoreboard(st) {
+  // Pattern-flood fix (Nic 2026-12-08): patterns grade in their own
+  // ledger (`proof.pattern_record`), so this section also shows the
+  // most recent pattern calls from that ledger — the main board above
+  // no longer carries them.
+  function renderPatternScoreboard(st, proof) {
     var rows = ((st && st.pattern_scoreboard) || [])
       .filter(function (r) { return r.graded > 0; });
-    if (!rows.length) return '';
+    var prec = ((proof && proof.pattern_record) || [])
+      .filter(function (e) { return e && e.ts_open; })
+      .slice(0, 10);
+    if (!rows.length && !prec.length) return '';
     function cell(v, suffix) {
       if (v === null || v === undefined) return '—';
       return v + (suffix || '');
@@ -313,16 +327,31 @@
       if (v === null || v === undefined) return '—';
       return (v > 0 ? '+$' : '-$') + Math.abs(v).toFixed(2);
     }
-    var body = rows.map(function (r) {
-      return '<tr><td>' + esc(r.pattern) + '</td><td>' + esc(r.direction) +
-        '</td><td>' + esc(r.horizon) + '</td><td>' + r.graded + '</td><td>' +
-        cell(r.win_rate, '%') + '</td><td>' + cell(r.wilson_lower_95, '%') +
-        '</td><td>' + money(r.expectancy_per_1000) + '</td></tr>';
-    }).join('');
-    return '<details style="margin-top:16px;"><summary><strong>Pattern scoreboard (research)</strong> — shadow-graded pattern calls, 6h/24h horizons, $1,000 paper each</summary>' +
-      '<p>Wilson 95% lower bound is shown, not gated — promotion is Nic\'s call. Expectancy is $ per $1,000 paper; the +$20 bar is a Phase 3 question.</p>' +
-      '<table class="report-table"><thead><tr><th>Pattern</th><th>Dir</th><th>Horizon</th><th>Graded</th><th>Win rate</th><th>Wilson 95% lower</th><th>Expectancy / $1k</th></tr></thead>' +
-      '<tbody>' + body + '</tbody></table></details>';
+    var html = '';
+    if (rows.length) {
+      var body = rows.map(function (r) {
+        return '<tr><td>' + esc(r.pattern) + '</td><td>' + esc(r.direction) +
+          '</td><td>' + esc(r.horizon) + '</td><td>' + r.graded + '</td><td>' +
+          cell(r.win_rate, '%') + '</td><td>' + cell(r.wilson_lower_95, '%') +
+          '</td><td>' + money(r.expectancy_per_1000) + '</td></tr>';
+      }).join('');
+      html += '<details style="margin-top:16px;"><summary><strong>Pattern scoreboard (research)</strong> — shadow-graded pattern calls, 6h/24h horizons, $1,000 paper each</summary>' +
+        '<p>Wilson 95% lower bound is shown, not gated — promotion is Nic\'s call. Expectancy is $ per $1,000 paper; the +$20 bar is a Phase 3 question.</p>' +
+        '<table class="report-table"><thead><tr><th>Pattern</th><th>Dir</th><th>Horizon</th><th>Graded</th><th>Win rate</th><th>Wilson 95% lower</th><th>Expectancy / $1k</th></tr></thead>' +
+        '<tbody>' + body + '</tbody></table></details>';
+    }
+    if (prec.length) {
+      var prow = prec.map(function (e) {
+        return '<tr><td>' + fmtWhen(e.ts_open) + '</td><td>' + callLabel(e) + '</td><td>' +
+          fmtPrice(e.entry) + '</td><td>' + fmtPrice(e.take_profit) + '</td><td>' +
+          fmtPrice(e.stop_loss) + '</td><td>' + resultCell(e) + '</td></tr>';
+      }).join('');
+      html += '<details style="margin-top:16px;"><summary><strong>Recent pattern calls (separate ledger)</strong> — the latest pattern entries, graded in their own ledger, not the main board above</summary>' +
+        '<table class="report-table"><thead><tr><th>When</th><th>Call</th>' +
+        '<th>Bought (paper) at</th><th>Target</th><th>Stop</th><th>Result</th></tr></thead>' +
+        '<tbody>' + prow + '</tbody></table></details>';
+    }
+    return html;
   }
 
   // Cycle scoreboard (research track, Phase 2): per-cycle-cell shadow

@@ -850,18 +850,21 @@ def build_coil_plan(price, vol, asset=None):
         'take_profit_pct': 50,
     }
 
-# Stock 7-day swing plan levels (Nic 2026-12-07): the stock thesis
-# levels are hourly-scaled (stop 0.8x / target 1.2x hourly vol) for
-# the 2h Proof Book grade, but the plan is a 7-day swing — hourly
-# levels sit inside a single day's normal move (CMG Dec 7: stop
-# -0.51%, target +0.77% vs daily vol 2.63% and p90 daily range 5.03%).
+# Stock 7-day swing plan levels (Nic 2026-12-07) and commodity 7-day
+# swing plan levels (Nic 2026-12-08): the thesis levels are
+# hourly-scaled (stop 0.8x / target 1.2x hourly vol) for the short
+# Proof Book grade, but the plan is a 7-day swing — hourly levels sit
+# inside a single day's normal move (CMG Dec 7: stop -0.51%, target
+# +0.77% vs daily vol 2.63% and p90 daily range 5.03%; commodities
+# Dec 8: first three graded outcomes all lost on ~0.25% stops).
 # The swing plan is therefore sized from DAILY volatility, same 2:1
 # construction as the Dec 6 coil fix (stop 2.0x vol / target 4.0x
 # vol, Dec 6 commit f7bfcc8) — the stop sits at/above the p90 daily
-# range, the target is a real 7-day swing. Only stocks rescale;
-# commodities keep their thesis levels plus the 10% floor.
+# range, the target is a real 7-day swing.
 STOCK_PLAN_STOP_DAILY_MULT = 2.0    # stock swing stop = 2.0x daily vol
 STOCK_PLAN_TARGET_DAILY_MULT = 4.0  # stock swing target = 4.0x daily vol
+COMMODITY_PLAN_STOP_DAILY_MULT = 2.0    # commodity swing stop = 2.0x daily vol
+COMMODITY_PLAN_TARGET_DAILY_MULT = 4.0  # commodity swing target = 4.0x daily vol
 
 
 def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
@@ -872,13 +875,13 @@ def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
     free, 0.5% net floor); this only reframes it as a plan: a 7-day
     swing horizon (stocks/commodities move slower than intraday crypto,
     so the thesis target gets a week, not 2 hours), an optional
-    minimum-target floor, and a plain-English watch_for. For stocks,
-    the plan's stop/target are sized from DAILY volatility (Nic
-    2026-12-07) when the signal carries one — the thesis levels are
-    hourly-scaled for the 2h grade and sit inside a day's normal move.
-    Returns None when the thesis has no usable levels or the
-    (possibly floored) target fails the shadow net gate. Never
-    touches a buy gate."""
+    minimum-target floor, and a plain-English watch_for. For stocks
+    (Nic 2026-12-07) and commodities (Nic 2026-12-08), the plan's
+    stop/target are sized from DAILY volatility when the signal
+    carries one — the thesis levels are hourly-scaled for the short
+    grade and sit inside a day's normal move. Returns None when the
+    thesis has no usable levels or the (possibly floored) target fails
+    the shadow net gate. Never touches a buy gate."""
     from datetime import timedelta
     th = (sig or {}).get('thesis') or {}
     try:
@@ -891,29 +894,34 @@ def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
         return None
     direction = (th.get('direction')
                  or (sig or {}).get('direction') or 'LONG').upper()
-    # Stock swing levels from daily vol (Nic 2026-12-07): when the
-    # signal carries a daily vol (stock_feed.scan_stock_with), the
-    # plan's stop/target are rebuilt from it — stop 2.0x daily vol,
-    # target 4.0x daily vol (2:1 reward:risk, same construction as the
-    # Dec 6 coil fix). The thesis itself is untouched, so the 2h stock
-    # ledger keeps grading the intraday signal. A stock signal without
-    # a daily vol keeps its thesis levels (backward compatible).
-    # Commodities never rescale here.
+    # Swing levels from daily vol (stocks Nic 2026-12-07, commodities
+    # Nic 2026-12-08): when the signal carries a daily vol, the plan's
+    # stop/target are rebuilt from it — stop 2.0x daily vol, target
+    # 4.0x daily vol (2:1 reward:risk, same construction as the Dec 6
+    # coil fix). The thesis itself is untouched, so the short-horizon
+    # ledger keeps grading the intraday signal. A signal without a
+    # daily vol keeps its thesis levels (backward compatible).
     rescaled = False
     dvol = None
-    if asset_type == 'stock':
+    if asset_type in ('stock', 'commodity'):
         try:
             dvol = float((sig or {}).get('daily_vol') or 0) or None
         except (TypeError, ValueError):
             dvol = None
         if dvol and dvol > 0:
             rescaled = True
-            if direction == 'LONG':
-                sl = entry * (1 - STOCK_PLAN_STOP_DAILY_MULT * dvol / 100)
-                tp = entry * (1 + STOCK_PLAN_TARGET_DAILY_MULT * dvol / 100)
+            if asset_type == 'stock':
+                _stop_mult = STOCK_PLAN_STOP_DAILY_MULT
+                _tgt_mult = STOCK_PLAN_TARGET_DAILY_MULT
             else:
-                sl = entry * (1 + STOCK_PLAN_STOP_DAILY_MULT * dvol / 100)
-                tp = entry * (1 - STOCK_PLAN_TARGET_DAILY_MULT * dvol / 100)
+                _stop_mult = COMMODITY_PLAN_STOP_DAILY_MULT
+                _tgt_mult = COMMODITY_PLAN_TARGET_DAILY_MULT
+            if direction == 'LONG':
+                sl = entry * (1 - _stop_mult * dvol / 100)
+                tp = entry * (1 + _tgt_mult * dvol / 100)
+            else:
+                sl = entry * (1 + _stop_mult * dvol / 100)
+                tp = entry * (1 - _tgt_mult * dvol / 100)
     floored = False
     if floor_pct:
         pct = abs(tp - entry) / entry * 100
@@ -946,9 +954,10 @@ def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
     if floored:
         _basis += ' — target floored at 10% minimum ($25 on $250)'
     if rescaled:
+        _when = '2026-12-07' if asset_type == 'stock' else '2026-12-08'
         _basis += (' — levels from daily volatility (stop 2.0x / target'
                    ' 4.0x daily vol), so the stop sits below a normal'
-                   " day's move, not inside hourly noise (Nic 2026-12-07)")
+                   f" day's move, not inside hourly noise (Nic {_when})")
     plan = {
         'entry': entry_r,
         'take_profit': tp_r,
@@ -1847,6 +1856,33 @@ def proof_roll_pattern_cumulative(cumulative, dropped):
     return out
 
 
+def proof_drop_pattern_cells(cumulative):
+    """Pattern-flood fix (Nic 2026-12-08): drop the 4-part kind cells
+    for pattern kinds from a main cumulative store. Pattern outcomes
+    live on in pattern_cumulative (3-part pattern cells), so no
+    history is lost — the main cumulative (and the headline stats
+    built on it) just stop carrying the pattern drag. Pure: returns
+    a new dict, inputs untouched."""
+    return {k: v for k, v in (cumulative or {}).items()
+            if str(k).split('|')[0] not in PATTERN_KINDS}
+
+
+def proof_split_pattern_ledger(prior_record, prior_pattern_record):
+    """Pattern-flood fix (Nic 2026-12-08): split pattern-kind entries
+    out of a prior main record into the pattern ledger. Returns
+    (main_record, pattern_record, n_migrated). Pattern entries that
+    rode in the main record before the split keep their full history
+    (status, grades, post-exit windows) — they just grade in the
+    pattern ledger from here on. Recency order is preserved in both
+    lists (newest-first). Pure: inputs are never mutated."""
+    migrated = [e for e in (prior_record or [])
+                if (e or {}).get('kind') in PATTERN_KINDS]
+    main_record = [e for e in (prior_record or [])
+                   if (e or {}).get('kind') not in PATTERN_KINDS]
+    pattern_record = migrated + list(prior_pattern_record or [])
+    return main_record, pattern_record, len(migrated)
+
+
 # --- Cycle research track, Phase 2 (shadow grading, spec §4) ---
 # A cycle candidate is a fixed-horizon, cost-aware paper bet: entry =
 # the asset's close on the observation day, direction per spec §1
@@ -2193,6 +2229,15 @@ STOCK_RECORD_CAP = 2000
 # also leaves room for the later NinjaTrader-fed ledger to sit beside
 # this Yahoo-fed one for a head-to-head comparison.
 COMMODITY_RECORD_CAP = 2000
+
+# Pattern research track, Phase 2 (Nic 2026-12-08, pattern-flood
+# fix): separate pattern ledger cap — same pattern as the commodity
+# ledger. Pattern calls fired every run and flooded the 100-entry
+# main ledger (66 of 100 open entries on Dec 8), dragging the
+# headline win rate / P&L with them; they grade in their own ledger
+# now, and the main record holds only the kinds that produce alerts
+# and decisions (signal, mover, setup/coil).
+PATTERN_RECORD_CAP = 2000
 
 
 # --- Shadow tail helpers (Phase 2, pure functions — no network) ---
@@ -3633,16 +3678,26 @@ def main():
             prior_cumulative = _prior.get('cumulative') or {}
     except Exception:
         pass
+    # Pattern-flood fix (Nic 2026-12-08): pattern outcomes rode in
+    # the main cumulative store as 4-part kind cells. They live on in
+    # pattern_cumulative (3-part pattern cells), so drop them here —
+    # from this run on, the main cumulative (and the headline stats
+    # built on it) cover only the main-record kinds. No history is
+    # lost: it stays in pattern_cumulative and the pattern ledger.
+    prior_cumulative = proof_drop_pattern_cells(prior_cumulative)
     # Price-action pattern track, Phase 1: OHLC history + per-pattern
     # cumulative counters ride in the feed the same way.
     prior_pattern_candles = {}
     prior_pattern_cumulative = {}
+    prior_pattern_record = []
     try:
         with open(os.path.join(DATA_DIR, 'intraday.json')) as f:
             _prior = json.load(f) or {}
             prior_pattern_candles = _prior.get('pattern_candles') or {}
             prior_pattern_cumulative = \
                 (_prior.get('proof') or {}).get('pattern_cumulative') or {}
+            prior_pattern_record = \
+                (_prior.get('proof') or {}).get('pattern_record') or []
     except Exception:
         pass
     # Cycle research track, Phase 1/2: daily BTC closes, the
@@ -4152,10 +4207,11 @@ def main():
     # whose latest candle is >6h old is skipped (daily halt / weekend),
     # so no signal is ever scored on stale data. Commodity signals
     # NEVER join longs/shorts — the top 5 each way publish as
-    # commodity_longs / commodity_shorts, each carrying a plan built
-    # from its thesis levels with the 10% minimum target floor and a
-    # 7-day swing horizon. Fail-open throughout: a throttled Yahoo
-    # fetch just means fewer commodity signals that run.
+    # commodity_longs / commodity_shorts, each carrying a plan sized
+    # from daily volatility (stop 2.0x / target 4.0x daily vol, Nic
+    # 2026-12-08) with the 10% minimum target floor and a 7-day swing
+    # horizon. Fail-open throughout: a throttled Yahoo fetch just
+    # means fewer commodity signals that run.
     commodity_longs, commodity_shorts = [], []
     commodity_diag = {'scanned': 0, 'signals': 0, 'skipped': []}
     if commodity_feed is not None:
@@ -4811,6 +4867,15 @@ def main():
     shadow_record = list(prior_shadow_record)
     stock_record = list(prior_stock_record)
     commodity_record = list(prior_commodity_record)
+    # Pattern-flood fix (Nic 2026-12-08): pattern entries that rode
+    # in the main record before the split move to the pattern ledger
+    # — history is preserved and grading continues there; the main
+    # record holds only signal/mover/setup kinds from here on.
+    proof, pattern_record, _n_migrated = proof_split_pattern_ledger(
+        proof, prior_pattern_record)
+    if _n_migrated:
+        print(f'  Proof book: migrated {_n_migrated} pattern entries '
+              f'to the separate pattern ledger')
     proof_now = datetime.now(timezone.utc)
     # Legacy entries predate the cell tags: backfill the regime from the
     # swing engine's own run history (data/history.json) — the regime in
@@ -4872,7 +4937,7 @@ def main():
                         f'?vs_currency=usd&days={_days}&interval=hourly')
         if ch and ch.get('prices'):
             charts_by_sym[_sym] = ch['prices']
-    for e in list(proof) + list(shadow_record):
+    for e in list(proof) + list(pattern_record) + list(shadow_record):
         # Open calls need a chart for grading; recently-exited calls
         # need one for the after-exit tracker (24h post-exit sampling).
         if e.get('status') != 'open' and \
@@ -4896,6 +4961,11 @@ def main():
         if ch and ch.get('prices'):
             charts_by_sym[sym] = ch['prices']
     proof_grade(proof, mkt_by_sym, charts_by_sym, proof_now)
+    # Pattern-flood fix: the pattern ledger grades on the same hourly
+    # path as before — same grader, same 6h/24h windows, just a
+    # separate ledger. Its chart fetches (days=2) joined the loop
+    # above, same as when patterns rode in the main record.
+    proof_grade(pattern_record, mkt_by_sym, charts_by_sym, proof_now)
     proof_grade(cycle_record, mkt_by_sym, charts_by_sym, proof_now)
     # CMI grading: the confluence exit trigger walks a CMI series
     # built from the shared pattern_candles store (fail-open: a
@@ -4962,6 +5032,10 @@ def main():
     proof_grade(commodity_record, mkt_by_sym, charts_by_sym, proof_now)
     n_pe_done = proof_track_post_exit(proof, mkt_by_sym, charts_by_sym,
                                       proof_now)
+    # Pattern-flood fix: pattern entries keep their after-exit
+    # tracking in their own ledger (same measurement, same windows).
+    n_pe_done += proof_track_post_exit(pattern_record, mkt_by_sym,
+                                       charts_by_sym, proof_now)
     if n_pe_done:
         print(f'  Proof book: {n_pe_done} after-exit window(s) completed')
     proof_cands = []
@@ -5013,13 +5087,25 @@ def main():
             extra={'variable': 'coil'}))
     # Pattern track, Phase 2 (shadow grading only): every firing
     # becomes 6h + 24h paper candidates. No gate, no alert, no
-    # confidence input — the book just gains rows.
+    # confidence input. Pattern-flood fix (Nic 2026-12-08): they
+    # record into the separate pattern ledger, never the main record
+    # — the main record holds only the kinds that produce alerts and
+    # decisions, and the headline stats no longer carry the pattern
+    # drag. The pattern ledger grades exactly as before, and its
+    # cumulative rolls from its own trim (same as the commodity
+    # ledger), so no pattern history is lost.
     n_pattern_cands = 0
+    n_pattern_added = 0
     if patterns:
         _pcands = proof_pattern_candidates(
             patterns, mkt_by_sym, name_by_sym, proof_now, regime_tag)
         n_pattern_cands = len(_pcands)
-        proof_cands.extend(_pcands)
+        n_pattern_added = proof_record_new(pattern_record, _pcands,
+                                           proof_now)
+    pattern_record, pattern_dropped = _proof_trim(
+        pattern_record, cap=PATTERN_RECORD_CAP)
+    pattern_cumulative = proof_roll_pattern_cumulative(
+        prior_pattern_cumulative, pattern_dropped)
     # Cycle track, Phase 2 (shadow grading only): one row per variable
     # per asset-day per horizon (24h + 7d). Bounded universe: BTC
     # first, then this run's card assets, capped at CYCLE_MAX_ASSETS
@@ -5072,8 +5158,6 @@ def main():
     n_added = proof_record_new(proof, proof_cands, proof_now)
     proof, dropped = _proof_trim(proof)
     cumulative = proof_roll_cumulative(prior_cumulative, dropped)
-    pattern_cumulative = proof_roll_pattern_cumulative(
-        prior_pattern_cumulative, dropped)
     # Shadow universe, Phase 1: the top shadow longs/shorts join the
     # book as kind='signal_shadow' — same +2h horizon and levels as
     # live signals, same band/regime tags, but a separate ledger and
@@ -5160,7 +5244,7 @@ def main():
     pstats['cells'] = proof_cells(proof, cumulative)
     pstats['flagged_cells'] = proof_flagged_cells(pstats['cells'])
     pstats['pattern_scoreboard'] = pattern_scoreboard(
-        proof, pattern_cumulative)
+        pattern_record, pattern_cumulative)
     pstats['cycle_scoreboard'] = cycle_scoreboard(
         cycle_record, cycle_cumulative)
     pstats['cmi_scoreboard'] = cmi_scoreboard(
@@ -5178,9 +5262,10 @@ def main():
     pstats['commodity_flagged_cells'] = proof_flagged_cells(
         pstats['commodity_scoreboard'])
     print(f"  Proof book: +{n_added} new calls "
-          f"({n_pattern_cands} pattern, {n_cycle_cands} cycle, "
+          f"({n_cycle_cands} cycle, "
           f"{n_cmi_cands} CMI, {n_shadow_added} shadow, "
           f"{n_stock_added} stock, {n_commodity_added} commodity), "
+          f"+{n_pattern_added} pattern (separate ledger), "
           f"{pstats['open']} open, "
           f"{pstats['graded']} graded, paper P&L ${pstats['paper_pnl_total']:+.2f}")
 
@@ -5323,6 +5408,7 @@ def main():
         'cmi_pulse': cmi_pulse,
         'cmi_diag': cmi_diag,
         'proof': {'record': proof, 'stats': pstats, 'cumulative': cumulative,
+                  'pattern_record': pattern_record,
                   'pattern_cumulative': pattern_cumulative,
                   'cycle_record': cycle_record,
                   'cycle_cumulative': cycle_cumulative,
