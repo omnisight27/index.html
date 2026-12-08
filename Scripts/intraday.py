@@ -2186,6 +2186,14 @@ SHADOW_RECORD_CAP = 2000            # separate shadow ledger cap
 # 100-entry main ledger).
 STOCK_RECORD_CAP = 2000
 
+# Commodities research track, Phase 1 (Nic 2026-12-07, NinjaTrader
+# build): separate commodity ledger cap — same pattern as the stock
+# ledger. Commodity plans are 7-day swings and grade over a week, so
+# they must not flood the 100-entry main ledger either; the 2,000 cap
+# also leaves room for the later NinjaTrader-fed ledger to sit beside
+# this Yahoo-fed one for a head-to-head comparison.
+COMMODITY_RECORD_CAP = 2000
+
 
 # --- Shadow tail helpers (Phase 2, pure functions — no network) ---
 _PEGGED_SYMBOLS = {'WBTC', 'WETH', 'STETH', 'WSTETH', 'RETH', 'CBETH',
@@ -3718,6 +3726,21 @@ def main():
                 (_prior.get('proof') or {}).get('stock_cumulative') or {}
     except Exception:
         pass
+    # Commodities research track, Phase 1 (Nic 2026-12-07): the
+    # separate commodity ledger + cumulative counters (same pattern as
+    # the stock ledger — commodity rows must not flood the 100-entry
+    # main ledger).
+    prior_commodity_record = []
+    prior_commodity_cumulative = {}
+    try:
+        with open(os.path.join(DATA_DIR, 'intraday.json')) as f:
+            _prior = json.load(f) or {}
+            prior_commodity_record = \
+                (_prior.get('proof') or {}).get('commodity_record') or []
+            prior_commodity_cumulative = \
+                (_prior.get('proof') or {}).get('commodity_cumulative') or {}
+    except Exception:
+        pass
     # Coins not tradable on major US exchanges (delisted / regulatory)
     BLOCKED = {'XMR',  # Monero — delisted from Coinbase
                # Stablecoins are cash, not trades — never pick or alert them (USDT incident 2026-10-23)
@@ -4153,6 +4176,11 @@ def main():
             for _sym, _cd in _cm_charts.items():
                 _closes = _cd['closes']
                 _vols = [v for _, v in _cd['volumes']]
+                # Keep the chart for grading (open commodity entries
+                # grade on this same hourly path — same pattern as the
+                # stock track above).
+                charts_by_sym[_sym] = _closes
+                mkt_by_sym[_sym] = {'price': _cd['last']}
                 _cm_sig = commodity_feed.scan_commodity_with(
                     _sym, _closes, hourly_features, score_intraday,
                     balance_score, volumes=_vols, closes_7d=_closes)
@@ -4782,6 +4810,7 @@ def main():
     cmi_record = list(prior_cmi_record)
     shadow_record = list(prior_shadow_record)
     stock_record = list(prior_stock_record)
+    commodity_record = list(prior_commodity_record)
     proof_now = datetime.now(timezone.utc)
     # Legacy entries predate the cell tags: backfill the regime from the
     # swing engine's own run history (data/history.json) — the regime in
@@ -4909,6 +4938,28 @@ def main():
                 charts_by_sym[_sym] = _cd['closes']
                 mkt_by_sym[_sym] = {'price': _cd['last']}
     proof_grade(stock_record, mkt_by_sym, charts_by_sym, proof_now)
+    # Commodities research track, Phase 1 (Nic 2026-12-07): grade the
+    # commodity ledger the same way (default since-entry path —
+    # 'commodity' is not a pattern/cycle/CMI kind, so it grades
+    # exactly like 'signal' and 'stock'). Charts come from Yahoo, not
+    # CoinGecko; the scan already stored this run's charts above, this
+    # fetch covers open entries whose symbols were not scanned (stale
+    # candle, failed fetch). The 7d range matches the 7-day swing
+    # horizon: an entry opened up to a week ago still has a full price
+    # path to grade against.
+    if commodity_feed is not None:
+        for e in list(commodity_record):
+            if e.get('status') != 'open' and \
+                    not _proof_post_exit_active(e, proof_now):
+                continue
+            _sym = e['asset']
+            if _sym in charts_by_sym:
+                continue
+            _cd = commodity_feed.fetch_commodity_candles(_sym)
+            if _cd and _cd.get('closes'):
+                charts_by_sym[_sym] = _cd['closes']
+                mkt_by_sym[_sym] = {'price': _cd['last']}
+    proof_grade(commodity_record, mkt_by_sym, charts_by_sym, proof_now)
     n_pe_done = proof_track_post_exit(proof, mkt_by_sym, charts_by_sym,
                                       proof_now)
     if n_pe_done:
@@ -5073,6 +5124,38 @@ def main():
         stock_record, cap=STOCK_RECORD_CAP)
     stock_cumulative = proof_roll_cumulative(
         prior_stock_cumulative, stock_dropped)
+    # Commodities research track, Phase 1 (Nic 2026-12-07): the top
+    # commodity longs/shorts join the book as kind='commodity' — the
+    # published 7-day swing plan (entry/target/stop from the plan, not
+    # the thesis: for commodities the plan IS the thesis levels plus
+    # the 10% floor, so the graded call is the call Nic reads), same
+    # band tags, but a separate ledger and scoreboard, so the commodity
+    # cells never mix with the live ones. Horizon 168h matches the
+    # plan's 7-day exit. Regime is 'unknown': the swing regime is
+    # crypto-based and is never guessed onto commodities.
+    # proof_flagged_cells runs over the commodity scoreboard too: a
+    # commodity cell at n>=20 with an extreme win rate is flagged for
+    # Nic's review (promotion candidate) — recommendation only, never
+    # an automatic promotion.
+    commodity_cands = []
+    for s in commodity_longs + commodity_shorts:
+        commodity_cands.append(_proof_candidate(
+            'commodity', s['asset'], s.get('name'), s.get('direction'),
+            s.get('plan'), proof_now, 168,
+            tags={'band': conf_band(s.get('confidence')),
+                  'regime': 'unknown'},
+            gate_src={'confidence': s.get('confidence'),
+                      # Commodities are futures: the crypto-venue
+                      # tradable check does not apply (same exemption
+                      # as the stock track) — never hand the gate a
+                      # bool tradable.
+                      'tradable': None}))
+    n_commodity_added = proof_record_new(
+        commodity_record, commodity_cands, proof_now)
+    commodity_record, commodity_dropped = _proof_trim(
+        commodity_record, cap=COMMODITY_RECORD_CAP)
+    commodity_cumulative = proof_roll_cumulative(
+        prior_commodity_cumulative, commodity_dropped)
     pstats = proof_stats(proof, cumulative)
     pstats['cells'] = proof_cells(proof, cumulative)
     pstats['flagged_cells'] = proof_flagged_cells(pstats['cells'])
@@ -5090,10 +5173,14 @@ def main():
         stock_record, stock_cumulative)
     pstats['stock_flagged_cells'] = proof_flagged_cells(
         pstats['stock_scoreboard'])
+    pstats['commodity_scoreboard'] = proof_cells(
+        commodity_record, commodity_cumulative)
+    pstats['commodity_flagged_cells'] = proof_flagged_cells(
+        pstats['commodity_scoreboard'])
     print(f"  Proof book: +{n_added} new calls "
           f"({n_pattern_cands} pattern, {n_cycle_cands} cycle, "
           f"{n_cmi_cands} CMI, {n_shadow_added} shadow, "
-          f"{n_stock_added} stock), "
+          f"{n_stock_added} stock, {n_commodity_added} commodity), "
           f"{pstats['open']} open, "
           f"{pstats['graded']} graded, paper P&L ${pstats['paper_pnl_total']:+.2f}")
 
@@ -5244,7 +5331,9 @@ def main():
                   'shadow_record': shadow_record,
                   'shadow_cumulative': shadow_cumulative,
                   'stock_record': stock_record,
-                  'stock_cumulative': stock_cumulative},
+                  'stock_cumulative': stock_cumulative,
+                  'commodity_record': commodity_record,
+                  'commodity_cumulative': commodity_cumulative},
         'coins_scanned': len(mkts),
         # Shadow universe expansion, Phase 1 (display-only): top shadow
         # longs/shorts and how many shadow coins actually got charts.

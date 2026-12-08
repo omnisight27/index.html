@@ -191,6 +191,7 @@
     html += renderCmiScoreboard(st);
     html += renderShadowScoreboard(st);
     html += renderStockScoreboard(st);
+    html += renderCommodityScoreboard(st);
 
     el.innerHTML = html;
   }
@@ -252,6 +253,41 @@
       '<th>Expired</th><th>Open</th><th>Graded</th><th>Win rate</th></tr></thead>' +
       '<tbody>' + body + '</tbody></table>';
     var flags = (st && st.stock_flagged_cells) || [];
+    if (flags.length) {
+      html += '<p>' + flags.map(function (f) {
+        return '⭐ Review candidate (' + (f.candidate === 'include' ? 'inclusion' : 'exclusion') +
+          '): ' + cellLabel(f) + ' — ' + f.win_rate + '% over ' + f.graded +
+          ' graded calls. Recommendation only — no alert rule changes on its own.';
+      }).join('<br>') + '</p>';
+    }
+    return html + '</details>';
+  }
+
+  // Commodities scoreboard (research track, Phase 1, Nic 2026-12-07
+  // — NinjaTrader build): per-cell commodity results — the published
+  // 7-day swing plans (gold, silver, WTI, Brent, natural gas, copper,
+  // platinum, wheat, corn; Yahoo 1h), graded in a separate ledger,
+  // never alerted. A flagged cell (n >= 20, extreme win rate) is a
+  // promotion candidate for Nic's review — recommendation only, never
+  // automatic. This is the baseline ledger the later NinjaTrader-fed
+  // ledger will be compared against, head to head.
+  function renderCommodityScoreboard(st) {
+    var rows = ((st && st.commodity_scoreboard) || [])
+      .filter(function (c) { return c.graded > 0 || c.open > 0; });
+    if (!rows.length) return '';
+    var body = rows.map(function (c) {
+      return '<tr><td>' + cellLabel(c) + '</td><td>' + c.wins + '</td><td>' +
+        c.losses + '</td><td>' + c.expired + '</td><td>' + c.open + '</td><td>' +
+        c.graded + '</td><td>' +
+        (c.win_rate === null || c.win_rate === undefined ? '—' : c.win_rate + '%') +
+        '</td></tr>';
+    }).join('');
+    var html = '<details style="margin-top:16px;"><summary><strong>Commodities scoreboard (research)</strong> — shadow-graded commodity swing plans (9 Yahoo futures: gold, silver, WTI, Brent, natural gas, copper, platinum, wheat, corn; 7-day horizon), $1,000 paper each</summary>' +
+      '<p>Top commodity longs/shorts each run, graded like live signals but never alerted. Plans use the stock shadow fee tier (commission-free, 0.5% net floor) with a 10% minimum target. A cell with n &gt;= 20 at an extreme win rate is flagged below as a promotion candidate for Nic\'s review.</p>' +
+      '<table class="report-table"><thead><tr><th>Scenario</th><th>Won</th><th>Lost</th>' +
+      '<th>Expired</th><th>Open</th><th>Graded</th><th>Win rate</th></tr></thead>' +
+      '<tbody>' + body + '</tbody></table>';
+    var flags = (st && st.commodity_flagged_cells) || [];
     if (flags.length) {
       html += '<p>' + flags.map(function (f) {
         return '⭐ Review candidate (' + (f.candidate === 'include' ? 'inclusion' : 'exclusion') +
