@@ -13,10 +13,11 @@ What this file locks in:
 
 1. The graded call is the published 7-day swing PLAN (entry/target/
    stop from the plan, horizon 168h) — not the thesis. For commodities
-   the plan IS the thesis levels plus the 10% floor, so the call Nic
-   reads is the call that grades. (Stocks differ deliberately: their
-   plan levels are widened from daily vol while the ledger keeps
-   grading the 2h thesis.)
+   the plan is the thesis entry with stop/target widened from daily
+   vol (stop 2.0x / target 4.0x daily vol, Nic 2026-12-08) plus the
+   10% target floor, so the call Nic reads is the call that grades.
+   (Stocks differ: their plan levels are widened from daily vol while
+   the ledger keeps grading the 2h thesis.)
 2. Grading is the plain since-entry path — 'commodity' is not a
    pattern/cycle/CMI kind and is not a trigger 'setup', so it grades
    exactly like 'signal' and 'stock'. No trigger mechanic, no runner.

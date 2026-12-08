@@ -42,6 +42,11 @@ COMMODITY_UNIVERSE = {
 COMMODITY_SCORE_MIN = 1.5     # |score| filter (same as stocks — see stock_feed)
 COMMODITY_TOP_N = 5           # top 5 each way per run
 COMMODITY_TARGET_FLOOR_PCT = 10.0  # minimum target % (same as intraday MIN_TARGET_PCT)
+COMMODITY_DAILY_VOL_SCALE = 4.0   # hourly -> daily vol floor (measured
+# long-run daily/hourly scaling 3.73-6.69 across the 9 tickers, Dec 8
+# 2026 live Yahoo; futures trade ~23h/day so the ratio runs higher
+# than stocks' 2.75 — 4.0 sits at the low end, so the floor only binds
+# in a genuinely quiet week and the measured 7d daily vol usually wins)
 
 YAHOO_HOSTS = ('query1.finance.yahoo.com', 'query2.finance.yahoo.com')
 
@@ -50,6 +55,11 @@ try:
 except ImportError:  # feed must never die on an import — thesis just fails open
     clears_stock_fee_floor = None
     stock_net_gate = None
+
+try:
+    from stock_feed import daily_vol_from_closes as _daily_vol_from_closes
+except ImportError:  # measurement only — scan falls back to the floor
+    _daily_vol_from_closes = None
 
 
 def fetch_commodity_candles(sym, range_='7d', interval='1h', timeout=30):
@@ -209,6 +219,25 @@ def scan_commodity_with(sym, closes, hourly_features, score_intraday,
         bs, _ = balance_score(_closes, volumes=volumes, closes_7d=_c7)
     except Exception:
         bs = None
+    # Daily vol for the 7-day swing plan (Nic 2026-12-08): the thesis
+    # is hourly-scaled, but the plan is a 7-day swing, so
+    # intraday._plan_from_thesis sizes its stop/target from daily
+    # volatility. Measured from the daily closes implied by these
+    # hourly bars; floored at hourly vol x COMMODITY_DAILY_VOL_SCALE
+    # so a quiet week can never shrink the stop below the theoretical
+    # daily minimum. When too few daily closes, the floor IS the
+    # estimate. Fail-open: any measurement problem falls back to the
+    # floor rather than breaking the scan.
+    try:
+        _dvol = _daily_vol_from_closes(closes) \
+            if _daily_vol_from_closes is not None else None
+    except Exception:
+        _dvol = None
+    _hvol = f['vol']
+    if _dvol is None:
+        _dvol = _hvol * COMMODITY_DAILY_VOL_SCALE
+    else:
+        _dvol = max(_dvol, _hvol * COMMODITY_DAILY_VOL_SCALE)
     return {
         'asset': sym, 'score': round(score, 2),
         'confidence': round(conf),
@@ -218,4 +247,5 @@ def scan_commodity_with(sym, closes, hourly_features, score_intraday,
         'tradable': True,
         'timestamp': datetime.now(timezone.utc).isoformat(),
         'balance_score': bs,
+        'daily_vol': round(_dvol, 2),
     }
