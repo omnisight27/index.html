@@ -2891,6 +2891,26 @@ def publish(data, signals, history, data_pulled_at=None):
         except Exception:
             pass
 
+    # Same protection for SAM.gov opportunities: a keyless local run
+    # (or a SAM outage) must not blank the 25 solicitations the last
+    # keyed run published. Same 24h freshness gate as macro/rates.
+    opportunities = signals.get('opportunities') or []
+    opportunities_carried = False
+    opportunities_carried_from = None
+    if not opportunities:
+        try:
+            with open(os.path.join(DATA_DIR, 'latest.json')) as f:
+                prev_o = json.load(f)
+            fresh_o, prev_pub_o = _prev_fresh_enough(prev_o)
+            if fresh_o and prev_o.get('opportunities'):
+                opportunities = prev_o['opportunities']
+                opportunities_carried = True
+                opportunities_carried_from = prev_pub_o
+                print(f'  publish: carried forward opportunities='
+                      f'{len(opportunities)} from {prev_pub_o}')
+        except Exception:
+            pass
+
     latest = {
         'generated': now.isoformat(),
         'data_pulled_at': data_pulled_at,
@@ -2902,7 +2922,9 @@ def publish(data, signals, history, data_pulled_at=None):
         'weight_info': signals.get('weight_info'),
         'contracts_watch': signals['contracts_watch'],
         'contracts_ticker_watch': signals.get('contracts_ticker_watch', []),
-        'opportunities': signals.get('opportunities', []),
+        'opportunities': opportunities,
+        'opportunities_carried': opportunities_carried,
+        'opportunities_carried_from': opportunities_carried_from,
         'opportunities_nonprofit': signals.get('opportunities_nonprofit', []),
         'foresight': signals.get('foresight', []),
         'fed_commentary': data.get('fed_commentary', []),
