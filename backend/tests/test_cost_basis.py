@@ -296,3 +296,24 @@ def test_portfolio_fail_open_when_fills_error():
     positions = {p["symbol"]: p for p in r.json()}
     assert positions["BTC"]["avg_cost_usd"] is None
     assert positions["BTC"]["units"] == 0.5
+
+
+def test_rebuy_after_sellout_starts_fresh_basis():
+    # Dec 2026 pattern: sell everything, rebuy later at a new price.
+    # The rebuy must not inherit the old lot's average cost.
+    fills = [
+        fill("BUY", "BTC-USD", "1.0", "100.00", trade_time="2026-01-01T00:00:00Z"),
+        fill("SELL", "BTC-USD", "1.0", "80.00", trade_time="2026-02-01T00:00:00Z"),
+        fill("BUY", "BTC-USD", "0.5", "50.00", trade_time="2026-03-01T00:00:00Z"),
+    ]
+    assert average_costs(fills) == {"BTC": 50.0}
+
+
+def test_rebuy_after_oversell_starts_fresh_basis():
+    # Sold more than fills tracked (convert/deposit units), then rebought.
+    fills = [
+        fill("BUY", "BTC-USD", "1.0", "100.00", trade_time="2026-01-01T00:00:00Z"),
+        fill("SELL", "BTC-USD", "3.0", "80.00", trade_time="2026-02-01T00:00:00Z"),
+        fill("BUY", "BTC-USD", "0.5", "50.00", trade_time="2026-03-01T00:00:00Z"),
+    ]
+    assert average_costs(fills) == {"BTC": 50.0}

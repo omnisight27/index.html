@@ -18,6 +18,20 @@
   var readyResolve;
   var ready = new Promise(function (res) { readyResolve = res; });
 
+  // Private-site gate: the backend serves dashboard pages/data only when
+  // this cookie carries a valid Supabase JWT for an allowlisted email.
+  function syncGateCookie(session) {
+    try {
+      if (session && session.access_token) {
+        document.cookie = 'omni_jwt=' + session.access_token +
+          '; Path=/; Max-Age=3600; SameSite=Lax' +
+          (window.location.protocol === 'https:' ? '; Secure' : '');
+      } else {
+        document.cookie = 'omni_jwt=; Path=/; Max-Age=0; SameSite=Lax';
+      }
+    } catch (e) {}
+  }
+
   function emit() {
     listeners.forEach(function (cb) { try { cb(user); } catch (e) {} });
   }
@@ -39,6 +53,7 @@
       };
     },
     signOut: function () {
+      syncGateCookie(null);
       if (!client) return Promise.resolve();
       return client.auth.signOut().then(function () { user = null; emit(); renderSlot(); });
     },
@@ -153,12 +168,14 @@
       );
     } catch (e) { readyResolve(); return; }
     client.auth.getSession().then(function (r) {
+      syncGateCookie(r.data && r.data.session);
       user = (r.data && r.data.session) ? r.data.session.user : null;
       mountSlot();
       emit();
       readyResolve();
     });
     client.auth.onAuthStateChange(function (_event, session) {
+      syncGateCookie(session);
       user = session ? session.user : null;
       renderSlot();
       emit();

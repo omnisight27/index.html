@@ -132,6 +132,14 @@ def average_costs(fills: list[dict]) -> dict[str, float | None]:
             if lot["qty"] > 0:
                 lot["cost"] *= max(0.0, (lot["qty"] - size) / lot["qty"])
                 lot["qty"] -= size
+                if lot["qty"] <= 0:
+                    # Position closed (or sold more than fills tracked, e.g.
+                    # units arrived by convert/deposit): reset the lot so a
+                    # later rebuy starts a FRESH basis instead of inheriting
+                    # stale pre-sale cost. Dec 2026: BTC sold out Dec 4,
+                    # rebought Dec 6 — old basis must not carry over.
+                    lot["qty"] = 0.0
+                    lot["cost"] = 0.0
     out: dict[str, float | None] = {}
     for base, lot in lots.items():
         out[base] = lot["cost"] / lot["qty"] if lot["qty"] > 0 else None
@@ -276,11 +284,32 @@ class CoinbaseClient:
             name = (acct.get("name") or "").lower()
             atype = (acct.get("type") or "").lower()
             is_staked = "stak" in name or "stak" in atype
+            # Stocks & ETFs bucket (Dec 9, 2026: $105.51 on Coinbase Home
+            # was missing from OmniSight total). Equity/securities accounts
+            # carry no crypto ticker price, so keep any account-reported
+            # USD value and tag the asset class for the frontend total.
+            is_equity = any(k in name or k in atype for k in
+                            ("stock", "equity", "etf", "securit"))
+            acct_value = None
+            for key in ("value_usd", "market_value", "usd_value", "value"):
+                v = acct.get(key)
+                if isinstance(v, dict):
+                    v = v.get("value")
+                acct_value = _parse_float(v)
+                if acct_value:
+                    break
             row = merged.setdefault(
                 symbol,
-                {"symbol": symbol, "units": 0.0, "staked": False, "staked_units": 0.0},
+                {"symbol": symbol, "units": 0.0, "staked": False,
+                 "staked_units": 0.0, "asset_class": "crypto",
+                 "reported_value_usd": None},
             )
             row["units"] += units
+            if is_equity:
+                row["asset_class"] = "stocks_etfs"
+            if acct_value:
+                row["reported_value_usd"] = (
+                    (row["reported_value_usd"] or 0.0) + acct_value)
             if is_staked:
                 row["staked"] = True
                 row["staked_units"] += units
@@ -288,7 +317,9 @@ class CoinbaseClient:
         for symbol in sorted(merged):
             row = merged[symbol]
             price = self.price_usd(symbol)
-            row["price_usd"] = price
+            if not price and row.get("reported_value_usd") and row["units"]:
+                price = row["reported_value_usd"] / row["units"]
+            row["price_usd"] = round(price, 6) if price else None
             row["value_usd"] = round(row["units"] * price, 2) if price else None
             # Drop dust: zero-unit positions, or positions worth less than $1.
             # (Zero-unit rows with no price slip past the value check, so test units too.)

@@ -226,7 +226,7 @@
     // Unrealized P&L across positions where an avg cost was entered
     var costBasis = 0, pnlValue = 0, hasCost = false;
     rows.forEach(function (r) {
-      if (r.avgCost > 0 && r.value != null) {
+      if (r.avgCost > 0 && r.value != null && r.sym !== 'USD' && r.sym !== 'USDC') {
         hasCost = true;
         costBasis += r.units * r.avgCost;
         pnlValue += r.value;
@@ -524,13 +524,15 @@
           h.source = 'coinbase';
           // Sync wins: fills-derived cost basis is the user's actual trade
           // history; a stale hand-typed number is never better.
-          if (p.avg_cost_usd != null && p.avg_cost_usd !== '') h.avg_cost = String(p.avg_cost_usd);
-          if ((sym === 'USD' || sym === 'USDC') && (p.price_usd || sym === 'USDC')) h.manual_price = String(p.price_usd || 1);
+          // No fills-derived basis = no basis. Clear any stale hand-typed
+          // avg cost rather than valuing P&L against a pre-sale number.
+          h.avg_cost = (p.avg_cost_usd != null && p.avg_cost_usd !== '') ? String(p.avg_cost_usd) : '';
+          if (p.price_usd) h.manual_price = String(p.price_usd); else if (sym === 'USDC') h.manual_price = '1';
         } else {
           holdings.push({
             symbol: sym, units: String(p.units),
             avg_cost: (p.avg_cost_usd != null && p.avg_cost_usd !== '') ? String(p.avg_cost_usd) : '',
-            manual_price: ((sym === 'USD' || sym === 'USDC') && (p.price_usd || sym === 'USDC')) ? String(p.price_usd || 1) : '',
+            manual_price: p.price_usd ? String(p.price_usd) : (sym === 'USDC' ? '1' : ''),
             staked: !!p.staked, source: 'coinbase'
           });
           bySym[sym] = holdings.length - 1;

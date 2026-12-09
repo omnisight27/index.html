@@ -62,7 +62,14 @@
   var statusEl = document.getElementById('login-status');
   function status(msg) { statusEl.textContent = msg; }
 
-  function done() {
+  function done(session) {
+    // Set the private-site gate cookie before navigating: the backend
+    // serves dashboard pages/data only with a valid allowlisted JWT.
+    if (session && session.access_token) {
+      document.cookie = 'omni_jwt=' + session.access_token +
+        '; Path=/; Max-Age=3600; SameSite=Lax' +
+        (window.location.protocol === 'https:' ? '; Secure' : '');
+    }
     window.location.href = next;
   }
 
@@ -81,10 +88,10 @@
     }
     // Already signed in? Go straight to the destination.
     client.auth.getSession().then(function (r) {
-      if (r.data && r.data.session) { done(); }
+      if (r.data && r.data.session) { done(r.data.session); }
     });
     client.auth.onAuthStateChange(function (_event, session) {
-      if (session) { done(); }
+      if (session) { done(session); }
     });
 
     document.getElementById('login-magic').addEventListener('click', function () {

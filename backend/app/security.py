@@ -87,8 +87,8 @@ def _jwks_public_key(kid: str):
     raise jwt.InvalidTokenError("no matching Supabase signing key in JWKS")
 
 
-def verify_supabase_jwt(token: str) -> str:
-    """Verify a Supabase access token, return the user id (`sub` claim).
+def verify_supabase_jwt_claims(token: str) -> dict:
+    """Verify a Supabase access token, return its claims.
 
     Accepts both signing styles Supabase actually issues:
     - HS256 with the legacy/shared JWT secret (older projects), and
@@ -118,7 +118,11 @@ def verify_supabase_jwt(token: str) -> str:
         audience="authenticated",
         options={"require": ["exp", "sub", "aud"]},
     )
-    user_id = payload.get("sub")
-    if not user_id:
+    if not payload.get("sub"):
         raise jwt.InvalidTokenError("token has no sub claim")
-    return user_id
+    return payload
+
+
+def verify_supabase_jwt(token: str) -> str:
+    """Verify a Supabase access token, return the user id (`sub` claim)."""
+    return verify_supabase_jwt_claims(token)["sub"]

@@ -11,10 +11,12 @@ Endpoints (all except /health require a Supabase JWT bearer token):
 Run locally:  uvicorn app.main:app --reload --port 8000
 """
 import os
+from pathlib import Path
 
 import jwt as pyjwt
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from . import security
@@ -148,6 +150,62 @@ def create_app(store=None, coinbase_client_factory=None) -> FastAPI:
     def unlink_coinbase(user_id: str = Depends(current_user)):
         get_store().delete(user_id, PROVIDER)
         return {"linked": False}
+
+
+    # --- private site serving (Dec 9, 2026) -------------------------------
+    # Repo/site went private; GitHub Pages 404s. The backend now serves the
+    # dashboard itself, login-only: every page/data file requires the
+    # omni_jwt cookie (Supabase JWT set by auth.js/login.html) whose email
+    # claim is allowlisted. Only the login shell assets are public, and
+    # they contain no data/edge. Engine code, scripts and docs never serve.
+    SITE_ROOT = Path(__file__).resolve().parents[2]
+    PUBLIC_FILES = {
+        "login.html", "config.js", "auth.js", "nav.js", "styles.css",
+        "login-wall.js",
+    }
+    SERVE_SUFFIXES = {".html", ".js", ".css", ".json", ".png", ".jpg",
+                      ".jpeg", ".svg", ".ico", ".webp"}
+    DENY_PREFIXES = ("backend/", "Scripts/", ".github/", ".git/", "archive/")
+
+    def allowed_emails() -> set:
+        raw = os.environ.get(
+            "OMNISIGHT_ALLOWED_EMAILS", "longsolutionsllc@gmail.com")
+        return {e.strip().lower() for e in raw.split(",") if e.strip()}
+
+    def gate_ok(request: Request) -> bool:
+        token = request.cookies.get("omni_jwt", "")
+        auth = request.headers.get("authorization", "")
+        if not token and auth.lower().startswith("bearer "):
+            token = auth[7:].strip()
+        if not token:
+            return False
+        try:
+            claims = security.verify_supabase_jwt_claims(token)
+        except Exception:
+            return False
+        email = str(claims.get("email") or "").lower()
+        return email in allowed_emails()
+
+    @app.get("/")
+    def site_root(request: Request):
+        if gate_ok(request):
+            return RedirectResponse("/index.html")
+        return RedirectResponse("/login.html?next=index.html")
+
+    @app.get("/{path:path}")
+    def site_file(path: str, request: Request):
+        if path.startswith(DENY_PREFIXES) or ".." in path.split("/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        target = (SITE_ROOT / path).resolve()
+        if SITE_ROOT not in target.parents and target != SITE_ROOT:
+            raise HTTPException(status_code=404, detail="Not Found")
+        if target.suffix.lower() not in SERVE_SUFFIXES or not target.is_file():
+            raise HTTPException(status_code=404, detail="Not Found")
+        if path not in PUBLIC_FILES and not gate_ok(request):
+            if path.endswith(".html"):
+                return RedirectResponse(f"/login.html?next={path}")
+            return JSONResponse({"detail": "login required"}, status_code=401)
+        return FileResponse(target)
 
     return app
 
