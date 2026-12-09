@@ -1537,6 +1537,64 @@ def build_swing_plan(asset, price, chg24, conf, tf_align, tradable, thesis):
         'watch_for': swing_watch_for(asset, price, target, stop),
     }
 
+def contract_award_id(contract):
+    """Stable award ID shared by the mega-notes and ticker-watch paths.
+
+    The fallback used to differ between paths ('recent' vs None activity),
+    so one award could carry two IDs and slip past contract memory.
+    """
+    activity = contract.get('Last Modified Date') or contract.get('Start Date') or 'recent'
+    return str(contract.get('Award ID') or
+               f"{contract.get('Recipient Name')}|{activity}|{contract.get('Award Amount')}")
+
+def build_contract_alerts(ticker_watch, mega_awards, timestamp):
+    """Build CONTRACT alerts once per award.
+
+    NEW ticker wins (>= $10M) alert first and suppress the duplicate
+    mega-award alert for the same award; SEEN mega awards never re-alert.
+    A contract alone is never a buy call — these are decision inputs.
+    """
+    alerts = []
+    alerted = set()
+    for cw in ticker_watch:
+        aid = cw.get('award_id')
+        if cw.get('status') != 'NEW' or (cw.get('amount') or 0) < 10_000_000 or aid in alerted:
+            continue
+        alerted.add(aid)
+        amt = cw.get('amount') or 0
+        amt_txt = f"${amt/1e9:.2f}B" if amt >= 1e9 else f"${amt/1e6:.0f}M"
+        alerts.append({
+            'type': 'CONTRACT',
+            'asset': cw.get('ticker'),
+            'price': 0,
+            'award_billions': round(amt / 1e9, 2),
+            'confidence': 70,
+            'asset_class': 'contract',
+            'reason': f"NEW contract: {cw.get('ticker')} won {amt_txt} — {cw.get('recipient')} ({cw.get('agency')}). Decision input only; buy only if the full gate clears.",
+            'timestamp': timestamp,
+        })
+    mega_count = 0
+    for m in mega_awards:
+        if mega_count >= 3:
+            break
+        if not m.get('is_new') or m.get('award_id') in alerted:
+            continue
+        alerted.add(m.get('award_id'))
+        mega_count += 1
+        amt = m.get('amount') or 0
+        ticker = m.get('ticker')
+        alerts.append({
+            'type': 'CONTRACT',
+            'asset': ticker or m.get('name'),
+            'price': 0,  # no tradable price here — award size lives in award_billions, not price
+            'award_billions': round(amt / 1e9, 2),
+            'confidence': 85,
+            'asset_class': 'contract',
+            'reason': f"${amt/1e9:.2f}B award → {m.get('name')}" + (f" [{ticker}]" if ticker else "") + f" ({m.get('agency')}).",
+            'timestamp': timestamp,
+        })
+    return alerts
+
 def think(data, history):
     """Generate long/short picks using learned optimal weights + psychology layer."""
     print('THINK: scoring assets (optimization)...')
@@ -1920,7 +1978,7 @@ def think(data, history):
     # Contract memory: remember awards already shown so repeats are labeled
     # seen instead of looking new every run. Stored in data/ so the loop
     # carries it forward across runs and devices.
-    _cm_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'contracts_memory.json')
+    _cm_path = os.path.join(DATA_DIR, 'contracts_memory.json')
     try:
         with open(_cm_path) as _f:
             _cm = json.load(_f)
@@ -1930,12 +1988,23 @@ def think(data, history):
     _seen_before = set(_seen.keys())
     _now_iso = datetime.now(timezone.utc).isoformat()
     contract_notes = []
+    mega_awards = []
+    for c in mega:
+        _aid = contract_award_id(c)
+        mega_awards.append({
+            'award_id': _aid,
+            'name': c.get('Recipient Name', '?'),
+            'ticker': recipient_ticker(c.get('Recipient Name')),
+            'amount': c.get('Award Amount'),
+            'agency': c.get('Awarding Agency', '?'),
+            'is_new': _aid not in _seen_before,
+        })
     for c in mega[:5]:
         name = c.get('Recipient Name', '?')
         ticker = recipient_ticker(name)
         tick_str = f' [{ticker}]' if ticker else ''
         _activity = c.get('Last Modified Date') or c.get('Start Date') or 'recent'
-        _aid = str(c.get('Award ID') or f"{name}|{_activity}|{c.get('Award Amount')}")
+        _aid = contract_award_id(c)
         _is_new = _aid not in _seen_before
         _seen[_aid] = {'first_seen': (_seen.get(_aid) or {}).get('first_seen') or _now_iso,
                        'last_seen': _now_iso, 'recipient': name, 'ticker': ticker,
@@ -1949,7 +2018,7 @@ def think(data, history):
         if not _ticker:
             continue
         _activity = c.get('Last Modified Date') or c.get('Start Date')
-        _aid = str(c.get('Award ID') or f"{c.get('Recipient Name')}|{_activity}|{c.get('Award Amount')}")
+        _aid = contract_award_id(c)
         contracts_ticker_watch.append({
             'award_id': _aid,
             'recipient': c.get('Recipient Name'),
@@ -2241,39 +2310,12 @@ def think(data, history):
             'timestamp': datetime.now(timezone.utc).isoformat(),
         })
 
-    # Contract Intel alerts — NEW ticker contract wins are decision inputs.
+    # Contract Intel alerts — built once per award: NEW ticker wins alert
+    # and suppress the duplicate mega alert; SEEN mega awards stay quiet.
     # They tell Nic "TICKER just won $X" so the full gate can decide; a
     # contract alone is never a buy call.
-    for _cw in contracts_ticker_watch:
-        if _cw.get('status') != 'NEW' or (_cw.get('amount') or 0) < 10_000_000:
-            continue
-        _amt = _cw.get('amount') or 0
-        _amt_txt = f"${_amt/1e9:.2f}B" if _amt >= 1e9 else f"${_amt/1e6:.0f}M"
-        alerts.append({
-            'type': 'CONTRACT',
-            'asset': _cw.get('ticker'),
-            'price': 0,
-            'award_billions': round(_amt / 1e9, 2),
-            'confidence': 70,
-            'asset_class': 'contract',
-            'reason': f"NEW contract: {_cw.get('ticker')} won {_amt_txt} — {_cw.get('recipient')} ({_cw.get('agency')}). Decision input only; buy only if the full gate clears.",
-            'timestamp': datetime.now(timezone.utc).isoformat(),
-        })
-    # Mega awards (>$500M) remain context alerts even without a ticker.
-    for c in mega[:3]:
-        name = c.get('Recipient Name', '?')
-        ticker = recipient_ticker(name)
-        amt = c.get('Award Amount', 0)
-        alerts.append({
-            'type': 'CONTRACT',
-            'asset': ticker or name,
-            'price': 0,  # no tradable price here — award size lives in award_billions, not price
-            'award_billions': round(amt / 1e9, 2),
-            'confidence': 85,
-            'asset_class': 'contract',
-            'reason': f"${amt/1e9:.2f}B award → {name}" + (f" [{ticker}]" if ticker else "") + f" ({c.get('Awarding Agency','?')}).",
-            'timestamp': datetime.now(timezone.utc).isoformat(),
-        })
+    alerts.extend(build_contract_alerts(contracts_ticker_watch, mega_awards,
+                                        datetime.now(timezone.utc).isoformat()))
 
     # Liquidity Engine alerts — significant macro moves
     macro = data.get('macro', {})
