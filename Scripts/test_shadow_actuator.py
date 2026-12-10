@@ -434,6 +434,18 @@ def test_grade_prior_corrections_track_exp_comparison(tmp_path):
     assert out[0]['outcome_evidence']['expectancy_usd_now'] == -18.1
 
 
+def test_candidate_already_live(tmp_path):
+    # Dec 10 stale-slice guard: identical weights must not re-promote.
+    repo = tmp_path / 'repo'
+    state = {'t': 22, 'timestamp': '2026-12-11T00:00:00+00:00',
+             'weights': [0.01] * 22, 'weights_source': 'test', 'proof': {}}
+    assert sa.candidate_already_live(str(repo), state) is False  # no file
+    sa.write_live_weights(str(repo), {**state, 't': 21})
+    assert sa.candidate_already_live(str(repo), state) is True
+    changed = {**state, 'weights': [0.02] * 22}
+    assert sa.candidate_already_live(str(repo), changed) is False
+
+
 def test_write_live_weights_shape(tmp_path):
     repo = tmp_path / 'repo'
     state = {'t': 3, 'timestamp': '2026-11-11T00:00:00+00:00',

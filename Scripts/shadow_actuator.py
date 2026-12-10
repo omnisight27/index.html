@@ -844,6 +844,24 @@ def next_t_preview(results, proposal):
             'cells_near_losing_line': near_cells[:3]}
 
 
+def candidate_already_live(repo, state):
+    """True when the candidate weights are identical to the live file's.
+
+    Dec 10, 2026: the private repo blocked git pull, the actuator graded
+    the same stale slice as Dec 9, and the gate re-promoted identical
+    weights as t=21 (only t/timestamp changed). The proof's "current"
+    expectancy is the pre-promotion baseline, so the gate alone cannot
+    see this. Identical weights are not a promotion — no rewrite, no
+    t increment. Missing/unreadable live file -> False (gate decides)."""
+    path = os.path.join(repo, 'data', LIVE_WEIGHTS_FILENAME)
+    try:
+        with open(path) as f:
+            live = json.load(f)
+    except (OSError, ValueError):
+        return False
+    return live.get('weights') == state.get('weights')
+
+
 def write_live_weights(repo, state):
     """Write the LIVE weight state the engine reads each run
     (nexintel.load_corrected_weights). NEVER places an order — this
@@ -1150,6 +1168,11 @@ def main():
     # its OOS expectancy beats current on the same test slice. Shadow
     # still learns every run; only the live file is gated.
     gate = promotion_gate(state.get('proof') or {})
+    if gate['promoted'] and candidate_already_live(args.repo, state):
+        gate = {**gate, 'promoted': False,
+                'reason': ('candidate weights identical to live weights — '
+                           'already live, no re-promotion (stale-slice '
+                           'guard, Dec 10)')}
     entries = diff_state(prev, state, t, results, proposal, applied_gate,
                          gate=gate)
     # Grade the prior corrections from the FRESH grades, then log the new ones.
