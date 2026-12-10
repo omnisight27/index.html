@@ -65,6 +65,7 @@
         '<label><input type="checkbox" data-f="staked"' + (h.staked ? ' checked' : '') + '> Staked</label>' +
         (h.source === 'coinbase' ? ' <span class="asset-badge badge-crypto">⟳ Synced from Coinbase</span>' : '') +
         '<input type="hidden" data-f="source" value="' + esc(h.source || '') + '">' +
+        '<input type="hidden" data-f="asset_class" value="' + esc(h.asset_class || '') + '">' +
       '</div>' +
       '<button type="button" class="btn-small" data-del="' + i + '">✕ Remove</button>';
     return div;
@@ -116,6 +117,26 @@
     try {
       var saved = localStorage.getItem(STORAGE_KEY);
       if (saved) holdings = JSON.parse(saved) || [];
+      // Restore staked ETH saved under Coinbase's legacy ETH2 ticker: it has
+      // no live price feed, so it looked lost. Normalize to ETH and merge
+      // any duplicate ETH rows (units add, staked flag sticks).
+      var merged = {}, order = [];
+      holdings.forEach(function (h) {
+        var sym = String(h.symbol || '').toUpperCase().trim();
+        if (sym === 'ETH2') { sym = 'ETH'; h.symbol = 'ETH'; h.staked = true; }
+        if (sym && merged[sym]) {
+          var m = merged[sym];
+          m.units = String((parseFloat(m.units) || 0) + (parseFloat(h.units) || 0));
+          if (h.staked) m.staked = true;
+          if (!parseFloat(m.avg_cost) && parseFloat(h.avg_cost)) m.avg_cost = h.avg_cost;
+          if (!parseFloat(m.manual_price) && parseFloat(h.manual_price)) m.manual_price = h.manual_price;
+          if (h.source === 'coinbase') m.source = 'coinbase';
+        } else {
+          if (sym) merged[sym] = h;
+          order.push(h);
+        }
+      });
+      holdings = order;
     } catch (e) { holdings = []; }
   }
 
@@ -521,10 +542,16 @@
       });
       var applied = 0;
       var seen = {};
+      var appliedUnits = {};
       (positions || []).forEach(function (p) {
         var sym = String(p.symbol || '').toUpperCase();
+        if (sym === 'ETH2') { sym = 'ETH'; p = Object.assign({}, p, { staked: true }); }
         if (!sym) return;
         seen[sym] = true;
+        // Same symbol twice in one payload (ETH + ETH2): units add, the
+        // second row must not overwrite the first.
+        appliedUnits[sym] = (appliedUnits[sym] || 0) + (parseFloat(p.units) || 0);
+        p = Object.assign({}, p, { units: appliedUnits[sym] });
         if (bySym[sym] !== undefined) {
           var h = holdings[bySym[sym]];
           h.units = String(p.units);

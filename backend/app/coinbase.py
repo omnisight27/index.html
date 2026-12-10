@@ -32,6 +32,15 @@ ACCOUNTS_PATH = "/api/v3/brokerage/accounts"
 FILLS_PATH = "/api/v3/brokerage/orders/historical/fills"
 FILLS_PAGE_LIMIT = 250
 FILLS_MAX_TOTAL = 2500
+# Coinbase legacy staking ticker: staked ETH can arrive as ETH2, which has
+# no ETH2-USD spot product — unnormalized it shows unpriced / gets zeroed
+# as absent ETH on the next sync (Dec 9, 2026: ETH 0.26977 "got lost").
+SYMBOL_ALIASES = {"ETH2": "ETH"}
+
+
+def normalize_symbol(symbol: str) -> str:
+    sym = (symbol or "").upper()
+    return SYMBOL_ALIASES.get(sym, sym)
 
 
 class CoinbaseError(RuntimeError):
@@ -256,6 +265,7 @@ class CoinbaseClient:
             hold = _parse_float((acct.get("hold") or {}).get("value")) or 0.0
             out.append({
                 "currency": symbol,
+                "normalized_symbol": normalize_symbol(symbol),
                 "name": acct.get("name") or "",
                 "type": acct.get("type") or "",
                 "available": avail,
@@ -273,17 +283,30 @@ class CoinbaseClient:
         fills can't establish a basis (fail-open: balances always work)."""
         merged: dict[str, dict] = {}
         for acct in self.fetch_accounts():
-            symbol = (acct.get("currency") or "").upper()
+            raw_symbol = (acct.get("currency") or "").upper()
+            symbol = normalize_symbol(raw_symbol)
             if not symbol:
                 continue
             avail = float((acct.get("available_balance") or {}).get("value") or 0)
             hold = float((acct.get("hold") or {}).get("value") or 0)
             units = avail + hold
             if units <= 0:
+                # Staked balances can be reported outside available/hold.
+                # Only as a fallback (never added on top — no double count).
+                for key in ("staked_balance", "total_balance", "balance"):
+                    v = acct.get(key)
+                    if isinstance(v, dict):
+                        v = v.get("value")
+                    fv = _parse_float(v)
+                    if fv and fv > 0:
+                        units = fv
+                        break
+            if units <= 0:
                 continue
             name = (acct.get("name") or "").lower()
             atype = (acct.get("type") or "").lower()
-            is_staked = "stak" in name or "stak" in atype
+            is_staked = ("stak" in name or "stak" in atype
+                         or raw_symbol in SYMBOL_ALIASES)
             # Stocks & ETFs bucket (Dec 9, 2026: $105.51 on Coinbase Home
             # was missing from OmniSight total). Equity/securities accounts
             # carry no crypto ticker price, so keep any account-reported

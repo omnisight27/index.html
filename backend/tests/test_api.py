@@ -253,3 +253,49 @@ def test_unlink(client):
     assert r.json() == {"linked": False}
     assert tc.get("/link/status", headers=user_headers()).json()["linked"] is False
     assert tc.get("/portfolio/coinbase", headers=user_headers()).status_code == 400
+
+
+def test_portfolio_eth2_staking_ticker_merges_into_eth():
+    """Dec 9, 2026: Nic's staked ETH (0.26977) got lost — Coinbase legacy
+    ETH2 ticker has no ETH2-USD spot, so it must normalize/merge into ETH
+    (priced, staked) instead of arriving unpriced or zeroing the ETH row."""
+    accounts = {"accounts": [
+        {"uuid": "e1", "name": "ETH Wallet", "currency": "ETH",
+         "type": "ACCOUNT_TYPE_CRYPTO",
+         "available_balance": {"value": "0.0", "currency": "ETH"},
+         "hold": {"value": "0.0", "currency": "ETH"}},
+        {"uuid": "e2", "name": "Staked Ethereum 2", "currency": "ETH2",
+         "type": "ACCOUNT_TYPE_CRYPTO",
+         "available_balance": {"value": "0.26977", "currency": "ETH2"},
+         "hold": {"value": "0.0", "currency": "ETH2"}},
+    ], "has_next": False, "cursor": "", "size": 2}
+
+    def handler(request):
+        if request.url.host == "api.coinbase.com":
+            return httpx.Response(200, json=accounts)
+        if request.url.host == "api.exchange.coinbase.com":
+            symbol = request.url.path.split("/")[2].split("-")[0]
+            if symbol in PRICES:
+                return httpx.Response(200, json={"price": PRICES[symbol]})
+            return httpx.Response(404, json={"message": "not found"})
+        return httpx.Response(404, json={})
+
+    transport = httpx.MockTransport(handler)
+    app = create_app(
+        store=InMemoryStore(),
+        coinbase_client_factory=lambda kn, pk: CoinbaseClient(kn, pk, transport=transport),
+    )
+    tc = TestClient(app)
+    r = tc.post("/link/coinbase",
+                json={"key_name": KEY_NAME, "private_key": make_ec_pem()},
+                headers=user_headers())
+    assert r.status_code == 200, r.text
+    r = tc.get("/portfolio/coinbase", headers=user_headers())
+    assert r.status_code == 200, r.text
+    positions = {p["symbol"]: p for p in r.json()}
+    assert set(positions) == {"ETH"}  # no stray ETH2 row
+    eth = positions["ETH"]
+    assert eth["units"] == 0.26977
+    assert eth["staked"] is True and eth["staked_units"] == 0.26977
+    assert eth["price_usd"] == 2500.0
+    assert eth["value_usd"] == round(0.26977 * 2500.0, 2)
