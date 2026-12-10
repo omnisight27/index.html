@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Freedom GP$ Sample by Long Solutions — Fictional Parker Household</title>
-<meta name="description" content="Free Freedom GP$ sample with fictional Parker household numbers. Estimates only. First 25 people from Nic's feed get a free 15-minute walkthrough.">
+<meta name="description" content="Free Freedom GP$ sample with fictional Parker household numbers. Estimates only. I can answer any questions. My time is valuable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=DM+Serif+Display&display=swap" rel="stylesheet">
@@ -201,7 +201,7 @@ footer .cta p{margin:0;color:#cfdde8}
 <header class="hero">
   <div class="hero-inner">
     <h1>Play with the Parker sample.</h1>
-    <p>This free sample opens pre-loaded with the fictional Parker household — every number is made up. Money In, Money Out, Left Over, and a route you can see. Change the sample numbers, watch the estimate move, then reset. Please do not enter real accounts or logins.</p><p style="margin-top:14px"><a class="btn" style="background:#c9a227;color:#10202e;text-decoration:none" data-calendly href="https://calendly.com/longsolutions/15min" target="_blank" rel="noopener">First 25: book a free 15-minute walkthrough</a> <button type="button" class="btn btn-ghost" id="resetSampleTop" style="color:#fff;border-color:#fff">Reset Parker sample</button></p><p class="hint" style="color:#d7e3ec;margin-top:10px">Anonymous usage counts only (opens, time, sections, Calendly clicks) — no account data, and nothing you type is sent or stored by us.</p>
+    <p>This free sample opens pre-loaded with the fictional Parker household — every number is made up. Money In, Money Out, Left Over, and a route you can see. Change the sample numbers, watch the estimate move, then reset. Please do not enter real accounts or logins.</p><p style="margin-top:14px"><a class="btn" style="background:#c9a227;color:#10202e;text-decoration:none" data-calendly href="https://calendly.com/longsolutions/15min" target="_blank" rel="noopener">Ask Nic a question</a> <button type="button" class="btn btn-ghost" id="resetSampleTop" style="color:#fff;border-color:#fff">Reset Parker sample</button></p><p class="hint" style="color:#d7e3ec;margin-top:10px">Anonymous usage counts only (opens, clicks, scroll, time, sections) — no account data, entered numbers, or anything you type is sent or stored by us.</p>
     <div class="hero-points"><span>Net worth at a glance</span><span>Surplus becomes payoff power</span><span>Fictional numbers only</span></div>
   </div>
 </header>
@@ -246,21 +246,21 @@ footer .cta p{margin:0;color:#cfdde8}
 
     <section class="card" aria-labelledby="moneyHead">
       <h2 id="moneyHead">Your money, monthly</h2>
-      <p class="sub">What you own, what comes in, what goes out. Your surplus is what powers the payoff route.</p>
+      <p class="sub">Start with Money In and Money Out — Left Over is what powers the payoff route. Then what you own.</p>
       <div class="fgrid">
+        <div class="field"><label for="incMonthly">Money In — monthly take-home ($)</label><input id="incMonthly" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"><span class="hint">After-tax pay that actually lands each month.</span></div>
+        <div class="field"><label for="spendMonthly">Money Out — monthly spending ($)</label><input id="spendMonthly" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"><span class="hint">Everything except debt payments — rent, food, bills, life.</span></div>
         <div class="field full"><label for="aCash">Cash &amp; savings ($)</label><input id="aCash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
         <div class="field"><label for="aInvest">Investments &amp; retirement ($)</label><input id="aInvest" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
         <div class="field"><label for="aHome">Home &amp; other assets ($)</label><input id="aHome" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"><span class="hint">What they’re worth today, roughly.</span></div>
-        <div class="field"><label for="incMonthly">Monthly take-home income ($)</label><input id="incMonthly" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
-        <div class="field"><label for="spendMonthly">Monthly spending ($)</label><input id="spendMonthly" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"><span class="hint">Everything except debt payments — rent, food, bills, life.</span></div>
       </div>
-      <div class="surplus-out idle" id="surplusOut">Enter your income and spending to see your monthly surplus.</div>
+      <div class="surplus-out idle" id="surplusOut">Enter Money In and Money Out to see what’s Left Over.</div>
       <div class="alloc-row">
         <span class="pct-lab">Send to debt payoff</span>
         <input type="range" id="allocRange" min="0" max="100" step="5" value="75" aria-label="Share of surplus sent to debt payoff" style="flex:1">
         <output id="allocPct" for="allocRange">75%</output>
       </div>
-      <p class="hint" id="allocNote">Set your income and spending, and your surplus flows into the extra payment on your route.</p>
+      <p class="hint" id="allocNote">Set Money In and Money Out, and Left Over flows into the extra payment on your route.</p>
 
       <h3>Credit card use</h3>
       <p class="sub" style="margin-bottom:4px" id="utilNote">Add a credit limit on your cards below and this gauge shows how much of your available credit you’re using. Under 30% is the usual comfort zone; under 10% is stronger still.</p>
@@ -393,7 +393,7 @@ footer .cta p{margin:0;color:#cfdde8}
 <footer>
   <div class="cta">
     <h2>Want a second set of eyes on your route?</h2>
-    <p>First 25 people from Nic's feed get a free 15-minute walkthrough. Understand first. Then decide. Never send account logins — not to Nic, not to anybody.</p><p style="margin-top:14px"><a class="btn" style="background:#c9a227;color:#10202e;text-decoration:none" data-calendly href="https://calendly.com/longsolutions/15min" target="_blank" rel="noopener">Book the free walkthrough</a></p>
+    <p>I can answer any questions. My time is valuable. Understand first. Then decide. Never send account logins — not to Nic, not to anybody.</p><p style="margin-top:14px"><a class="btn" style="background:#c9a227;color:#10202e;text-decoration:none" data-calendly href="https://calendly.com/longsolutions/15min" target="_blank" rel="noopener">Ask Nic a question</a></p>
   </div>
   <p>Freedom GP$ sample is an educational planning tool in development, loaded with fictional Parker household numbers. Figures are estimates based on the numbers you enter, steady payments, and no new charges; they are not financial, tax, or legal advice. Your entries live only in this tab. Anonymous usage counts only; no financial values are logged.</p>
 </footer>
@@ -793,12 +793,12 @@ function renderDashboard(sim, extra){
     : "Milestones light up as your route clears them.";
   // surplus panel
   var so=$("surplusOut");
-  if(!(inc>0||spend>0)){ so.className="surplus-out idle"; so.textContent="Enter your income and spending to see your monthly surplus."; }
-  else if(surplus>=0){ so.className="surplus-out ok"; so.textContent="Your month leaves "+money(surplus)+" after spending and minimum payments. Aim it below — that surplus is your payoff engine."; }
-  else { so.className="surplus-out bad"; so.textContent="Right now the month runs "+money(-surplus)+" short after spending and minimums. Even a small trim flips this — the route below shows what any extra amount does."; }
+  if(!(inc>0||spend>0)){ so.className="surplus-out idle"; so.textContent="Enter Money In and Money Out to see what’s Left Over."; }
+  else if(surplus>=0){ so.className="surplus-out ok"; so.textContent="Left Over: "+money(surplus)+" after Money Out and minimum payments. Aim it below — that’s your payoff engine."; }
+  else { so.className="surplus-out bad"; so.textContent="Left Over runs "+money(-surplus)+" short after Money Out and minimums. Even a small trim flips this — the route below shows what any extra amount does."; }
   $("allocNote").textContent = (inc>0||spend>0)
-    ? money(Math.max(0,surplus)*(parseInt($("allocRange").value,10)||0)/100)+" of your "+money(Math.max(0,surplus))+" surplus is flowing to your route as the extra payment. Drag to aim more or less."
-    : "Set your income and spending, and your surplus flows into the extra payment on your route.";
+    ? money(Math.max(0,surplus)*(parseInt($("allocRange").value,10)||0)/100)+" of your "+money(Math.max(0,surplus))+" Left Over is flowing to your route as the extra payment. Drag to aim more or less."
+    : "Set Money In and Money Out, and Left Over flows into the extra payment on your route.";
   // utilization
   var cardBal=0, cardLim=0;
   debts.forEach(function(d){ if(d.type==="credit"&&d.limit>0){ cardBal+=d.balance; cardLim+=d.limit; } });
@@ -828,34 +828,116 @@ function renderDashboard(sim, extra){
 }
 
 
-/* ---------- sample analytics (anonymous, no financial values) ---------- */
-var sampleSrc=(new URLSearchParams(location.search).get("src")||"direct").slice(0,40);
-var sampleSession=Math.random().toString(36).slice(2)+Date.now().toString(36);
-var sampleCollector=(new URLSearchParams(location.search).get("collector")||"");
+/* ---------- sample analytics v2 (anonymous, privacy-first, no values/text/PII) ----------
+   Collects only coarse product-use signals: channel code, device/viewport bucket,
+   section views/dwell, scroll depth, allowlisted control clicks, field focus (never
+   values), funnel milestones, engaged/active time, errors, and return-visit buckets.
+   No fingerprinting, keystrokes, entered numbers/names, exact UA/IP/location, or text.
+   Events stay in this browser unless a same-origin collector path is configured. */
+var _qs=new URLSearchParams(location.search);
+var _allowedSrc={direct:1,"fb-personal":1,"fb-page":1,ig:1,linkedin:1,walkthrough:1,share:1,qr:1,email:1,sms:1,other:1};
+var sampleSrc=_allowedSrc[(_qs.get("src")||"direct").toLowerCase()]?(_qs.get("src")||"direct").toLowerCase():"other";
+var sampleCampaign=/^[a-z0-9_-]{1,32}$/i.test(_qs.get("campaign")||"")?(_qs.get("campaign")||"").toLowerCase():"none";
+var sampleSession=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Math.random().toString(36).slice(2)+Date.now().toString(36));
+var sampleCollector="";try{var _c=_qs.get("collector")||"";var _u=new URL(_c,location.href);if(_c&&_u.origin===location.origin)sampleCollector=_u.pathname+_u.search;}catch(e){}
+var _t0=Date.now(),_seq=0,_counts={},_fired={},_firstInteract=null,_lastInteract=Date.now(),_engaged=0,_active=0,_maxScroll=0,_sectionsSeen={},_sectionDwell={},_sectionVisible={},_clicks=0,_fieldFocus={},_ended=false;
 window.freedomGpsAnalytics=window.freedomGpsAnalytics||[];
+function _bucket(n,cuts){for(var i=0;i<cuts.length;i++)if(n<=cuts[i])return "<="+cuts[i];return ">"+cuts[cuts.length-1];}
+function _device(){var w=innerWidth||0;return {device:w<640?"mobile":w<1024?"tablet":"desktop",viewport:_bucket(w,[390,640,900,1280,1600]),orientation:innerHeight>=innerWidth?"portrait":"landscape",touch:(navigator.maxTouchPoints||0)>0};}
+function _referrerCat(){try{if(!document.referrer)return "none";var h=new URL(document.referrer).hostname.toLowerCase();if(/facebook|fb\.com/.test(h))return "facebook";if(/instagram/.test(h))return "instagram";if(/linkedin/.test(h))return "linkedin";if(/google/.test(h))return "google";return h===location.hostname?"same_site":"other";}catch(e){return "other";}}
 function track(name,extra){
-  var ev={event:name,src:sampleSrc,session:sampleSession,ts:new Date().toISOString()};
-  if(extra) for(var k in extra) ev[k]=extra[k];
+  if(!/^[a-z0-9_]{1,48}$/.test(name))return null;
+  _counts[name]=(_counts[name]||0)+1;
+  var ev={event:name,src:sampleSrc,campaign:sampleCampaign,session:sampleSession,seq:++_seq,ts:new Date().toISOString(),elapsed_s:Math.round((Date.now()-_t0)/1000)};
+  if(extra)for(var k in extra){var v=extra[k];if(/^[a-z0-9_]{1,40}$/.test(k)&&(typeof v==="number"||typeof v==="boolean"||(typeof v==="string"&&/^[a-z0-9_ <>=+.:/-]{0,48}$/i.test(v))))ev[k]=v;}
   window.freedomGpsAnalytics.push(ev);
-  try{var log=JSON.parse(localStorage.getItem("fgps_sample_events")||"[]");log.push(ev);localStorage.setItem("fgps_sample_events",JSON.stringify(log.slice(-200)));}catch(e){}
-  if(sampleCollector && navigator.sendBeacon){try{navigator.sendBeacon(sampleCollector,JSON.stringify(ev));}catch(e){}}
+  try{var log=JSON.parse(localStorage.getItem("fgps_sample_events")||"[]");log.push(ev);localStorage.setItem("fgps_sample_events",JSON.stringify(log.slice(-500)));}catch(e){}
+  if(sampleCollector&&navigator.sendBeacon){try{navigator.sendBeacon(sampleCollector,new Blob([JSON.stringify(ev)],{type:"application/json"}));}catch(e){}}
   return ev;
 }
 window.freedomGpsTrack=track;
+function _once(name,extra){if(_fired[name])return;_fired[name]=1;track(name,extra||{});}
+function _interact(kind){var now=Date.now();if(!_firstInteract){_firstInteract=now;track("first_interaction",{kind:kind,after_s:Math.round((now-_t0)/1000)});}_lastInteract=now;}
 (function(){
-  var seen=false; try{seen=!!localStorage.getItem("fgps_sample_seen");localStorage.setItem("fgps_sample_seen",String(Date.now()));}catch(e){}
-  track(seen?"return_visit":"sample_open",{});
-  if(seen) track("sample_open",{returning:true});
-  var engaged=0,fired={};
-  setInterval(function(){ if(document.visibilityState!=="visible")return; engaged+=15;
-    [30,60,180].forEach(function(m){ if(engaged>=m&&!fired[m]){fired[m]=1;track("engaged_"+m+"s",{engaged_seconds:engaged});} });
-  },15000);
-  document.querySelectorAll("[data-calendly]").forEach(function(a){a.addEventListener("click",function(){track("calendly_click",{});});});
-  var sections=[["dashboard",".dash-grid"],["forecast_economy","section[aria-label='The economy, in plain terms']"],["route","#routeHead"],["debts","#listHead"]];
+  var now=Date.now(),first=0,last=0,visits=0;
+  try{first=+localStorage.getItem("fgps_sample_first")||0;last=+localStorage.getItem("fgps_sample_last")||0;visits=+localStorage.getItem("fgps_sample_visits")||0;
+    if(!first){first=now;localStorage.setItem("fgps_sample_first",String(now));}
+    visits++;localStorage.setItem("fgps_sample_visits",String(visits));localStorage.setItem("fgps_sample_last",String(now));}catch(e){}
+  var daysSince=last?Math.floor((now-last)/864e5):null;
+  var ctx=_device();ctx.referrer=_referrerCat();ctx.returning=visits>1;ctx.visit_count_bucket=_bucket(visits,[1,2,3,5,10]);
+  ctx.days_since_last_bucket=daysSince===null?"new":_bucket(daysSince,[0,1,3,7,14,30]);
+  ctx.hour_bucket=_bucket(new Date().getHours(),[5,11,16,21]);
+  track("sample_open",ctx);
+  if(visits>1)track("return_visit",{visit_count_bucket:ctx.visit_count_bucket,days_since_last_bucket:ctx.days_since_last_bucket});
+  try{var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+    if(nav)track("page_performance",{load_bucket:_bucket(Math.round(nav.loadEventEnd||nav.duration),[500,1000,2000,4000,8000]),dom_ready_bucket:_bucket(Math.round(nav.domContentLoadedEventEnd||0),[250,500,1000,2000,4000])});}catch(e){}
+
+  /* engaged = visible; active = visible + interacted in last 30s */
+  setInterval(function(){if(document.visibilityState!=="visible")return;_engaged+=5;if(Date.now()-_lastInteract<=30000)_active+=5;
+    [10,30,60,120,180,300,600].forEach(function(m){if(_engaged>=m)_once("engaged_"+m+"s",{engaged_seconds:_engaged,active_seconds:_active});});
+    Object.keys(_sectionVisible).forEach(function(k){if(_sectionVisible[k])_sectionDwell[k]=(_sectionDwell[k]||0)+5;});
+  },5000);
+
+  /* scroll depth + velocity bucket, throttled */
+  var lastY=scrollY,lastT=Date.now(),scrollTimer=null;
+  function onScroll(){_interact("scroll");var h=document.documentElement,max=Math.max(1,h.scrollHeight-innerHeight),pct=Math.min(100,Math.round(scrollY/max*100));
+    if(pct>_maxScroll)_maxScroll=pct;
+    [10,25,50,75,90,100].forEach(function(m){if(pct>=m)_once("scroll_"+m,{depth_pct:pct});});
+    clearTimeout(scrollTimer);scrollTimer=setTimeout(function(){var dt=Math.max(1,Date.now()-lastT),v=Math.abs(scrollY-lastY)/dt*1000;track("scroll_pause",{depth_pct:pct,velocity_bucket:_bucket(Math.round(v),[100,500,1500,4000])});lastY=scrollY;lastT=Date.now();},800);}
+  addEventListener("scroll",onScroll,{passive:true});
+
+  /* sections = tabs on this one-page sample: view, revisit, dwell */
+  var sections=[["hero",".hero"],["dashboard",".dash-grid"],["money","#moneyHead"],["economy_forecast","section[aria-label='The economy, in plain terms']"],["totals",".stats"],["add_debt","#formHead"],["debts","#listHead"],["route","#routeHead"],["how_it_works",".how"],["walkthrough_cta","footer .cta"]];
   if("IntersectionObserver" in window){
-    var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting&&!en.target.dataset.fgpsSeen){en.target.dataset.fgpsSeen="1";track("tab_view",{tab:en.target.dataset.fgpsTab});if(en.target.dataset.fgpsTab==="route")track("route_view",{});if(en.target.dataset.fgpsTab==="forecast_economy")track("forecast_view",{});}});},{threshold:0.25});
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(en){var tab=en.target.dataset.fgpsTab;_sectionVisible[tab]=en.isIntersecting;
+      if(en.isIntersecting){var n=(_sectionsSeen[tab]||0)+1;_sectionsSeen[tab]=n;
+        if(n===1){track("section_view",{section:tab});track("tab_view",{tab:tab});
+          if(tab==="route")track("route_view",{});if(tab==="economy_forecast")track("forecast_view",{});
+          if(tab==="walkthrough_cta")track("cta_view",{placement:"footer"});if(tab==="hero")track("cta_view",{placement:"hero"});}
+        else if(n<=5)track("section_revisit",{section:tab,visit_number:n});}});},{threshold:0.25});
     sections.forEach(function(pair){var el=document.querySelector(pair[1]);if(el){el.dataset.fgpsTab=pair[0];io.observe(el);}});
   }
+
+  /* allowlisted clicks only: control id/class category, never label text or values */
+  var allowed={resetSampleTop:"reset_sample",loadExample:"reset_sample",clearAll:"clear_all",segAvalanche:"strategy_avalanche",segSnowball:"strategy_snowball",downloadBtn:"download_plan",copyBtn:"copy_summary",submitBtn:"debt_submit_click",cancelEdit:"cancel_edit"};
+  document.addEventListener("click",function(e){_interact("click");_clicks++;
+    var a=e.target.closest?e.target.closest("a,button"):null;
+    if(a&&a.hasAttribute("data-calendly")){track("calendly_click",{placement:a.closest("footer")?"footer":"hero",click_number:_counts.calendly_click||1});track("funnel_walkthrough_click",{});return;}
+    if(a&&a.classList.contains("edit-btn")){track("debt_edit_click",{});return;}
+    if(a&&a.classList.contains("del-btn")){track("debt_delete_click",{});return;}
+    if(a&&allowed[a.id]){track(allowed[a.id],{control:a.id});if(a.id==="downloadBtn"||a.id==="copyBtn")track("funnel_plan_saved",{method:a.id==="downloadBtn"?"download":"copy"});return;}
+    if(a)track("other_control_click",{control_type:a.tagName.toLowerCase()});
+  },true);
+  document.addEventListener("pointerdown",function(){_interact("pointer");},{passive:true});
+  document.addEventListener("keydown",function(e){_interact("key");if(e.key==="Tab")track("keyboard_navigation",{});});
+
+  /* field funnel: focus/change counts by field id only — values never read into events */
+  document.addEventListener("focusin",function(e){var id=e.target&&e.target.id;if(!id||!/^[A-Za-z][A-Za-z0-9]{0,30}$/.test(id))return;_interact("field");
+    _fieldFocus[id]=(_fieldFocus[id]||0)+1;if(_fieldFocus[id]===1)track("field_first_focus",{field:id});});
+  document.addEventListener("change",function(e){var id=e.target&&e.target.id;if(!id)return;_interact("change");
+    if(id==="fType")track("debt_type_selected",{type:/^[a-z]+$/.test(e.target.value)?e.target.value:"other"});
+    else if(id==="fHasPromo")track("promo_toggle",{enabled:!!e.target.checked});
+    else track("field_changed",{field:id});});
+  var deb={};document.addEventListener("input",function(e){var id=e.target&&e.target.id;if(!id)return;_interact("input");
+    clearTimeout(deb[id]);deb[id]=setTimeout(function(){track("field_edited",{field:id});if(id==="extraRange"||id==="extraInput")track("extra_payment_adjusted",{});if(id==="allocRange")track("allocation_adjusted",{});},900);});
+  var form=$("debtForm");if(form)form.addEventListener("submit",function(){setTimeout(function(){
+    var err=$("formErr");if(err&&err.classList.contains("show"))track("debt_form_error",{});else{track("debt_added_or_saved",{debt_count_bucket:_bucket(debts.length,[0,1,3,5,10])});track("funnel_customized",{});} },0);});
+
+  document.addEventListener("visibilitychange",function(){track(document.visibilityState==="hidden"?"tab_hidden":"tab_visible",{engaged_seconds:_engaged,active_seconds:_active,max_scroll_pct:_maxScroll});if(document.visibilityState==="hidden")_end("hidden");else _ended=false;});
+  addEventListener("resize",function(){var d=_device();track("viewport_change",{device:d.device,viewport:d.viewport,orientation:d.orientation});});
+  addEventListener("error",function(e){track("js_error",{message_bucket:/script/i.test(e.message||"")?"script":"other"});});
+  addEventListener("unhandledrejection",function(){track("js_error",{message_bucket:"promise"});});
+
+  function _end(reason){if(_ended)return;_ended=true;
+    var seen=Object.keys(_sectionsSeen).length;
+    track("session_summary",{reason:reason,engaged_seconds:_engaged,active_seconds:_active,max_scroll_pct:_maxScroll,sections_seen:seen,clicks:_clicks,
+      fields_touched:Object.keys(_fieldFocus).length,calendly_clicks:_counts.calendly_click||0,route_seen:!!_sectionsSeen.route,forecast_seen:!!_sectionsSeen.economy_forecast,
+      interested:(_engaged>=60&&(_sectionsSeen.route||_sectionsSeen.economy_forecast||_counts.calendly_click))?true:false,
+      funnel_stage:_counts.calendly_click?"walkthrough_click":_counts.funnel_customized?"customized":_sectionsSeen.route?"route":_engaged>=30?"engaged":"opened"});
+    Object.keys(_sectionDwell).forEach(function(k){if(_sectionDwell[k]>=5)track("section_dwell",{section:k,dwell_seconds:_sectionDwell[k]});});
+  }
+  addEventListener("pagehide",function(){_end("pagehide");});
+  window.freedomGpsAnalyticsSummary=function(){return {engaged_seconds:_engaged,active_seconds:_active,max_scroll_pct:_maxScroll,sections_seen:Object.keys(_sectionsSeen),counts:Object.assign({},_counts)};};
 })();
 
 loadParkerSample(false);
