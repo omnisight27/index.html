@@ -316,6 +316,36 @@ def test_fetch_dominance_and_fng():
         is None
 
 
+def test_refresh_day_cache_retries_failed_fetch_same_day():
+    # Regression (2026-12-10): dominance stayed null all day because a
+    # failed first fetch was day-cached; the next run must retry only
+    # the missing value.
+    calls = []
+
+    def fetch(url, timeout=30):
+        calls.append(url)
+        if 'coingecko.com' in url:
+            return {'data': {'market_cap_percentage': {'btc': 55.3}}}
+        return {'data': [{'value': '14'}]}
+
+    cache = {'date': '2026-12-10', 'dominance': None, 'fng': 5}
+    out = cf.refresh_day_cache(cache, '2026-12-10', fetch)
+    assert out == {'date': '2026-12-10', 'dominance': 55.3, 'fng': 5}
+    assert len(calls) == 1 and 'coingecko.com' in calls[0]
+    # Complete same-day cache: no calls at all.
+    calls.clear()
+    assert cf.refresh_day_cache(out, '2026-12-10', fetch) == out
+    assert calls == []
+    # New day: both values refetched.
+    out2 = cf.refresh_day_cache(out, '2026-12-11', fetch)
+    assert out2 == {'date': '2026-12-11', 'dominance': 55.3, 'fng': 14}
+    # Still failing: stays None for the next run to retry, never raises.
+    out3 = cf.refresh_day_cache(
+        {'date': '2026-12-10', 'dominance': None, 'fng': None},
+        '2026-12-10', _fake_fetch({}))
+    assert out3 == {'date': '2026-12-10', 'dominance': None, 'fng': None}
+
+
 def test_fetch_fng_history():
     fetch = _fake_fetch({'alternative.me': {'data': [
         {'value': '30', 'timestamp': '1517443200'},  # 2018-02-01

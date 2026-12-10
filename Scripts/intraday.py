@@ -4797,11 +4797,10 @@ def main():
             cycle_btc_daily = cycle_feed.update_btc_daily_store(
                 prior_cycle_btc_daily, _fetched_daily)
             cycle_diag['btc_closes'] = len(cycle_btc_daily)
-            if cycle_cache.get('date') != _today:
-                cycle_cache = {
-                    'date': _today,
-                    'dominance': cycle_feed.fetch_dominance(fetch_json),
-                    'fng': cycle_feed.fetch_fng(fetch_json)}
+            # refresh_day_cache retries a same-day None (failed fetch)
+            # instead of day-caching the failure until tomorrow.
+            cycle_cache = cycle_feed.refresh_day_cache(
+                cycle_cache, _today, fetch_json)
             _dom_now = cycle_cache.get('dominance')
             _fng_now = cycle_cache.get('fng')
             if _dom_now is not None:

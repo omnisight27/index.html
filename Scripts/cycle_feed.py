@@ -482,6 +482,27 @@ def fetch_fng(fetch_json):
         return None
 
 
+def refresh_day_cache(cache, today, fetch_json):
+    """Day cache {date, dominance, fng} for `today`, fetching only
+    what is missing. A failed fetch (e.g. CoinGecko rate-limiting
+    late in an intraday run) must NOT be day-cached as None: the
+    next hourly run retries just the missing value instead of the
+    DOM/FNG band reading "no data" until tomorrow. A complete
+    same-day cache is returned untouched (no extra API calls).
+    Returns a NEW dict; never raises."""
+    cache = cache if isinstance(cache, dict) else {}
+    if cache.get('date') != today:
+        return {'date': today,
+                'dominance': fetch_dominance(fetch_json),
+                'fng': fetch_fng(fetch_json)}
+    out = dict(cache)
+    if out.get('dominance') is None:
+        out['dominance'] = fetch_dominance(fetch_json)
+    if out.get('fng') is None:
+        out['fng'] = fetch_fng(fetch_json)
+    return out
+
+
 def fetch_fng_history(fetch_json):
     """{date_str: int} Fear & Greed history (Alternative.me limit=0 —
     full history, from 2018-02-01). {} on any failure."""
