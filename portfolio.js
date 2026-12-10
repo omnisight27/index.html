@@ -121,13 +121,21 @@
 
   // ---------- Pricing ----------
 
-  // Price resolution: manual entry wins (it's the override / the only stock
-  // feed), then the live CoinGecko price, then avg cost as a stale stand-in.
+  // Price resolution: live CoinGecko price first for crypto. A manual price
+  // is only the override / only feed for USD, USDC and stocks & ETFs — for
+  // crypto it is a sync-time snapshot (Dec 9, 2026 sync stamped the backend
+  // spot into manual_price, freezing values vs Coinbase), so it serves only
+  // as a fallback when no live price loaded. Then avg cost, stale stand-in.
+  function manualWins(h) {
+    var sym = String(h.symbol || '').toUpperCase();
+    return sym === 'USD' || sym === 'USDC' || h.asset_class === 'stocks_etfs';
+  }
   function priceFor(h) {
     var mp = parseFloat(h.manual_price);
-    if (mp > 0) return { price: mp, source: 'manual' };
     var live = priceMap[String(h.symbol || '').toUpperCase()];
+    if (manualWins(h) && mp > 0) return { price: mp, source: 'manual' };
     if (live) return { price: live, source: 'live' };
+    if (mp > 0) return { price: mp, source: 'manual' };
     var ac = parseFloat(h.avg_cost);
     if (ac > 0) return { price: ac, source: 'stale' };
     return null;
@@ -140,7 +148,7 @@
     var needed = {};
     holdings.forEach(function (h) {
       var s = String(h.symbol || '').toUpperCase();
-      if (s && !(parseFloat(h.manual_price) > 0)) needed[s] = true;
+      if (s && !manualWins(h)) needed[s] = true;
     });
     var symbols = Object.keys(needed);
     if (!symbols.length) return Promise.resolve();
@@ -522,6 +530,7 @@
           h.units = String(p.units);
           if (p.staked) h.staked = true;
           h.source = 'coinbase';
+          if (p.asset_class) h.asset_class = p.asset_class;
           // Sync wins: fills-derived cost basis is the user's actual trade
           // history; a stale hand-typed number is never better.
           // No fills-derived basis = no basis. Clear any stale hand-typed
@@ -533,7 +542,7 @@
             symbol: sym, units: String(p.units),
             avg_cost: (p.avg_cost_usd != null && p.avg_cost_usd !== '') ? String(p.avg_cost_usd) : '',
             manual_price: p.price_usd ? String(p.price_usd) : (sym === 'USDC' ? '1' : ''),
-            staked: !!p.staked, source: 'coinbase'
+            staked: !!p.staked, source: 'coinbase', asset_class: p.asset_class || 'crypto'
           });
           bySym[sym] = holdings.length - 1;
         }
