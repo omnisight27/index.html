@@ -1822,3 +1822,88 @@ def test_commodity_feed_universe_and_thesis():
     assert t['expected_return_pct'] == 10.0  # floored from 0.6%
     assert t['horizon'] == '7-day swing'
     assert t['target_floored'] is True
+
+
+# ------------------------------------------------------- fetch_json retry
+# 2026-12-11 review: a first-429 returned None with no retry, silently
+# emptying the shadow tail (Dec 10) under CoinGecko free-tier throttling.
+
+class _FakeResponse:
+    def __init__(self, payload):
+        self._payload = payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self):
+        return json.dumps(self._payload).encode()
+
+
+def _http_error(code, headers=None):
+    import email.message
+    import urllib.error
+    hdrs = email.message.Message()
+    for k, v in (headers or {}).items():
+        hdrs[k] = v
+    return urllib.error.HTTPError('https://example.test/x', code,
+                                  'err', hdrs, None)
+
+
+def test_fetch_json_retries_429_then_succeeds():
+    calls, sleeps = [], []
+
+    def opener(req, timeout=None):
+        calls.append(1)
+        if len(calls) < 3:
+            raise _http_error(429)
+        return _FakeResponse({'ok': True})
+
+    out = intraday.fetch_json('https://example.test/x', _opener=opener,
+                              _sleep=sleeps.append)
+    assert out == {'ok': True}
+    assert len(calls) == 3
+    assert sleeps == [2.0, 6.0]
+
+
+def test_fetch_json_honors_retry_after_capped():
+    calls, sleeps = [], []
+
+    def opener(req, timeout=None):
+        calls.append(1)
+        if len(calls) == 1:
+            raise _http_error(503, {'Retry-After': '5'})
+        return _FakeResponse([1, 2])
+
+    out = intraday.fetch_json('https://example.test/x', _opener=opener,
+                              _sleep=sleeps.append)
+    assert out == [1, 2]
+    assert sleeps == [5.0]
+    # Absurd Retry-After falls back to the bounded backoff.
+    assert intraday._retry_delay(429, {'Retry-After': '3600'}, 0) == 2.0
+
+
+def test_fetch_json_no_retry_on_404_or_persistent_429():
+    calls = []
+
+    def opener_404(req, timeout=None):
+        calls.append(1)
+        raise _http_error(404)
+
+    assert intraday.fetch_json('https://example.test/x',
+                               _opener=opener_404,
+                               _sleep=lambda s: None) is None
+    assert len(calls) == 1
+
+    calls.clear()
+
+    def opener_429(req, timeout=None):
+        calls.append(1)
+        raise _http_error(429)
+
+    assert intraday.fetch_json('https://example.test/x',
+                               _opener=opener_429,
+                               _sleep=lambda s: None) is None
+    assert len(calls) == 3  # initial + 2 retries, then fail-open None

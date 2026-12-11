@@ -6,7 +6,7 @@ Runs separately from the swing engine (nexintel.py).
 Strategy: hourly momentum + mean-reversion on top 50 coins by market cap.
 Horizon: 1-4 hours. Tighter stops than swing (0.8x hourly vol).
 """
-import json, os, math, sys, tempfile, urllib.request, subprocess
+import json, os, math, sys, tempfile, time, urllib.error, urllib.request, subprocess
 from datetime import datetime, timezone
 
 try:
@@ -111,14 +111,52 @@ DATA_DIR = os.path.join(REPO_ROOT, 'data')
 # loop publishes (same guard the swing engine got in the 2026-11-02 review).
 CHECK_MODE = '--check' in sys.argv[1:]
 
-def fetch_json(url, timeout=30):
-    req = urllib.request.Request(url, headers={'User-Agent': 'NexIntel-Intraday/1.0'})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode())
-    except Exception as e:
-        print(f'  [warn] {url[:70]}... failed: {e}')
+def _retry_delay(status, headers, attempt):
+    """Seconds to wait before retrying a throttled fetch, or None.
+
+    Only 429 (rate limit) and 503 (transient unavailable) retry — a 404
+    or a timeout will not fix itself in seconds. Retry-After is honored
+    when sane, capped so one throttled feed cannot stall the hourly run.
+    """
+    if status not in (429, 503) or attempt >= 2:
         return None
+    retry_after = None
+    if headers is not None:
+        try:
+            retry_after = float(headers.get('Retry-After'))
+        except (TypeError, ValueError):
+            retry_after = None
+    if retry_after is not None and 0 < retry_after <= 30:
+        return retry_after
+    return (2.0, 6.0)[attempt]
+
+
+def fetch_json(url, timeout=30, _opener=None, _sleep=None):
+    # Bounded retry on 429/503 (2026-12-11 review): CoinGecko free-tier
+    # throttling returned None on the first 429, which silently emptied
+    # the shadow tail (Dec 10) and nulled cycle dominance for a day
+    # (Dec 5-10). Two short retries recover most throttles; anything
+    # still failing returns None exactly as before (fail-open).
+    opener = _opener or urllib.request.urlopen
+    sleep = _sleep or time.sleep
+    for attempt in range(3):
+        req = urllib.request.Request(
+            url, headers={'User-Agent': 'NexIntel-Intraday/1.0'})
+        try:
+            with opener(req, timeout=timeout) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            delay = _retry_delay(e.code, e.headers, attempt)
+            if delay is None:
+                print(f'  [warn] {url[:70]}... failed: {e}')
+                return None
+            print(f'  [warn] {url[:70]}... HTTP {e.code}, '
+                  f'retry {attempt + 1}/2 in {delay:.0f}s')
+            sleep(delay)
+        except Exception as e:
+            print(f'  [warn] {url[:70]}... failed: {e}')
+            return None
+    return None
 
 def fetch_text(url, timeout=30):
     # Plain-text twin of fetch_json for CSV endpoints (FRED).
