@@ -64,3 +64,67 @@ def test_js_mirror_present_in_picks_and_tape():
         src = (root / name).read_text()
         assert 'moverGateOk' in src, name
         assert '0.98' in src and 'balance_score' in src, name
+
+
+RETEST = {'asset': 'XYZ', 'price': 100.0, 'live_price': 100.0,
+          'high_24h': 110.0, 'chg_1h': -2.0, 'chg_24h': 20.0,
+          'coiled': False, 'balance_score': 0.4,
+          'tradable': ['coinbase'],
+          'plan': {'entry': 100.0, 'take_profit': 110.0,
+                   'stop_loss': 98.0}}
+
+
+def test_pullback_retest_holds_edge_is_shadow_candidate():
+    v = mg.evaluate_mover(RETEST)
+    assert v['alert'] is False and v['shadow_only'] is True
+    assert v['retest_candidate'] is True and v['stage'] == 'retest_candidate'
+    rp = v['retest_plan']
+    assert rp['stop_loss'] < rp['entry'] < rp['take_profit']
+    assert rp['support'] == 100.0 and rp['reward_risk'] >= 1.5
+    # Pullback hour down: old would-be-buy false, universe true.
+    assert v['would_be_buy'] is False and v['in_universe'] is True
+
+
+def test_extended_mover_is_chase_not_retest():
+    v = mg.evaluate_mover({**RETEST, 'live_price': 109.0, 'price': 109.0,
+                           'chg_1h': 3.0})
+    assert v['retest_candidate'] is False and v['stage'] == 'chase'
+    assert v['alert'] is False
+
+
+def test_broken_support_is_fakeout():
+    v = mg.evaluate_mover({**RETEST, 'live_price': 97.0, 'price': 97.0})
+    assert v['retest_candidate'] is False and v['fake_out'] is True
+    assert v['alert'] is False
+
+
+def test_no_fresh_price_no_retest():
+    v = mg.evaluate_mover({**RETEST, 'live_price': None, 'price': None})
+    assert v['retest_candidate'] is False and v['alert'] is False
+
+
+def test_explicit_coil_edge_wins_as_support():
+    m = {**RETEST, 'coil_edge': 99.0, 'live_price': 99.5, 'price': 99.5}
+    v = mg.evaluate_mover(m)
+    assert v['support'] == 99.0 and v['retest_candidate'] is True
+
+
+def test_grade_levels_first_touch_and_expire():
+    assert mg.grade_levels(100, 110, 98, [101, 110])[0] == 'won'
+    assert mg.grade_levels(100, 110, 98, [99, 97.9])[0] == 'lost'
+    assert mg.grade_levels(100, 110, 98, [101]) == (None, None)
+    st, res = mg.grade_levels(100, 110, 98, [101], window_over=True)
+    assert st == 'expired' and res < 0  # drift does not cover costs
+
+
+def test_calibration_retest_vs_chase():
+    rec = ([{'kind': 'mover_retest', 'status': 'won', 'paper_pnl': 50}] * 20
+           + [{'kind': 'mover_retest', 'status': 'lost', 'paper_pnl': -30}] * 10
+           + [{'kind': 'mover_chase', 'status': 'won', 'paper_pnl': 50}] * 9
+           + [{'kind': 'mover_shadow', 'status': 'lost', 'paper_pnl': -30}] * 21
+           + [{'kind': 'mover_fakeout', 'status': 'lost', 'paper_pnl': -44.8}])
+    c = mg.calibration_report(rec)
+    assert c['retest']['win_rate'] == 66.7
+    assert c['chase']['win_rate'] == 30.0  # legacy shadow counts as chase
+    assert c['fakeout']['graded'] == 1 and c['promotable'] is True
+    assert 'Shadow-only' not in c['line']

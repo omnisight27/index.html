@@ -81,6 +81,10 @@ try:
     import coil_gate  # Coil-first BUY gate (Dec 12 rebuild)
 except ImportError:
     coil_gate = None
+try:
+    import signal_gate  # Signal confirmation gate (Dec 12 fix)
+except ImportError:
+    signal_gate = None
 
 # Trade Signal Gate v3.0 (Nic 2026-11-04): true-net return math + circuit
 # breaker. First-party modules in this directory — hard import on purpose:
@@ -3077,7 +3081,8 @@ def proof_roll_cmi_cumulative(cumulative, dropped):
 # before any gate influence is even proposed to Nic.
 PSYCH_KINDS = ('psych_scare', 'hl_coil', 'finra_squeeze', 'coil_charge',
                'playbook_trap', 'raw_chase', 'mover_fakeout',
-               'mover_shadow')
+               'mover_shadow', 'mover_retest', 'mover_chase',
+               'signal_confirmed', 'signal_raw')
 PSYCH_HORIZONS_H = (24, 168)    # labels '24h' and '7d'
 PSYCH_RECORD_CAP = 2000         # separate psych ledger cap
 PSYCH_MIN_SCORE = 3             # stages confirmed to record a call
@@ -3294,37 +3299,42 @@ def proof_playbook_candidates(items, name_by_sym, now, regime_tag):
 
 
 def proof_mover_gate_candidates(movers, name_by_sym, now, regime_tag):
-    """Sealed shadow for movers the Dec 12 gate kept off the BUY tape:
-    'mover_fakeout' (fresh-price recheck failed — live through stop /
-    >2% under entry; graded lost at the live drift, the PONS case) and
-    'mover_shadow' (fresh but no coil/trap context — chase, graded on
-    the plan levels over 24h). Display/shadow only, never a BUY input;
-    the book learns what the gate saved / what chasing would have done.
-    """
+    """Sealed shadow for movers (Dec 12 fix-movers): movers NEVER
+    alert BUY directly. Paired grading per mover in universe
+    (plan+tradable+24h>=15, pullback 1h may be down):
+      'mover_chase'  — enter at live/plan levels now (the old way,
+                       29% wins); graded 24h on plan levels.
+      'mover_retest' — ONLY when pullback retest holds coil
+                       edge/support + fresh price + playbook trap
+                       levels (mover_gate.retest_verdict); graded
+                       24h on trap levels.
+      'mover_fakeout'— fresh recheck failed / support broken; graded
+                       lost at live drift (PONS case), no chase row.
+    Same asset/run/horizon pairs teach retest vs chase honestly.
+    Display/shadow only, never a BUY input; promotion needs 30+
+    decisive retests beating chase + Nic approval."""
     cands = []
     for m in movers or []:
         gate = (m or {}).get('mover_gate') or {}
-        if not gate.get('would_be_buy') or gate.get('alert'):
+        if not (gate.get('in_universe') or gate.get('would_be_buy')):
             continue
+        if gate.get('alert'):
+            continue  # movers never alert; guard against regressions
         plan = m.get('plan') or {}
         sym = (m.get('asset') or '').upper()
-        kind = 'mover_fakeout' if gate.get('fake_out') else 'mover_shadow'
-        cand = _proof_candidate(
-            kind, sym, (name_by_sym or {}).get(sym) or m.get('name') or sym,
-            'LONG', plan, now, 24,
-            tags={'band': 'fakeout' if gate.get('fake_out') else 'shadow',
-                  'regime': regime_tag},
-            gate_src={'tradable': m.get('tradable'),
-                      'chg_1h': m.get('chg_1h'), 'chg_24h': m.get('chg_24h')},
-            extra={'horizon': '24h',
-                   'cell': f"{'fakeout' if gate.get('fake_out') else 'shadow'}:LONG",
-                   'mover_gate': gate,
-                   'live_price': gate.get('live_price')})
-        if not cand:
-            continue
+        name = (name_by_sym or {}).get(sym) or m.get('name') or sym
+        gate_src = {'tradable': m.get('tradable'),
+                    'chg_1h': m.get('chg_1h'), 'chg_24h': m.get('chg_24h')}
         if gate.get('fake_out'):
-            # Already known at kill time: grade it lost now at the
-            # live-vs-entry drift (seal fields untouched, seal verifies).
+            cand = _proof_candidate(
+                'mover_fakeout', sym, name, 'LONG', plan, now, 24,
+                tags={'band': 'fakeout', 'regime': regime_tag},
+                gate_src=gate_src,
+                extra={'horizon': '24h', 'cell': 'fakeout:LONG',
+                       'mover_gate': gate,
+                       'live_price': gate.get('live_price')})
+            if not cand:
+                continue
             live, entry = gate.get('live_price'), cand['entry']
             result = round((live - entry) / entry * 100, 2) if live else \
                 -cand['max_loss_pct']
@@ -3332,7 +3342,76 @@ def proof_mover_gate_candidates(movers, name_by_sym, now, regime_tag):
                         paper_pnl=round(result * PAPER_USD / 100, 2),
                         ts_closed=now.isoformat(), last_price=live or entry,
                         fake_out=True)
-        cands.append(cand)
+            cands.append(cand)
+            continue
+        chase = _proof_candidate(
+            'mover_chase', sym, name, 'LONG', plan, now, 24,
+            tags={'band': 'chase', 'regime': regime_tag},
+            gate_src=gate_src,
+            extra={'horizon': '24h', 'cell': 'chase:LONG',
+                   'mover_gate': gate,
+                   'live_price': gate.get('live_price')})
+        if chase:
+            cands.append(chase)
+        if gate.get('retest_candidate') and gate.get('retest_plan'):
+            retest = _proof_candidate(
+                'mover_retest', sym, name, 'LONG',
+                gate['retest_plan'], now, 24,
+                tags={'band': 'retest', 'regime': regime_tag},
+                gate_src=gate_src,
+                extra={'horizon': '24h', 'cell': 'retest:LONG',
+                       'mover_gate': gate,
+                       'live_price': gate.get('live_price'),
+                       'support': gate.get('support')})
+            if retest:
+                cands.append(retest)
+    return cands
+
+def proof_signal_gate_candidates(signals, psych_snapshot, hl_map,
+                                 calibration, name_by_sym, now,
+                                 regime_tag):
+    """Sealed shadow grading confirmed vs raw signals (Dec 12 fix):
+    every top signal grades as 'signal_raw'; the coil +
+    psychology/positioning-confirmed subset ALSO grades as
+    'signal_confirmed' (same thesis levels, +2h horizon). A signal
+    only COUNTS when calibration bucket actual >= 60% over >= 30
+    decisive (signal_gate) — until then counts=False on every row.
+    Stamps each signal's signal_gate verdict in place. Shadow only,
+    never a BUY input, never an alert."""
+    cands = []
+    if signal_gate is None:
+        return cands
+    for s in signals or []:
+        sym = ((s or {}).get('asset') or '').upper()
+        if not sym:
+            continue
+        pos_dir = pos_band = None
+        if positioning_feed is not None:
+            pos_dir, pos_band = positioning_feed.hl_shadow_signal(
+                (hl_map or {}).get(sym))
+        verdict = signal_gate.evaluate(
+            s, psych=psych_snapshot, pos_direction=pos_dir,
+            pos_band=pos_band, calibration=calibration)
+        s['signal_gate'] = verdict
+        kinds = [('signal_raw', 'raw')]
+        if verdict['confirmed']:
+            kinds.append(('signal_confirmed', 'confirmed'))
+        for kind, band in kinds:
+            cand = _proof_candidate(
+                kind, sym, (name_by_sym or {}).get(sym) or s.get('name'),
+                s.get('direction'), s.get('thesis'), now, 2,
+                tags={'band': band, 'regime': regime_tag},
+                gate_src={'confidence': s.get('confidence'),
+                          'tradable': s.get('tradable'),
+                          'news_flag': s.get('news_flag')},
+                extra={'horizon': '2h',
+                       'cell': f"{band}:{s.get('direction') or 'LONG'}",
+                       'signal_gate': verdict,
+                       'counts': verdict['counts'],
+                       'balance_score': s.get('balance_score'),
+                       'coiled': s.get('coiled')})
+            if cand:
+                cands.append(cand)
     return cands
 
 
@@ -3484,6 +3563,28 @@ def proof_grade(record, mkt_by_sym, charts_by_sym, now,
                 e['result_pct'] = round(m_result, 2)
                 e['paper_pnl'] = round(m_result * PAPER_USD / 100, 2)
                 e['ts_closed'] = now.isoformat()
+            continue
+        if e.get('kind') in ('mover_retest', 'mover_chase') \
+                and mover_gate is not None:
+            # Retest vs chase grade on their OWN levels (trap vs
+            # plan), first touch — not fixed psych levels.
+            from datetime import timedelta as _td
+            _pts = [pr for ts, pr in (charts_by_sym.get(sym) or [])
+                    if opened and ts >= opened.timestamp() * 1000]
+            if cur:
+                _pts.append(cur)
+            _exit = _iso_parse(e.get('exit_by') or '')
+            _over = bool(_exit and now > _exit + _td(hours=2))
+            m_status, m_result = mover_gate.grade_levels(
+                e.get('entry'), e.get('take_profit'),
+                e.get('stop_loss'), _pts, window_over=_over)
+            if m_status:
+                e['status'] = m_status
+                e['result_pct'] = round(m_result, 2)
+                e['paper_pnl'] = round(m_result * PAPER_USD / 100, 2)
+                e['ts_closed'] = now.isoformat()
+                if m_status == 'expired':
+                    e['psych_expired'] = True
             continue
         if e.get('kind') in PSYCH_KINDS:
             # Psych entries grade on the fixed levels, not the plain
@@ -5097,6 +5198,8 @@ def main():
                              if c.get('price_change_percentage_24h_in_currency') is not None
                              else (c.get('price_change_percentage_24h') or 0), 2),
             'market_cap': c.get('market_cap') or 0,
+            'high_24h': c.get('high_24h'),
+            'low_24h': c.get('low_24h'),
             'direction': direction,
             'tradable': tradable_on((c['symbol'] or '').upper()),
             'venues': venues_on((c['symbol'] or '').upper()),
@@ -6153,6 +6256,16 @@ def main():
     n_psych_cands += len(_mgcands)
     if _mgcands:
         proof_record_cmi(psych_record, _mgcands, proof_now)
+    # Signal confirmation shadow (Dec 12 fix): raw vs coil+psych/
+    # positioning-confirmed, sealed; counts only when calibration
+    # bucket actual>=60 over 30+ decisive. Never alerts.
+    _sgcands = proof_signal_gate_candidates(
+        longs + shorts, psych_snapshot, hl_map,
+        proof_calibration(proof, prior_cumulative),
+        name_by_sym, proof_now, regime_tag)
+    n_psych_cands += len(_sgcands)
+    if _sgcands:
+        proof_record_cmi(psych_record, _sgcands, proof_now)
     psych_record, psych_dropped = _proof_trim(
         psych_record, cap=PSYCH_RECORD_CAP)
     psych_cumulative = proof_roll_psych_cumulative(
@@ -6270,6 +6383,15 @@ def main():
     if coil_gate is not None:
         pstats['coil_calibration'] = coil_gate.calibration_report(
             proof, cumulative, psych_record)
+    # Confirmed vs raw signals (Dec 12 fix): does coil+psych/
+    # positioning confirmation lift the 40% signal lane?
+    if signal_gate is not None:
+        pstats['signal_lanes'] = signal_gate.lane_report(
+            psych_record, psych_cumulative)
+    # Mover retest vs chase calibration (Dec 12 fix-movers).
+    if mover_gate is not None:
+        pstats['mover_calibration'] = mover_gate.calibration_report(
+            psych_record)
     # Tamper-evident seal: backfill legacy seals onto any pre-seal
     # entries still riding in the ledgers (one-time per entry, labeled
     # legacy), then publish the verify summary with the payload so
