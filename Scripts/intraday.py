@@ -57,6 +57,10 @@ try:
     import fred_feed  # FRED macro track, Phase 1 (display only)
 except ImportError:
     fred_feed = None
+try:
+    import psych_feed  # Psychology/big-data track, Phase 1 (display only)
+except ImportError:
+    psych_feed = None
 
 # Trade Signal Gate v3.0 (Nic 2026-11-04): true-net return math + circuit
 # breaker. First-party modules in this directory — hard import on purpose:
@@ -2813,6 +2817,153 @@ def proof_roll_cmi_cumulative(cumulative, dropped):
     return out
 
 
+# --- Psychology track, Phase 1 (shadow grading, Nic 2026-12-12) ---
+# kind='psych_scare': when the Scare Score confirms >= 3 of the 4
+# stages (fear headline -> panic -> accumulation -> relief), one
+# LONG BTC candidate per horizon (24h + 7d) joins its own ledger
+# (proof.psych_record, cap 2000 — same shape as the CMI ledger, so
+# the 100-entry main ledger is never flooded). Fixed levels match
+# the pattern/cycle/CMI tracks (+4.2% / -2.1%, +$28 / -$35 on
+# $1,000 paper; EXPIRED grades at the horizon close). Display-only:
+# no gate, no alert, no confidence input. Calibration rule applies:
+# scare calls must hit at their stated rate over >= 30 graded calls
+# before any gate influence is even proposed to Nic.
+PSYCH_KINDS = ('psych_scare',)
+PSYCH_HORIZONS_H = (24, 168)    # labels '24h' and '7d'
+PSYCH_RECORD_CAP = 2000         # separate psych ledger cap
+PSYCH_MIN_SCORE = 3             # stages confirmed to record a call
+
+
+def _proof_grade_psych(e, charts_by_sym, now, opened, cur):
+    """Grade one psych_scare entry (24h/7d fixed levels, 8-day hard
+    cap like cmi_regime). Returns (status, result_pct) or
+    (None, None). Never raises."""
+    return _fixed_level_grade(e, charts_by_sym, now, opened, cur, 8,
+                              'psych_expired')
+
+
+def proof_psych_candidates(snapshot, mkt_by_sym, name_by_sym, now,
+                           regime_tag):
+    """Ledger candidates for one run's Scare Score. Below
+    PSYCH_MIN_SCORE stages: no call — the pattern is not confirmed
+    and the book does not grade maybes. LONG BTC only in v1 (the
+    accumulation leg is BTC ETF dollars; ETH joins when a keyless
+    ETH flow source exists). One row per horizon; the band carries
+    the score ('scare3'/'scare4') so the scoreboard can tell a
+    3-stage call from a 4-stage one."""
+    cands = []
+    score = (snapshot or {}).get('scare_score') or 0
+    if score < PSYCH_MIN_SCORE:
+        return cands
+    mkt = (mkt_by_sym or {}).get('BTC') or {}
+    try:
+        entry = float(mkt.get('price') or 0)
+    except (TypeError, ValueError):
+        entry = 0
+    if not entry or entry <= 0:
+        return cands
+    for horizon_h in PSYCH_HORIZONS_H:
+        label = '24h' if horizon_h == 24 else '7d'
+        cand = _proof_candidate(
+            'psych_scare', 'BTC',
+            (name_by_sym or {}).get('BTC') or 'BTC',
+            'LONG', _proof_pattern_plan(entry, 'LONG'),
+            now, horizon_h,
+            tags={'band': f'scare{score}', 'regime': regime_tag},
+            gate_src={},
+            extra={'horizon': label, 'cell': f'scare{score}:LONG',
+                   'scare_score': score,
+                   'stages': (snapshot or {}).get('stages')})
+        if cand:
+            cands.append(cand)
+    return cands
+
+
+def psych_cell_key(e):
+    """(kind, band, direction, horizon) for a psych ledger entry."""
+    return (e.get('kind') or '?', e.get('band') or 'na',
+            e.get('direction') or 'LONG', e.get('horizon') or '?')
+
+
+def psych_scoreboard(record, cumulative=None):
+    """Per-cell psych scoreboard (same reporting shape as the CMI
+    scoreboard, minus CMI exits): graded, wins, losses, expired,
+    win rate, Wilson 95% lower bound, expectancy $ per $1,000
+    paper. Reported — never gated. The >= 30 graded calibration
+    bar is shown as a fact (meets_calibration_n30)."""
+    cells = {}
+
+    def bucket(key):
+        return cells.setdefault(key, {'graded': 0, 'wins': 0,
+                                      'losses': 0, 'expired': 0,
+                                      'paper_pnl_total': 0.0})
+    for e in record or []:
+        if e.get('kind') not in PSYCH_KINDS:
+            continue
+        if e.get('status') not in ('won', 'lost', 'expired'):
+            continue
+        b = bucket(psych_cell_key(e))
+        b['graded'] += 1
+        if e.get('status') == 'won':
+            b['wins'] += 1
+        elif e.get('status') == 'lost':
+            b['losses'] += 1
+        if e.get('psych_expired'):
+            b['expired'] += 1
+        b['paper_pnl_total'] += e.get('paper_pnl') or 0
+    for key_str, c in (cumulative or {}).items():
+        parts = key_str.split('|')
+        if len(parts) != 4:
+            continue
+        b = bucket(tuple(parts))
+        for f in ('graded', 'wins', 'losses', 'expired'):
+            b[f] += c.get(f, 0)
+        b['paper_pnl_total'] += c.get('paper_pnl_total', 0)
+    rows = []
+    for (kind, band, direction, horizon), b in sorted(cells.items()):
+        wl = b['wins'] + b['losses']
+        lo = wilson_lower(b['wins'], wl)
+        rows.append({
+            'kind': kind, 'band': band, 'direction': direction,
+            'horizon': horizon,
+            'graded': b['graded'], 'wins': b['wins'],
+            'losses': b['losses'], 'expired': b['expired'],
+            'win_rate': round(b['wins'] / wl * 100, 1) if wl else None,
+            'wilson_lower_95': (round(lo * 100, 1)
+                                if lo is not None else None),
+            'expectancy_per_1000': (
+                round(b['paper_pnl_total'] / b['graded'], 2)
+                if b['graded'] else None),
+            'paper_pnl_total': round(b['paper_pnl_total'], 2),
+            'meets_calibration_n30': b['graded'] >= 30,
+        })
+    return rows
+
+
+def proof_roll_psych_cumulative(cumulative, dropped):
+    """Fold closed psych entries rolling off the capped ledger into
+    persistent per-cell counters (same shape as
+    proof_roll_cmi_cumulative). Open entries are never rolled."""
+    out = {k: dict(v) for k, v in (cumulative or {}).items()}
+    for e in dropped:
+        if e.get('kind') not in PSYCH_KINDS:
+            continue
+        st = e.get('status')
+        if st not in ('won', 'lost', 'expired'):
+            continue
+        key = '|'.join(psych_cell_key(e))
+        c = out.setdefault(key, {'graded': 0, 'wins': 0, 'losses': 0,
+                                 'expired': 0, 'paper_pnl_total': 0.0})
+        c['graded'] += 1
+        c['wins' if st == 'won' else 'losses' if st == 'lost'
+          else 'expired'] += 1
+        if e.get('psych_expired'):
+            c['expired'] += 1
+        c['paper_pnl_total'] = round(c['paper_pnl_total'] +
+                                     (e.get('paper_pnl') or 0), 2)
+    return out
+
+
 def proof_grade(record, mkt_by_sym, charts_by_sym, now,
                 cmi_by_sym=None):
     """Grade every open ledger entry against fresh market data.
@@ -2875,6 +3026,17 @@ def proof_grade(record, mkt_by_sym, charts_by_sym, now,
                 e['status'] = m_status
                 e['result_pct'] = round(m_result, 2)
                 e['paper_pnl'] = round(m_result * PAPER_USD / 100, 2)
+                e['ts_closed'] = now.isoformat()
+            continue
+        if e.get('kind') in PSYCH_KINDS:
+            # Psych entries grade on the fixed levels, not the plain
+            # since-entry path — see _proof_grade_psych.
+            y_status, y_result = _proof_grade_psych(
+                e, charts_by_sym, now, opened, cur)
+            if y_status:
+                e['status'] = y_status
+                e['result_pct'] = round(y_result, 2)
+                e['paper_pnl'] = round(y_result * PAPER_USD / 100, 2)
                 e['ts_closed'] = now.isoformat()
             continue
         if e.get('kind') == 'setup':
@@ -3951,6 +4113,24 @@ def main():
                 (_prior.get('proof') or {}).get('commodity_cumulative') or {}
     except Exception:
         pass
+    # Psychology track, Phase 1: the separate psych ledger +
+    # cumulative counters, the day-cache for the slow legs (F&G,
+    # put/call, VIX, ETF flows), and the Scare Score history store.
+    prior_psych_record = []
+    prior_psych_cumulative = {}
+    prior_psych_cache = {}
+    prior_psych_history = []
+    try:
+        with open(os.path.join(DATA_DIR, 'intraday.json')) as f:
+            _prior = json.load(f) or {}
+            prior_psych_record = \
+                (_prior.get('proof') or {}).get('psych_record') or []
+            prior_psych_cumulative = \
+                (_prior.get('proof') or {}).get('psych_cumulative') or {}
+            prior_psych_cache = _prior.get('psych_cache') or {}
+            prior_psych_history = _prior.get('psych_history') or []
+    except Exception:
+        pass
     # Coins not tradable on major US exchanges (delisted / regulatory)
     BLOCKED = {'XMR',  # Monero — delisted from Coinbase
                # Stablecoins are cash, not trades — never pick or alert them (USDT incident 2026-10-23)
@@ -4928,6 +5108,53 @@ def main():
                 prior_fred_cache, dict) else {})
             print(f'  [warn] FRED feed failed (fail-open): {e}')
 
+    # --- Psychology track, Phase 1 (display-only research) ---
+    # Scare Score: fear headline (GDELT tone/volume, hourly) ->
+    # panic (F&G / Cboe put/call / VIX, day-cached) -> accumulation
+    # (BTC ETF net flows $, day-cached) -> relief (tone recovering).
+    # Fail-open throughout: no data -> stage unconfirmed, never a
+    # guess, never an exception — and this block NEVER records a
+    # gate event (diagnostic-only; it must never trip the breaker).
+    psych_snapshot = {}
+    psych_cache = (prior_psych_cache
+                   if isinstance(prior_psych_cache, dict) else {})
+    psych_history = prior_psych_history
+    psych_diag = {'daily_cached': False, 'error': None}
+    if psych_feed is not None:
+        try:
+            _today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+            if psych_cache.get('date') != _today:
+                _daily = psych_feed.fetch_daily(fetch_json, fetch_text)
+                psych_cache = {'date': _today, 'daily': _daily}
+            else:
+                psych_diag['daily_cached'] = True
+            # GDELT 429s in Dec 2026 tests and fetch_json's bounded
+            # retry would stall each of the 4 queries ~40s; a
+            # single-attempt text fetch bounds the leg and fails
+            # open to "stage unconfirmed" instead.
+            def _gdelt_json(url):
+                try:
+                    return json.loads(fetch_text(url, timeout=12)
+                                      or 'null')
+                except Exception:
+                    return None
+            _headline = psych_feed.fetch_headlines(
+                _gdelt_json, run_ts)
+            psych_snapshot = psych_feed.build_snapshot(
+                _headline, psych_cache.get('daily') or {},
+                datetime.now(timezone.utc).isoformat())
+            psych_history = psych_feed.update_history(
+                prior_psych_history, psych_snapshot, run_ts)
+            print(f"  {psych_feed.pulse_line(psych_snapshot)}")
+        except Exception as e:
+            psych_diag['error'] = str(e)[:200]
+            psych_snapshot = {}
+            psych_cache = (prior_psych_cache
+                           if isinstance(prior_psych_cache, dict)
+                           else {})
+            psych_history = prior_psych_history
+            print(f'  [warn] Psych feed failed (fail-open): {e}')
+
     # --- Cycle research track, Phase 1 (display-only research) ---
     # Today's cycle state: BTC daily closes via Kraken public OHLC
     # (interval=1440, forming day dropped), dominance via CoinGecko
@@ -5021,6 +5248,7 @@ def main():
     shadow_record = list(prior_shadow_record)
     stock_record = list(prior_stock_record)
     commodity_record = list(prior_commodity_record)
+    psych_record = list(prior_psych_record)
     # Pattern-flood fix (Nic 2026-12-08): pattern entries that rode
     # in the main record before the split move to the pattern ledger
     # — history is preserved and grading continues there; the main
@@ -5084,6 +5312,14 @@ def main():
         _need = 8 if e.get('horizon') == '7d' else 2
         cycle_days_by_sym[_sym] = max(cycle_days_by_sym.get(_sym, 0),
                                       _need)
+    # Psych entries grade over 24h/7d — same chart spans as CMI.
+    for e in list(psych_record):
+        if e.get('status') != 'open':
+            continue
+        _sym = e['asset']
+        _need = 8 if e.get('horizon') == '7d' else 2
+        cycle_days_by_sym[_sym] = max(cycle_days_by_sym.get(_sym, 0),
+                                      _need)
     for _sym, _days in sorted(cycle_days_by_sym.items()):
         if _sym not in id_by_sym:
             continue
@@ -5139,6 +5375,8 @@ def main():
             cmi_series_by_sym = {}
     proof_grade(cmi_record, mkt_by_sym, charts_by_sym, proof_now,
                 cmi_by_sym=cmi_series_by_sym)
+    # Psychology track: grade the psych ledger on the fixed levels.
+    proof_grade(psych_record, mkt_by_sym, charts_by_sym, proof_now)
     # Shadow universe, Phase 1: grade the shadow ledger the same way
     # as live signals (default since-entry path — 'signal_shadow' is
     # not a pattern/cycle/CMI kind, so it grades exactly like 'signal').
@@ -5309,6 +5547,23 @@ def main():
                                          cap=CMI_RECORD_CAP)
     cmi_cumulative = proof_roll_cmi_cumulative(
         prior_cmi_cumulative, cmi_dropped)
+    # Psychology track, Phase 1 (shadow grading only): Scare Score
+    # >= 3 stages records one LONG BTC row per horizon (24h + 7d).
+    # proof_record_cmi is the generic 24h-dedup recorder (same
+    # asset+kind+cell+horizon never re-recorded within 24h; no
+    # open-block, so overlapping 7d windows are intended). No gate,
+    # no alert, no confidence input — the book just gains rows.
+    n_psych_cands = 0
+    if psych_snapshot:
+        _ycands = proof_psych_candidates(
+            psych_snapshot, mkt_by_sym, name_by_sym, proof_now,
+            regime_tag)
+        n_psych_cands = len(_ycands)
+        proof_record_cmi(psych_record, _ycands, proof_now)
+    psych_record, psych_dropped = _proof_trim(
+        psych_record, cap=PSYCH_RECORD_CAP)
+    psych_cumulative = proof_roll_psych_cumulative(
+        prior_psych_cumulative, psych_dropped)
     n_added = proof_record_new(proof, proof_cands, proof_now)
     proof, dropped = _proof_trim(proof)
     cumulative = proof_roll_cumulative(prior_cumulative, dropped)
@@ -5403,6 +5658,8 @@ def main():
         cycle_record, cycle_cumulative)
     pstats['cmi_scoreboard'] = cmi_scoreboard(
         cmi_record, cmi_cumulative)
+    pstats['psych_scoreboard'] = psych_scoreboard(
+        psych_record, psych_cumulative)
     pstats['shadow_scoreboard'] = proof_cells(
         shadow_record, shadow_cumulative)
     pstats['shadow_flagged_cells'] = proof_flagged_cells(
@@ -5420,7 +5677,8 @@ def main():
     # legacy), then publish the verify summary with the payload so
     # the page can show the counts without trusting this run.
     _all_ledgers = [proof, pattern_record, cycle_record, cmi_record,
-                    shadow_record, stock_record, commodity_record]
+                    shadow_record, stock_record, commodity_record,
+                    psych_record]
     _n_legacy_sealed = proof_seal_legacy(_all_ledgers, proof_now)
     if _n_legacy_sealed:
         print(f'  Proof book: legacy-sealed {_n_legacy_sealed} '
@@ -5431,7 +5689,8 @@ def main():
               f"seal MISMATCHES — record altered after sealing")
     print(f"  Proof book: +{n_added} new calls "
           f"({n_cycle_cands} cycle, "
-          f"{n_cmi_cands} CMI, {n_shadow_added} shadow, "
+          f"{n_cmi_cands} CMI, {n_psych_cands} psych, "
+          f"{n_shadow_added} shadow, "
           f"{n_stock_added} stock, {n_commodity_added} commodity), "
           f"+{n_pattern_added} pattern (separate ledger), "
           f"{pstats['open']} open, "
@@ -5575,6 +5834,14 @@ def main():
         'cmi': cmi,
         'cmi_pulse': cmi_pulse,
         'cmi_diag': cmi_diag,
+        # Psychology track, Phase 1 (display-only research): Scare
+        # Score + stages + plain-English line, headline tone/volume
+        # per theme, F&G / put/call / VIX, BTC ETF flows, the
+        # day-cache, the score history store, and a diagnostic.
+        'psych': psych_snapshot,
+        'psych_diag': psych_diag,
+        'psych_cache': psych_cache,
+        'psych_history': psych_history,
         'proof': {'record': proof, 'stats': pstats, 'cumulative': cumulative,
                   'pattern_record': pattern_record,
                   'pattern_cumulative': pattern_cumulative,
@@ -5588,6 +5855,8 @@ def main():
                   'stock_cumulative': stock_cumulative,
                   'commodity_record': commodity_record,
                   'commodity_cumulative': commodity_cumulative,
+                  'psych_record': psych_record,
+                  'psych_cumulative': psych_cumulative,
                   'seal_summary': seal_summary},
         'coins_scanned': len(mkts),
         # Shadow universe expansion, Phase 1 (display-only): top shadow
