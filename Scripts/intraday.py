@@ -69,6 +69,10 @@ try:
     import positioning_feed  # Hyperliquid + FINRA legs (shadow only)
 except ImportError:
     positioning_feed = None
+try:
+    import playbook as playbook_mod  # Crowd Cup playbook (Nic Dec 11)
+except ImportError:
+    playbook_mod = None
 
 # Trade Signal Gate v3.0 (Nic 2026-11-04): true-net return math + circuit
 # breaker. First-party modules in this directory — hard import on purpose:
@@ -651,6 +655,20 @@ STRETCH_VOL_MULT = 3.2   # runner sits one more vol-step past the base target
 # can actually trade at. One bulk call, no per-coin requests.
 COINBASE_STATS_URL = 'https://api.exchange.coinbase.com/products/stats'
 
+def _attach_playbook(plan, direction='LONG', spot=None):
+    """Attach the Crowd Cup playbook card to a plan (trap trigger,
+    invalidation, trail schedule, take-half, plain-English card).
+    Fail-open: a plan without a playbook still ships."""
+    if plan and playbook_mod is not None:
+        try:
+            pb = playbook_mod.build_playbook(plan, direction, spot=spot)
+            if pb:
+                plan['playbook'] = pb
+        except Exception:
+            pass
+    return plan
+
+
 def fetch_coinbase_prices(fetch_fn=None):
     """{SYMBOL: last-price} from the Coinbase Exchange public stats —
     the same source the ticker tape reads. Returns ({}, False) on any
@@ -804,7 +822,7 @@ def build_mover_plan(price, vol, chg_1h=None, chg_24h=None, rsi=None,
             blocks.append(f"adverse OI flow (OI {ox})")
         plan['stretch_suppressed'] = True
         plan['stretch_note'] = "; ".join(blocks)
-    return plan
+    return _attach_playbook(plan, 'LONG', spot=price)
 
 def build_accum_plan(price, vol, range_high=None, asset=None):
     """Trigger plan for a setting-up (accumulation) entry — the levels a
@@ -851,7 +869,7 @@ def build_accum_plan(price, vol, range_high=None, asset=None):
         return None
     exit_time = datetime.now(timezone.utc) + timedelta(hours=3)
     trigger_r, target_r, stop_r = _round_plan(trigger, target, stop)
-    return {
+    return _attach_playbook({
         'trigger_price': trigger_r,
         'entry': trigger_r,  # a fill happens at the trigger
         'take_profit': target_r,
@@ -867,7 +885,7 @@ def build_accum_plan(price, vol, range_high=None, asset=None):
         'expected_value_pct': round(0.55 * abs(target - trigger) / trigger * 100 - 0.45 * abs(trigger - stop) / trigger * 100, 2),
         'plan_basis': f'adaptive setup strength {_strength:.2f}' + (' — target floored at 10% minimum ($25 on $250)' if _floored else ''),
         'watch_for': _watch_for_text(asset, 'accum', trigger_r, target_r, stop_r),
-    }
+    }, 'LONG', spot=price)
 
 def build_coil_plan(price, vol, asset=None):
     """Immediate-entry plan for a coiled (pre-move) setup — the levels a
@@ -947,7 +965,7 @@ def build_coil_plan(price, vol, asset=None):
     _wf += (f" Sell half at {_fmt_price(target_r)}, let the rest run to "
             f"{_fmt_price(runner_r)} — the stop trails up behind it, so a dip "
             f"doesn't catch it on the way up.")
-    return {
+    return _attach_playbook({
         'trigger_price': entry_r,  # entry IS the trigger — price is already there
         'entry': entry_r,
         'take_profit': target_r,
@@ -969,7 +987,7 @@ def build_coil_plan(price, vol, asset=None):
         'runner_return_pct': round(abs(runner - entry) / entry * 100, 2),
         'trail_gap_pct': round(vol * 2.0, 2),
         'take_profit_pct': 50,
-    }
+    }, 'LONG', spot=price)
 
 # Stock 7-day swing plan levels (Nic 2026-12-07) and commodity 7-day
 # swing plan levels (Nic 2026-12-08): the thesis levels are
@@ -1100,7 +1118,7 @@ def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
     }
     if rescaled:
         plan['daily_vol_pct'] = round(dvol, 2)
-    return plan
+    return _attach_playbook(plan, direction, spot=entry)
 
 def _sig(v):
     """Round to 6 significant digits — keeps accum_history payloads lean."""
@@ -3049,7 +3067,8 @@ def proof_roll_cmi_cumulative(cumulative, dropped):
 # no gate, no alert, no confidence input. Calibration rule applies:
 # scare calls must hit at their stated rate over >= 30 graded calls
 # before any gate influence is even proposed to Nic.
-PSYCH_KINDS = ('psych_scare', 'hl_coil', 'finra_squeeze', 'coil_charge')
+PSYCH_KINDS = ('psych_scare', 'hl_coil', 'finra_squeeze', 'coil_charge',
+               'playbook_trap', 'raw_chase')
 PSYCH_HORIZONS_H = (24, 168)    # labels '24h' and '7d'
 PSYCH_RECORD_CAP = 2000         # separate psych ledger cap
 PSYCH_MIN_SCORE = 3             # stages confirmed to record a call
@@ -3204,6 +3223,62 @@ def proof_coil_charge_candidates(coils, name_by_sym, now, regime_tag):
                 extra={'horizon': label, 'cell': f'{tier}:LONG',
                        'coil_charge': charge,
                        'balance_score': co.get('balance_score')})
+            if cand:
+                cands.append(cand)
+    return cands
+
+
+def proof_playbook_candidates(items, name_by_sym, now, regime_tag):
+    """Shadow-grade the Crowd Cup playbook vs raw chasing (sealed,
+    psych ledger, display-only, never a BUY input). Paired rows per
+    setup: 'playbook_trap' enters at the trap trigger (coil edge,
+    wait for price) with the plan's own levels; 'raw_chase' enters
+    at spot now (middle of the range) with the same % target/stop.
+    Same asset, same run, same horizon (24h) — the only difference
+    is trap discipline vs chasing. Fixed-level grading applies;
+    >= 30 graded pairs before any gate influence is proposed."""
+    cands = []
+    for it in items or []:
+        plan = (it or {}).get('plan') or {}
+        pb = plan.get('playbook') or {}
+        sym = ((it or {}).get('asset') or '').upper()
+        try:
+            spot = float(it.get('price') or 0)
+            trap = float(pb.get('trap_trigger') or plan.get('entry') or 0)
+            tp = float(plan.get('take_profit') or 0)
+            sl = float(plan.get('stop_loss') or 0)
+        except (TypeError, ValueError):
+            continue
+        if not (sym and spot > 0 and trap > 0 and tp > trap > sl > 0):
+            continue
+        # Only grade where trap vs spot actually differ (>0.3%):
+        # identical entries teach nothing.
+        if abs(trap - spot) / spot < 0.003:
+            continue
+        tp_pct = (tp - trap) / trap
+        sl_pct = (trap - sl) / trap
+        rows = (
+            ('playbook_trap', trap, tp, sl, 'trap'),
+            ('raw_chase', spot, spot * (1 + tp_pct),
+             spot * (1 - sl_pct), 'chase'),
+        )
+        for kind, entry, r_tp, r_sl, band in rows:
+            cand = _proof_candidate(
+                kind, sym,
+                (name_by_sym or {}).get(sym) or it.get('name') or sym,
+                'LONG',
+                {'entry': entry, 'take_profit': r_tp,
+                 'stop_loss': r_sl,
+                 'runner_target': pb.get('runner_target'),
+                 'trail_gap_pct': pb.get('trail_gap_pct'),
+                 'take_profit_pct': 50},
+                now, 24,
+                tags={'band': band, 'regime': regime_tag},
+                gate_src={'tradable': it.get('tradable')},
+                extra={'horizon': '24h', 'cell': f'{band}:LONG',
+                       'playbook': pb if kind == 'playbook_trap'
+                       else None,
+                       'spot_at_call': spot})
             if cand:
                 cands.append(cand)
     return cands
@@ -5995,6 +6070,12 @@ def main():
     n_psych_cands += len(_ccands2)
     if _ccands2:
         proof_record_cmi(psych_record, _ccands2, proof_now)
+    # Crowd Cup playbook vs raw chase (shadow only, sealed pairs).
+    _pbcands = proof_playbook_candidates(
+        coils + accum, name_by_sym, proof_now, regime_tag)
+    n_psych_cands += len(_pbcands)
+    if _pbcands:
+        proof_record_cmi(psych_record, _pbcands, proof_now)
     psych_record, psych_dropped = _proof_trim(
         psych_record, cap=PSYCH_RECORD_CAP)
     psych_cumulative = proof_roll_psych_cumulative(
