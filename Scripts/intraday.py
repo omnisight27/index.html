@@ -335,6 +335,77 @@ def balance_score(closes, volumes=None, closes_7d=None):
     except (TypeError, ValueError, ZeroDivisionError):
         return None, {}
 
+# --- Coil Charge (Nic 2026-12-12, display-only) --------------------------
+# How LOADED a coil is, not just how quiet: compression duration
+# (consecutive trailing hours the balance read stayed coiled), range
+# tightness (24h range as % of price), and volume dry-up when hourly
+# volumes exist (the markets payload carries none, so volume reads
+# None and weights renormalize — never guessed). 0-100. Display-only:
+# never a buy gate, alert, or confidence input. Sealed into proof
+# entries and graded in the shadow ledger (days-to-break / fake-out)
+# before any influence is proposed — calibration rule applies.
+def coil_charge(closes_7d, volumes=None):
+    """Coil Charge dict or None (fail open, like balance_score)."""
+    spark = [x for x in (closes_7d or []) if x is not None]
+    if len(spark) < 48:
+        return None
+    try:
+        bs, parts = balance_score(spark[-24:], closes_7d=spark)
+        if bs is None:
+            return None
+        # Compression duration: walk trailing hourly windows back
+        # while the balance read stays at/above the coiled threshold.
+        duration_h = 0
+        for end in range(len(spark), 47, -1):
+            w_bs, _ = balance_score(
+                spark[end - 24:end],
+                closes_7d=spark[max(0, end - 168):end])
+            if w_bs is None or w_bs < COILED_THRESHOLD:
+                break
+            duration_h += 1
+            if duration_h >= 120:
+                break
+        last = spark[-1]
+        rng24_pct = ((max(spark[-24:]) - min(spark[-24:])) / last * 100
+                     if last else None)
+        tightness = _clamp01(1.0 - (rng24_pct or 0) / 10.0)
+        duration_score = _clamp01(duration_h / 72.0)
+        vols = [x for x in (volumes or []) if x is not None]
+        dryup = None
+        if len(vols) >= 48:
+            recent = sum(vols[-24:]) / 24
+            prior = sum(vols[-48:-24]) / 24
+            if prior > 0:
+                ratio = recent / prior
+                # Dry-up peaks near half volume: quieter than before
+                # but not dead (dead-market veto lives in balance).
+                dryup = _clamp01(1.0 - abs(ratio - 0.5))
+        if dryup is not None:
+            score = (0.40 * duration_score + 0.40 * tightness
+                     + 0.20 * dryup)
+        else:
+            score = 0.50 * duration_score + 0.50 * tightness
+        score = round(_clamp01(score) * 100)
+        label = ('fully loaded' if score >= 75 else
+                 'loading' if score >= 50 else 'early coil')
+        return {
+            'score': score,
+            'label': label,
+            'duration_h': duration_h,
+            'range_24h_pct': round(rng24_pct, 2)
+                if rng24_pct is not None else None,
+            'parts': {'duration': round(duration_score, 3),
+                      'tightness': round(tightness, 3),
+                      'volume_dryup': round(dryup, 3)
+                          if dryup is not None else None},
+            'line': (f"Coil charge {score}/100 ({label}) — coiled "
+                     f"~{duration_h}h, 24h range "
+                     f"{rng24_pct:.1f}% of price."),
+        }
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+
+
 def round_price(p):
     """Adaptive price precision — mirrors nexintel.py's round_price():
     sub-cent coins keep enough decimals that entry/target/stop stay
@@ -1281,6 +1352,92 @@ def proof_cell_key(e):
             e.get('band') or 'na',
             e.get('regime') or 'unknown')
 
+# --- Calibration report (Nic 2026-12-12) ---------------------------------
+# 60% calls must hit ~60%. Buckets by STATED confidence vs ACTUAL
+# win rate (wins / decisive; expired shown separately, never in the
+# denominator). New entries store exact confidence; older entries
+# only kept the band, so 60s/70s fold into their buckets and legacy
+# 80+ stays its own unsplit row — never split after the fact.
+# Cumulative (rolled-off) counters fold in by band the same way.
+# A bucket under CALIB_MIN_DECISIVE decisive calls reads too_few:
+# sample, not record. Display-only; raising the buy bar toward 90%
+# is Nic's call once calibration earns it.
+CALIB_BUCKETS = (('60-69', 60, 70, 65), ('70-79', 70, 80, 75),
+                 ('80-89', 80, 90, 85), ('90+', 90, 101, 95))
+CALIB_MIN_DECISIVE = 30
+_CALIB_BAND_BUCKET = {'60s': '60-69', '70s': '70-79',
+                      '80+': '80+ (legacy, unsplit)'}
+
+def proof_calibration(record, cumulative=None):
+    """{'buckets': [...], 'line': plain-English, ...} — pure."""
+    rows = {}
+    def bucket(label, stated):
+        return rows.setdefault(label, {
+            'bucket': label, 'stated_mid_pct': stated, 'graded': 0,
+            'wins': 0, 'losses': 0, 'expired': 0, 'open': 0})
+    for label, _lo, _hi, mid in CALIB_BUCKETS:
+        bucket(label, mid)
+    bucket('80+ (legacy, unsplit)', 85)
+    def add(label, status, n=1):
+        if label not in rows:
+            return
+        r = rows[label]
+        if status == 'open':
+            r['open'] += n
+        elif status in ('won', 'lost', 'expired'):
+            r['graded'] += n
+            r[{'won': 'wins', 'lost': 'losses',
+               'expired': 'expired'}[status]] += n
+    for e in record or []:
+        conf = e.get('confidence')
+        if isinstance(conf, (int, float)) and conf >= 60:
+            for label, lo, hi, _mid in CALIB_BUCKETS:
+                if lo <= conf < hi:
+                    add(label, e.get('status'))
+                    break
+        else:
+            add(_CALIB_BAND_BUCKET.get(e.get('band') or ''),
+                e.get('status'))
+    for key, c in (cumulative or {}).items():
+        parts = str(key).split('|')
+        if len(parts) != 4:
+            continue
+        label = _CALIB_BAND_BUCKET.get(parts[2])
+        if not label:
+            continue
+        add(label, 'won', c.get('wins', 0))
+        add(label, 'lost', c.get('losses', 0))
+        add(label, 'expired', c.get('expired', 0))
+    out = []
+    for r in rows.values():
+        decisive = r['wins'] + r['losses']
+        actual = (round(r['wins'] / decisive * 100, 1)
+                  if decisive else None)
+        r = dict(r)
+        r['decisive'] = decisive
+        r['actual_win_rate'] = actual
+        r['gap_pts'] = (round(actual - r['stated_mid_pct'], 1)
+                        if actual is not None else None)
+        r['too_few'] = decisive < CALIB_MIN_DECISIVE
+        out.append(r)
+    proven = [r for r in out if not r['too_few']]
+    if proven:
+        worst = max(proven, key=lambda r: abs(r['gap_pts']))
+        line = (f"Calibration: {worst['bucket']} calls stated "
+                f"~{worst['stated_mid_pct']}% and hit "
+                f"{worst['actual_win_rate']}% over "
+                f"{worst['decisive']} decisive calls "
+                f"({worst['gap_pts']:+.1f} pts).")
+    else:
+        total = sum(r['decisive'] for r in out)
+        line = (f"Calibration: too few decisive calls yet "
+                f"({total} across buckets; need "
+                f"{CALIB_MIN_DECISIVE} in a bucket) — sample, "
+                f"not record.")
+    return {'buckets': out, 'line': line,
+            'min_decisive': CALIB_MIN_DECISIVE}
+
+
 # --- Tamper-evident seal (Nic 2026-12-12) ---------------------------------
 # Every new call is sealed at creation, BEFORE its outcome is known:
 # a SHA-256 hash of the call's canonical fields (id, kind, symbol,
@@ -1322,7 +1479,10 @@ def proof_seal_canonical(fields):
         _proof_seal_scaled(fields.get('take_profit')),
         _proof_seal_scaled(fields.get('stop_loss')),
         str(fields.get('ts_open') or ''),
-    ])
+    ] + ([f"conf={_proof_seal_scaled(fields['confidence'])}"]
+         if fields.get('confidence') is not None else [])
+      + ([f"charge={_proof_seal_scaled(fields['coil_charge'])}"]
+         if fields.get('coil_charge') is not None else []))
 
 def proof_seal_fields(entry):
     """Snapshot of the sealed fields from a ledger entry."""
@@ -1335,6 +1495,10 @@ def proof_seal_fields(entry):
         'take_profit': entry.get('take_profit'),
         'stop_loss': entry.get('stop_loss'),
         'ts_open': entry.get('ts_open'),
+        'confidence': entry.get('confidence'),
+        'coil_charge': (entry.get('coil_charge') or {}).get('score')
+            if isinstance(entry.get('coil_charge'), dict)
+            else entry.get('coil_charge'),
     }
 
 def proof_seal_entry(entry, now, legacy=False):
@@ -1480,6 +1644,10 @@ def _proof_candidate(kind, asset, name, direction, plan, now, horizon_h,
         entry_out['triggered'] = False
         entry_out['never_triggered'] = False
     src = gate_src or {}
+    if src.get('confidence') is not None:
+        entry_out['confidence'] = src['confidence']
+    if (extra or {}).get('coil_charge'):
+        entry_out['coil_charge'] = extra['coil_charge']
     entry_out['gate'] = proof_gate(
         kind, entry_out['direction'], entry, tp, sl,
         entry_out['regime'],
@@ -2881,7 +3049,7 @@ def proof_roll_cmi_cumulative(cumulative, dropped):
 # no gate, no alert, no confidence input. Calibration rule applies:
 # scare calls must hit at their stated rate over >= 30 graded calls
 # before any gate influence is even proposed to Nic.
-PSYCH_KINDS = ('psych_scare', 'hl_coil', 'finra_squeeze')
+PSYCH_KINDS = ('psych_scare', 'hl_coil', 'finra_squeeze', 'coil_charge')
 PSYCH_HORIZONS_H = (24, 168)    # labels '24h' and '7d'
 PSYCH_RECORD_CAP = 2000         # separate psych ledger cap
 PSYCH_MIN_SCORE = 3             # stages confirmed to record a call
@@ -2997,6 +3165,45 @@ def proof_positioning_candidates(coils, hl_map, stock_items,
                 extra={'horizon': label,
                        'cell': f'{band}:{direction}',
                        'finra': row})
+            if cand:
+                cands.append(cand)
+    return cands
+
+
+def proof_coil_charge_candidates(coils, name_by_sym, now, regime_tag):
+    """Shadow candidates grading Coil Charge itself (display-only,
+    sealed, psych ledger): each coil LONG at fixed levels, 24h+7d,
+    band by charge tier. Grading answers days-to-break (won) vs
+    fake-out (lost) vs still coiled (expired flag) per tier — the
+    honest lane: coils predict timing, not size. Never a BUY input
+    until >= 30 graded per tier prove calibration."""
+    cands = []
+    for co in coils or []:
+        charge = co.get('coil_charge') or {}
+        score = charge.get('score')
+        if score is None:
+            continue
+        try:
+            entry = float(co.get('price') or 0)
+        except (TypeError, ValueError):
+            entry = 0
+        if not entry or entry <= 0:
+            continue
+        tier = ('charge75+' if score >= 75 else
+                'charge50-74' if score >= 50 else 'charge<50')
+        sym = (co.get('asset') or '').upper()
+        for horizon_h in PSYCH_HORIZONS_H:
+            label = '24h' if horizon_h == 24 else '7d'
+            cand = _proof_candidate(
+                'coil_charge', sym,
+                (name_by_sym or {}).get(sym) or co.get('name') or sym,
+                'LONG', _proof_pattern_plan(entry, 'LONG'),
+                now, horizon_h,
+                tags={'band': tier, 'regime': regime_tag},
+                gate_src={'tradable': co.get('tradable')},
+                extra={'horizon': label, 'cell': f'{tier}:LONG',
+                       'coil_charge': charge,
+                       'balance_score': co.get('balance_score')})
             if cand:
                 cands.append(cand)
     return cands
@@ -3555,6 +3762,7 @@ def proof_stats(record, cumulative=None):
     stats['pattern_scoreboard'] = None  # filled by main() (needs cumulative)
     stats['cycle_scoreboard'] = None  # filled by main() (needs cumulative)
     stats['cmi_scoreboard'] = None  # filled by main() (needs cumulative)
+    stats['calibration'] = proof_calibration(record, cumulative)
     stats['post_exit'] = _proof_post_exit_stats(record)
     stats['codeword_gate'] = _proof_gate_stats(record, agg)
     return stats
@@ -4999,15 +5207,29 @@ def main():
     # watch/accum items, the Proof Book) reads the same capped list.
     coils.sort(key=lambda co: -(co.get('balance_score') or 0))
     coils = coils[:5]
+    # Coil Charge (display-only): how loaded, computed only for the
+    # capped list from each coin's 7d sparkline.
+    _spark_by_sym = {}
+    for c in scanned:
+        _spark_by_sym[(c['symbol'] or '').upper()] = [
+            p for p in ((c.get('sparkline_in_7d') or {}).get('price')
+                        or []) if p is not None]
+    for co in coils:
+        co['coil_charge'] = coil_charge(
+            _spark_by_sym.get(co['asset']))
     # Attach the coil plan to the same asset wherever it already appears
     # in watch/accum (additive — the breakout trigger plan in `plan`
     # stays as-is; the coil plan rides in `coil_plan`).
     _coil_by_sym = {co['asset']: co['plan'] for co in coils}
+    _charge_by_sym = {co['asset']: co.get('coil_charge')
+                      for co in coils}
     for _coll in (watch, accum):
         for _it in _coll:
             _cp = _coil_by_sym.get((_it or {}).get('asset'))
             if _cp:
                 _it['coil_plan'] = _cp
+                _it['coil_charge'] = _charge_by_sym.get(
+                    (_it or {}).get('asset'))
     print(f'  Coil scan: {len(coils)} coiling with a plan')
 
     # --- Price-action pattern track, Phase 1 (display-only research) ---
@@ -5674,7 +5896,8 @@ def main():
                       'news_flag': co.get('news_flag'),
                       'chg_1h': co.get('chg_1h'),
                       'chg_24h': co.get('chg_24h')},
-            extra={'variable': 'coil'}))
+            extra={'variable': 'coil',
+                   'coil_charge': co.get('coil_charge')}))
     # Pattern track, Phase 2 (shadow grading only): every firing
     # becomes 6h + 24h paper candidates. No gate, no alert, no
     # confidence input. Pattern-flood fix (Nic 2026-12-08): they
@@ -5767,6 +5990,11 @@ def main():
     n_psych_cands += len(_pcands)
     if _pcands:
         proof_record_cmi(psych_record, _pcands, proof_now)
+    _ccands2 = proof_coil_charge_candidates(
+        coils, name_by_sym, proof_now, regime_tag)
+    n_psych_cands += len(_ccands2)
+    if _ccands2:
+        proof_record_cmi(psych_record, _ccands2, proof_now)
     psych_record, psych_dropped = _proof_trim(
         psych_record, cap=PSYCH_RECORD_CAP)
     psych_cumulative = proof_roll_psych_cumulative(

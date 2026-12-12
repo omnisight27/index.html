@@ -163,9 +163,14 @@
   }
 
   function sealCanonical(f) {
-    return ['proof-v1', f.id || '', f.kind || '', f.asset || '',
+    var parts = ['proof-v1', f.id || '', f.kind || '', f.asset || '',
       f.direction || '', sealScaled(f.entry), sealScaled(f.take_profit),
-      sealScaled(f.stop_loss), f.ts_open || ''].join('|');
+      sealScaled(f.stop_loss), f.ts_open || ''];
+    if (f.confidence !== null && f.confidence !== undefined)
+      parts.push('conf=' + sealScaled(f.confidence));
+    if (f.coil_charge !== null && f.coil_charge !== undefined)
+      parts.push('charge=' + sealScaled(f.coil_charge));
+    return parts.join('|');
   }
 
   function sha256Hex(text) {
