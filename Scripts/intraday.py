@@ -1173,9 +1173,54 @@ PAPER_USD = 1000
 
 def _iso_parse(s):
     try:
-        return datetime.fromisoformat(s)
+        return datetime.fromisoformat(str(s).replace('Z', '+00:00'))
     except Exception:
         return None
+
+# --- Freshness guard (Queen B, 2026-12-12) -------------------------------
+# Overwrite bug: a fresh local run got replaced by older pulled data
+# because freshness was judged by `generated` (publish time, stamped at
+# the END of a run) instead of `data_pulled_at` (when the market data
+# was actually fetched, near the START). A slow/queued run that pulled
+# data hours ago publishes with a brand-new `generated` and silently
+# regresses data/intraday.json. Rule: compare data-pulled time, keep
+# the newest, never regress the file to an older generation.
+def feed_pulled_at(feed):
+    """When a feed's data was actually pulled: data_pulled_at first,
+    generated/published_at only as legacy fallback. None if unknown."""
+    if not isinstance(feed, dict):
+        return None
+    for key in ('data_pulled_at', 'generated', 'published_at'):
+        ts = _iso_parse(feed.get(key) or '')
+        if ts is not None:
+            return ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
+    return None
+
+def would_regress(new_feed, existing_feed):
+    """True when writing new_feed would replace fresher existing data
+    with an older pull. Unknown timestamps never block a write."""
+    new_ts, old_ts = feed_pulled_at(new_feed), feed_pulled_at(existing_feed)
+    return bool(new_ts and old_ts and new_ts < old_ts)
+
+def write_intraday_feed(out, path):
+    """Write data/intraday.json unless the file on disk already holds
+    a newer data pull. Returns True when written, False when the
+    freshness guard kept the existing (fresher) file."""
+    try:
+        with open(path) as f:
+            existing = json.load(f)
+    except Exception:
+        existing = None
+    if would_regress(out, existing):
+        print(f"  Freshness guard: keeping existing intraday.json "
+              f"(pulled {existing.get('data_pulled_at') or existing.get('generated')}) "
+              f"over this run's older pull ({out.get('data_pulled_at')}) — "
+              f"not regressing the feed.")
+        return False
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump(out, f, indent=2)
+    return True
 
 # --- Scenario cells -------------------------------------------------------
 # Every Proof Book record is tagged into a scenario cell:
@@ -5913,9 +5958,7 @@ def main():
               f"{gc['systemic_60min']} systemic failures in 60m "
               f"({', '.join(gc['reasons_60min']) or 'unknown'}). "
               f"Buy-card publishing suppressed until the gate recovers.")
-    os.makedirs(DATA_DIR, exist_ok=True)
-    with open(os.path.join(DATA_DIR, 'intraday.json'), 'w') as f:
-        json.dump(out, f, indent=2)
+    write_intraday_feed(out, os.path.join(DATA_DIR, 'intraday.json'))
     print(f'  Intraday complete: {len(longs)} longs, {len(shorts)} shorts from {len(mkts)} coins'
           f' (+{len(shadow_longs)} shadow longs, {len(shadow_shorts)} shadow shorts'
           f' from {shadow_coins_scanned} shadow coins'
