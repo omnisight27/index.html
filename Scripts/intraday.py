@@ -85,6 +85,10 @@ try:
     import signal_gate  # Signal confirmation gate (Dec 12 fix)
 except ImportError:
     signal_gate = None
+try:
+    import coil_timing  # Coil timing fix: charge windows (Dec 12)
+except ImportError:
+    coil_timing = None
 
 # Trade Signal Gate v3.0 (Nic 2026-11-04): true-net return math + circuit
 # breaker. First-party modules in this directory — hard import on purpose:
@@ -879,7 +883,9 @@ def build_accum_plan(price, vol, range_high=None, asset=None):
         # Net gate (binding): sub-2.8%-net or required-sell miss — the
         # trigger sits above spot, so this labels STOP_BUY when it passes.
         return None
-    exit_time = datetime.now(timezone.utc) + timedelta(hours=3)
+    # Trigger window 72h (Dec 12 timing fix): 316 of 366 expired
+    # setups never triggered inside the old 3h window.
+    exit_time = datetime.now(timezone.utc) + timedelta(hours=72)
     trigger_r, target_r, stop_r = _round_plan(trigger, target, stop)
     return _attach_playbook({
         'trigger_price': trigger_r,
@@ -887,6 +893,9 @@ def build_accum_plan(price, vol, range_high=None, asset=None):
         'take_profit': target_r,
         'stop_loss': stop_r,
         'exit_by': exit_time.strftime('%H:%M UTC'),
+        'exit_at': exit_time.isoformat(),
+        'horizon_h': 72,
+        'trigger_window_h': 72,
         'horizon': 'pre-move setup',
         'expected_return_pct': round(abs(target - trigger) / trigger * 100, 2),
         'max_loss_pct': round(abs(trigger - stop) / trigger * 100, 2),
@@ -899,7 +908,7 @@ def build_accum_plan(price, vol, range_high=None, asset=None):
         'watch_for': _watch_for_text(asset, 'accum', trigger_r, target_r, stop_r),
     }, 'LONG', spot=price)
 
-def build_coil_plan(price, vol, asset=None):
+def build_coil_plan(price, vol, asset=None, charge_score=None):
     """Immediate-entry plan for a coiled (pre-move) setup — the levels a
     buy needs BEFORE the move starts (Nic 2026-12-06: "notify me before
     it happens"). Entry is the CURRENT price — buy the squeeze now —
@@ -970,7 +979,13 @@ def build_coil_plan(price, vol, asset=None):
     if gate is None:
         # Net gate (binding): sub-2.8%-net or required-sell miss.
         return None
-    exit_time = datetime.now(timezone.utc) + timedelta(hours=6)
+    # Window by coil charge (Dec 12 timing fix): loaded 24h,
+    # loading 72h, early 7d — the old 6h window expired coils
+    # before compression resolved. Provisional until the sealed
+    # 24h/72h/7d shadow variants pick a winner by proof.
+    horizon_h = (coil_timing.horizon_for_charge(charge_score)
+                 if coil_timing is not None else 72)
+    exit_time = datetime.now(timezone.utc) + timedelta(hours=horizon_h)
     entry_r, target_r, stop_r = _round_plan(entry, target, stop)
     _, runner_r, _ = _round_plan(entry, runner, stop)
     _wf = _watch_for_text(asset, 'coil', entry_r, target_r, stop_r)
@@ -983,6 +998,9 @@ def build_coil_plan(price, vol, asset=None):
         'take_profit': target_r,
         'stop_loss': stop_r,
         'exit_by': exit_time.strftime('%H:%M UTC'),
+        'exit_at': exit_time.isoformat(),
+        'horizon_h': horizon_h,
+        'trigger_window_h': horizon_h,
         'horizon': 'pre-move coil',
         'expected_return_pct': round(abs(target - entry) / entry * 100, 2),
         'max_loss_pct': round(abs(entry - stop) / entry * 100, 2),
@@ -3082,7 +3100,7 @@ def proof_roll_cmi_cumulative(cumulative, dropped):
 PSYCH_KINDS = ('psych_scare', 'hl_coil', 'finra_squeeze', 'coil_charge',
                'playbook_trap', 'raw_chase', 'mover_fakeout',
                'mover_shadow', 'mover_retest', 'mover_chase',
-               'signal_confirmed', 'signal_raw')
+               'signal_confirmed', 'signal_raw', 'coil_timing')
 PSYCH_HORIZONS_H = (24, 168)    # labels '24h' and '7d'
 PSYCH_RECORD_CAP = 2000         # separate psych ledger cap
 PSYCH_MIN_SCORE = 3             # stages confirmed to record a call
@@ -3229,6 +3247,42 @@ def proof_coil_charge_candidates(coils, name_by_sym, now, regime_tag):
             label = '24h' if horizon_h == 24 else '7d'
             cand = _proof_candidate(
                 'coil_charge', sym,
+                (name_by_sym or {}).get(sym) or co.get('name') or sym,
+                'LONG', _proof_pattern_plan(entry, 'LONG'),
+                now, horizon_h,
+                tags={'band': tier, 'regime': regime_tag},
+                gate_src={'tradable': co.get('tradable')},
+                extra={'horizon': label, 'cell': f'{tier}:LONG',
+                       'coil_charge': charge,
+                       'balance_score': co.get('balance_score')})
+            if cand:
+                cands.append(cand)
+    return cands
+
+
+def proof_coil_timing_candidates(coils, name_by_sym, now, regime_tag):
+    """Paired sealed horizon variants (Dec 12 timing fix): same
+    coil, same fixed +4.2/-2.1 levels, 24h vs 72h vs 7d rows in
+    the psych ledger. Days-to-break stamps at grading. Best
+    horizon picked by proof (>=30 decisive + positive paper),
+    never by opinion. Shadow only — never a BUY input."""
+    cands = []
+    if coil_timing is None:
+        return cands
+    for co in coils or []:
+        charge = co.get('coil_charge') or {}
+        try:
+            entry = float(co.get('price') or 0)
+        except (TypeError, ValueError):
+            entry = 0
+        if not entry or entry <= 0:
+            continue
+        tier = coil_timing.charge_tier(charge.get('score'))
+        sym = (co.get('asset') or '').upper()
+        for horizon_h in coil_timing.VARIANTS_H:
+            label = coil_timing.VARIANT_LABELS[horizon_h]
+            cand = _proof_candidate(
+                'coil_timing', sym,
                 (name_by_sym or {}).get(sym) or co.get('name') or sym,
                 'LONG', _proof_pattern_plan(entry, 'LONG'),
                 now, horizon_h,
@@ -3591,7 +3645,8 @@ def proof_grade(record, mkt_by_sym, charts_by_sym, now,
             # since-entry path — see _proof_grade_psych.
             y_status, y_result = _proof_grade_psych(
                 e, charts_by_sym, now, opened, cur)
-            if y_status and e.get('kind') == 'coil_charge' \
+            if y_status and e.get('kind') in ('coil_charge',
+                                              'coil_timing') \
                     and coil_gate is not None:
                 _pts = [(ts, pr) for ts, pr in
                         (charts_by_sym.get(sym) or [])
@@ -3601,7 +3656,8 @@ def proof_grade(record, mkt_by_sym, charts_by_sym, now,
                 e['coil_timing'] = coil_gate.grade_coil_timing(
                     e.get('entry'), e.get('take_profit'),
                     e.get('stop_loss'), _pts,
-                    horizon_days=7 if e.get('horizon') == '7d' else 1)
+                    horizon_days={'7d': 7, '72h': 3}.get(
+                        e.get('horizon'), 1))
             if y_status:
                 e['status'] = y_status
                 e['result_pct'] = round(y_result, 2)
@@ -5440,10 +5496,13 @@ def main():
         co = mover_fields(c, 'UP')
         co.pop('direction', None)  # a coil has no direction call yet
         co['coil'] = True
+        # Charge first: it sets the plan window (Dec 12 timing fix).
+        co['coil_charge'] = coil_charge(_spark7)
         _pp, _ps = resolve_plan_price(co.get('asset'), co['price'], cb_prices)
         co['plan'] = build_coil_plan(
             _pp, vol_by_id.get(c.get('id')) or median_vol,
-            asset=co.get('asset'))
+            asset=co.get('asset'),
+            charge_score=(co['coil_charge'] or {}).get('score'))
         if co['plan'] is not None:
             co['plan']['price_source'] = _ps
         if co['plan'] is None:
@@ -5463,8 +5522,9 @@ def main():
             p for p in ((c.get('sparkline_in_7d') or {}).get('price')
                         or []) if p is not None]
     for co in coils:
-        co['coil_charge'] = coil_charge(
-            _spark_by_sym.get(co['asset']))
+        if not co.get('coil_charge'):
+            co['coil_charge'] = coil_charge(
+                _spark_by_sym.get(co['asset']))
     # Attach the coil plan to the same asset wherever it already appears
     # in watch/accum (additive — the breakout trigger plan in `plan`
     # stays as-is; the coil plan rides in `coil_plan`).
@@ -6123,7 +6183,8 @@ def main():
         # scenario. No plan -> no candidate (never invented numbers).
         proof_cands.append(_proof_candidate(
             'setup', a['asset'], a.get('name'), 'LONG',
-            a.get('plan'), proof_now, 3,
+            a.get('plan'), proof_now,
+            (a.get('plan') or {}).get('horizon_h') or 72,
             tags={'band': 'na', 'regime': regime_tag},
             gate_src={'tradable': a.get('tradable'),
                       'news_flag': a.get('news_flag')}))
@@ -6138,7 +6199,8 @@ def main():
         # exits at +6h, so the book window matches it.
         proof_cands.append(_proof_candidate(
             'setup', co['asset'], co.get('name'), 'LONG',
-            co.get('plan'), proof_now, 6,
+            co.get('plan'), proof_now,
+            (co.get('plan') or {}).get('horizon_h') or 72,
             tags={'band': 'na', 'regime': regime_tag},
             gate_src={'tradable': co.get('tradable'),
                       'news_flag': co.get('news_flag'),
@@ -6243,6 +6305,12 @@ def main():
     n_psych_cands += len(_ccands2)
     if _ccands2:
         proof_record_cmi(psych_record, _ccands2, proof_now)
+    # Coil timing horizon variants (Dec 12): paired 24h/72h/7d
+    # sealed shadow rows; best horizon by proof.
+    _tcands = proof_coil_timing_candidates(
+        coils, name_by_sym, proof_now, regime_tag)
+    if _tcands:
+        proof_record_cmi(psych_record, _tcands, proof_now)
     # Crowd Cup playbook vs raw chase (shadow only, sealed pairs).
     _pbcands = proof_playbook_candidates(
         coils + accum, name_by_sym, proof_now, regime_tag)
@@ -6392,6 +6460,13 @@ def main():
     if mover_gate is not None:
         pstats['mover_calibration'] = mover_gate.calibration_report(
             psych_record)
+    # Coil timing (Dec 12 fix): expired diagnosis + horizon proof.
+    if coil_timing is not None:
+        pstats['coil_timing'] = {
+            'expired_analysis': coil_timing.expired_analysis(
+                proof, cumulative),
+            'horizons': coil_timing.variant_report(
+                psych_record, psych_cumulative)}
     # Tamper-evident seal: backfill legacy seals onto any pre-seal
     # entries still riding in the ledgers (one-time per entry, labeled
     # legacy), then publish the verify summary with the payload so

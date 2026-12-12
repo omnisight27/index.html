@@ -391,7 +391,7 @@ def build_card(asset, call, direction, raw_plan, levels, source,
         return (f"{head}\n{verb} at ? — NO complete levels, do not "
                 f"trade.\nStop ?\nBank half at ?\nRunner to ?\n"
                 f"Trail stop: none — no levels.\n"
-                f"Out by {exit_by_plain((raw_plan or {}).get('exit_by'), now)}\n"
+                f"Out by {exit_by_plain((raw_plan or {}).get('exit_at') or (raw_plan or {}).get('exit_by'), now)}\n"
                 f"{amount_basis(source, latest)}")
     sign = 1 if direction > 0 else -1
     reward = abs(tp - e)
@@ -428,7 +428,7 @@ def build_card(asset, call, direction, raw_plan, levels, source,
                                 'bank-half, plan gave no runner)'
                                 if derived else ''),
         f'Trail stop: {trail_txt}',
-        f"Out by {exit_by_plain((raw_plan or {}).get('exit_by'), now)}"
+        f"Out by {exit_by_plain((raw_plan or {}).get('exit_at') or (raw_plan or {}).get('exit_by'), now)}"
         f' — if neither bank-half nor stop hits, exit/expire; '
         f'do not hold blind',
         amount_basis(source, latest),
@@ -436,7 +436,7 @@ def build_card(asset, call, direction, raw_plan, levels, source,
     return '\n'.join(lines), {
         'bank_half_at': tp, 'runner_target': runner,
         'runner_derived': derived, 'trail_schedule': trail,
-        'exit_by': (raw_plan or {}).get('exit_by')}
+        'exit_by': (raw_plan or {}).get('exit_at') or (raw_plan or {}).get('exit_by')}
 
 
 
