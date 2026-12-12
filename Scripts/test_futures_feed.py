@@ -57,8 +57,80 @@ def test_summarize_and_shadow_seal_grade():
     assert rec3[0]['status'] == 'expired'
 
 
+def _entry(score, status, r, days=0.5, close_days_ago=1):
+    now = datetime(2026, 12, 12, 19, 0, tzinfo=timezone.utc)
+    return {'asset': 'NQ', 'direction': 'LONG', 'entry': 100, 'target': 110,
+            'stop': 95, 'balance_score': score, 'status': status,
+            'outcome': {'won': 'tp', 'lost': 'sl', 'expired': 'expire'}[status],
+            'r_multiple': r, 'days_held': days,
+            'ts_open': (now - timedelta(days=close_days_ago + days)).isoformat(),
+            'ts_close': (now - timedelta(days=close_days_ago)).isoformat()}
+
+
+def test_grade_r_and_days():
+    now = datetime(2026, 12, 12, 19, 0, tzinfo=timezone.utc)
+    e = {'asset': 'ES', 'direction': 'LONG', 'entry': 100, 'target': 110,
+         'stop': 95, 'status': 'open',
+         'ts_open': (now - timedelta(hours=12)).isoformat()}
+    assert ff.grade_entry(e, 110, now)
+    assert e['outcome'] == 'tp' and e['status'] == 'won'
+    assert e['r_multiple'] == 2.0 and e['days_held'] == 0.5
+    e2 = dict(e, status='open', ts_open=(now - timedelta(hours=1)).isoformat())
+    del e2['outcome']
+    assert ff.grade_entry(e2, 94, now)
+    assert e2['outcome'] == 'sl' and e2['r_multiple'] == -1.2
+    e3 = {'asset': 'GC', 'direction': 'SHORT', 'entry': 100, 'target': 90,
+          'stop': 105, 'status': 'open',
+          'ts_open': (now - timedelta(hours=30)).isoformat()}
+    assert ff.grade_entry(e3, 102, now)
+    assert e3['outcome'] == 'expire' and e3['r_multiple'] == -0.4
+    assert e3['days_held'] == 1.25
+    # not yet: inside range, under 24h
+    e4 = dict(e3, ts_open=(now - timedelta(hours=2)).isoformat(), status='open')
+    assert not ff.grade_entry(e4, 102, now)
+
+
+def test_calibration_and_learn_adjustments():
+    now = datetime(2026, 12, 12, 19, 0, tzinfo=timezone.utc)
+    # weak low bucket: 2/10 wins -> threshold raised, stop widened (avg R<0)
+    rec = ([_entry(0.75, 'won', 2.0)] * 2 + [_entry(0.75, 'lost', -1.0)] * 8
+           + [_entry(0.85, 'won', 2.0)] * 6 + [_entry(0.85, 'lost', -1.0)] * 4
+           + [_entry(0.95, 'expired', 0.1)] * 3)
+    calib = ff.calibration(rec)
+    assert calib['0.70-0.79']['win_rate_pct'] == 20.0
+    assert calib['0.80-0.89']['win_rate_pct'] == 60.0
+    assert calib['0.90+']['too_few'] and calib['0.90+']['expired'] == 3
+    rep = ff.learn_report(rec, now)
+    assert rep['all_time']['graded'] == 23
+    assert rep['last_7_days']['graded'] == 23
+    assert rep['shadow_params']['coiled_threshold'] == 0.75
+    assert rep['promotion']['buy_gate'] is False
+    assert rep['promotion']['ready_for_nic_review'] is False  # 23 < 30
+    assert any('0.80-0.89' in w for w in rep['what_worked'])
+    assert any('0.70-0.79' in f for f in rep['what_failed'])
+    # weekly guard: no second adjustment within 7 days
+    rep2 = ff.learn_report(rec, now + timedelta(days=1), rep['shadow_params'])
+    assert rep2['adjustments_applied_shadow_only'] == []
+    assert rep2['shadow_params']['coiled_threshold'] == 0.75
+    # bounds: threshold never exceeds 0.90 even after repeated weak weeks
+    p = dict(rep['shadow_params'], coiled_threshold=0.89,
+             last_adjusted=(now - timedelta(days=30)).isoformat())
+    rep3 = ff.learn_report(rec, now, p)
+    assert rep3['shadow_params']['coiled_threshold'] <= 0.90
+    # strong low bucket lowers threshold toward floor, never below 0.65
+    strong = [_entry(0.75, 'won', 2.0)] * 8 + [_entry(0.75, 'lost', -1.0)] * 2
+    rep4 = ff.learn_report(strong, now)
+    assert rep4['shadow_params']['coiled_threshold'] == 0.68
+    # empty record: honest too-few, no changes
+    rep5 = ff.learn_report([], now)
+    assert rep5['adjustments_applied_shadow_only'] == []
+    assert rep5['shadow_params']['coiled_threshold'] == 0.70
+
+
 if __name__ == '__main__':
     test_balance_coiled_vs_trending()
     test_levels_long_short()
     test_summarize_and_shadow_seal_grade()
-    print('futures_feed tests: 3/3 passed')
+    test_grade_r_and_days()
+    test_calibration_and_learn_adjustments()
+    print('futures_feed tests: 5/5 passed')
