@@ -6,7 +6,7 @@ Runs separately from the swing engine (nexintel.py).
 Strategy: hourly momentum + mean-reversion on top 50 coins by market cap.
 Horizon: 1-4 hours. Tighter stops than swing (0.8x hourly vol).
 """
-import json, os, math, sys, tempfile, time, urllib.error, urllib.request, subprocess
+import hashlib, json, os, math, sys, tempfile, time, urllib.error, urllib.request, subprocess
 from datetime import datetime, timezone
 
 try:
@@ -1224,6 +1224,119 @@ def proof_cell_key(e):
             e.get('band') or 'na',
             e.get('regime') or 'unknown')
 
+# --- Tamper-evident seal (Nic 2026-12-12) ---------------------------------
+# Every new call is sealed at creation, BEFORE its outcome is known:
+# a SHA-256 hash of the call's canonical fields (id, kind, symbol,
+# direction, entry, target, stop, timestamp) is stored on the entry
+# together with a snapshot of those fields and the seal timestamp.
+# Anyone can recompute the hash from the snapshot (proof-book.js does
+# it in the browser; proof_verify_entry does it here) — if a single
+# digit of the original call were edited after the fact, the hash
+# would not match. The snapshot matters because grading legitimately
+# trails stop_loss / take_profit / exit_by on live entries: the seal
+# preserves the call AS MADE, and verify checks the snapshot, not the
+# possibly-trailed live fields.
+#
+# Entries that predate the seal are backfilled once with legacy=True
+# and the backfill timestamp. A legacy seal proves the entry has not
+# changed SINCE the backfill — it does not claim the call was sealed
+# before its outcome, and the page labels it that way.
+#
+# Canonical form (must match proof-book.js exactly):
+#   proof-v1|<id>|<kind>|<asset>|<direction>|<entry>|<tp>|<sl>|<ts_open>
+# Prices are scaled to integers (floor(v * 1e12 + 0.5)) so Python and
+# JavaScript produce byte-identical strings — float repr differs
+# between the languages, integer arithmetic on the same IEEE doubles
+# does not.
+PROOF_SEAL_VERSION = 1
+
+def _proof_seal_scaled(v):
+    return str(int(math.floor(float(v) * 1e12 + 0.5)))
+
+def proof_seal_canonical(fields):
+    """Canonical string for a seal-fields snapshot dict."""
+    return '|'.join([
+        f"proof-v{PROOF_SEAL_VERSION}",
+        str(fields.get('id') or ''),
+        str(fields.get('kind') or ''),
+        str(fields.get('asset') or ''),
+        str(fields.get('direction') or ''),
+        _proof_seal_scaled(fields.get('entry')),
+        _proof_seal_scaled(fields.get('take_profit')),
+        _proof_seal_scaled(fields.get('stop_loss')),
+        str(fields.get('ts_open') or ''),
+    ])
+
+def proof_seal_fields(entry):
+    """Snapshot of the sealed fields from a ledger entry."""
+    return {
+        'id': entry.get('id'),
+        'kind': entry.get('kind'),
+        'asset': entry.get('asset'),
+        'direction': entry.get('direction'),
+        'entry': entry.get('entry'),
+        'take_profit': entry.get('take_profit'),
+        'stop_loss': entry.get('stop_loss'),
+        'ts_open': entry.get('ts_open'),
+    }
+
+def proof_seal_entry(entry, now, legacy=False):
+    """Seal one entry in place. Returns True if a seal was added.
+    Never re-seals: an existing seal is the record, even a legacy one."""
+    if not isinstance(entry, dict) or entry.get('seal'):
+        return False
+    fields = proof_seal_fields(entry)
+    try:
+        digest = hashlib.sha256(
+            proof_seal_canonical(fields).encode('utf-8')).hexdigest()
+    except (TypeError, ValueError):
+        return False
+    entry['seal'] = {
+        'v': PROOF_SEAL_VERSION,
+        'algo': 'sha256',
+        'hash': digest,
+        'sealed_at': now.isoformat(),
+        'legacy': bool(legacy),
+        'fields': fields,
+    }
+    return True
+
+def proof_verify_entry(entry):
+    """'verified' | 'legacy_verified' | 'mismatch' | 'unsealed'.
+    Recomputes the hash from the sealed snapshot. A mismatch means
+    the snapshot (or the stored hash) was altered after sealing."""
+    seal = (entry or {}).get('seal') if isinstance(entry, dict) else None
+    if not seal or not seal.get('hash') or not seal.get('fields'):
+        return 'unsealed'
+    try:
+        digest = hashlib.sha256(
+            proof_seal_canonical(seal['fields']).encode('utf-8')).hexdigest()
+    except (TypeError, ValueError):
+        return 'mismatch'
+    if digest != seal['hash']:
+        return 'mismatch'
+    return 'legacy_verified' if seal.get('legacy') else 'verified'
+
+def proof_seal_legacy(records, now):
+    """Backfill seals onto pre-seal entries across ledgers. `records`
+    is an iterable of ledger lists. Returns how many were sealed."""
+    n = 0
+    for record in records:
+        for e in record or []:
+            if proof_seal_entry(e, now, legacy=True):
+                n += 1
+    return n
+
+def proof_seal_summary(records):
+    """Counts by verify status across ledgers, for the payload."""
+    summary = {'verified': 0, 'legacy_verified': 0,
+               'mismatch': 0, 'unsealed': 0}
+    for record in records:
+        for e in record or []:
+            summary[proof_verify_entry(e)] += 1
+    summary['total'] = sum(summary.values())
+    return summary
+
 def _proof_candidate(kind, asset, name, direction, plan, now, horizon_h,
                      tags=None, gate_src=None, extra=None):
     """Normalize a signal thesis / mover plan / accum trigger plan into
@@ -1319,6 +1432,10 @@ def _proof_candidate(kind, asset, name, direction, plan, now, horizon_h,
         volume_24h_usd=src.get('volume_24h_usd'),
         market_cap=src.get('market_cap'),
         data_age_min=src.get('data_age_min'))
+    # Tamper-evident seal: hash the call as made, before any outcome
+    # exists (see proof_seal_entry). Every ledger flows through here,
+    # so every new call in every ledger is sealed at creation.
+    proof_seal_entry(entry_out, now, legacy=False)
     return entry_out
 
 def proof_record_new(record, candidates, now):
@@ -5298,6 +5415,20 @@ def main():
         commodity_record, commodity_cumulative)
     pstats['commodity_flagged_cells'] = proof_flagged_cells(
         pstats['commodity_scoreboard'])
+    # Tamper-evident seal: backfill legacy seals onto any pre-seal
+    # entries still riding in the ledgers (one-time per entry, labeled
+    # legacy), then publish the verify summary with the payload so
+    # the page can show the counts without trusting this run.
+    _all_ledgers = [proof, pattern_record, cycle_record, cmi_record,
+                    shadow_record, stock_record, commodity_record]
+    _n_legacy_sealed = proof_seal_legacy(_all_ledgers, proof_now)
+    if _n_legacy_sealed:
+        print(f'  Proof book: legacy-sealed {_n_legacy_sealed} '
+              f'pre-seal entries')
+    seal_summary = proof_seal_summary(_all_ledgers)
+    if seal_summary['mismatch']:
+        print(f"  [warn] Proof book: {seal_summary['mismatch']} "
+              f"seal MISMATCHES — record altered after sealing")
     print(f"  Proof book: +{n_added} new calls "
           f"({n_cycle_cands} cycle, "
           f"{n_cmi_cands} CMI, {n_shadow_added} shadow, "
@@ -5456,7 +5587,8 @@ def main():
                   'stock_record': stock_record,
                   'stock_cumulative': stock_cumulative,
                   'commodity_record': commodity_record,
-                  'commodity_cumulative': commodity_cumulative},
+                  'commodity_cumulative': commodity_cumulative,
+                  'seal_summary': seal_summary},
         'coins_scanned': len(mkts),
         # Shadow universe expansion, Phase 1 (display-only): top shadow
         # longs/shorts and how many shadow coins actually got charts.

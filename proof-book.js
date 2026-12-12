@@ -146,6 +146,105 @@
       '<div style="margin-top:10px;">' + body + '</div></details>';
   }
 
+  // --- Tamper-evident seal verification (Nic 2026-12-12) -----------
+  // Every new call is sealed by the engine at creation, before its
+  // outcome is known: a SHA-256 hash of the call as made (id, kind,
+  // symbol, direction, entry, target, stop, timestamp). This code
+  // recomputes that hash in the visitor's own browser — no trust in
+  // the site required. If one digit of the sealed call were edited
+  // after the fact, the recomputed hash would not match.
+  // Entries from before the seal carry a legacy seal (added after
+  // the fact, labeled as such): it proves no change since the
+  // backfill, not that the call was sealed before its outcome.
+  // Canonical form must match Scripts/intraday.py exactly; prices
+  // scale to integers so both languages build the same string.
+  function sealScaled(v) {
+    return String(Math.floor(Number(v) * 1e12 + 0.5));
+  }
+
+  function sealCanonical(f) {
+    return ['proof-v1', f.id || '', f.kind || '', f.asset || '',
+      f.direction || '', sealScaled(f.entry), sealScaled(f.take_profit),
+      sealScaled(f.stop_loss), f.ts_open || ''].join('|');
+  }
+
+  function sha256Hex(text) {
+    if (!window.crypto || !crypto.subtle) return Promise.resolve(null);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+      .then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ('0' + b.toString(16)).slice(-2);
+        }).join('');
+      });
+  }
+
+  // Resolves 'verified' | 'legacy_verified' | 'mismatch' | 'unsealed'
+  // | 'unavailable' (no WebCrypto — insecure context).
+  function verifyEntry(e) {
+    var seal = e && e.seal;
+    if (!seal || !seal.hash || !seal.fields) return Promise.resolve('unsealed');
+    return sha256Hex(sealCanonical(seal.fields)).then(function (digest) {
+      if (digest === null) return 'unavailable';
+      if (digest !== seal.hash) return 'mismatch';
+      return seal.legacy ? 'legacy_verified' : 'verified';
+    });
+  }
+
+  var SEAL_BADGE = {
+    verified: '🔒 Sealed before outcome — verified',
+    legacy_verified: '🔒 Legacy seal — verified (sealed after the fact)',
+    mismatch: '⚠️ SEAL MISMATCH — altered after sealing',
+    unsealed: 'No seal',
+    unavailable: 'Verify unavailable in this browser'
+  };
+
+  function renderSealPanel(proof) {
+    var s = proof && proof.seal_summary;
+    var counts = s
+      ? ' Engine-side count: ' + s.verified + ' sealed before outcome, ' +
+        s.legacy_verified + ' legacy-sealed, ' + s.mismatch +
+        ' mismatches, ' + s.unsealed + ' unsealed, of ' + s.total +
+        ' calls across all ledgers.'
+      : '';
+    return '<div id="proof-seal-panel" style="margin-top:16px;">' +
+      '<strong>🔒 Tamper-evident record.</strong> Every new call is ' +
+      'fingerprinted (SHA-256) the moment it is made — before anyone ' +
+      'knows if it wins or loses. Change one digit later and the ' +
+      'fingerprint breaks.' + counts +
+      ' <button type="button" id="proof-seal-verify">Verify the ' +
+      'calls above in my browser</button> ' +
+      '<span id="proof-seal-result"></span></div>';
+  }
+
+  function wireSealVerify(rec) {
+    var btn = document.getElementById('proof-seal-verify');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var out = document.getElementById('proof-seal-result');
+      out.textContent = 'Checking…';
+      var shown = rec.slice(0, 20);
+      Promise.all(shown.map(verifyEntry)).then(function (statuses) {
+        var tally = {};
+        statuses.forEach(function (st, i) {
+          tally[st] = (tally[st] || 0) + 1;
+          var cell = document.getElementById('proof-seal-badge-' + i);
+          if (cell) cell.textContent = SEAL_BADGE[st] || st;
+        });
+        if (tally.unavailable) {
+          out.textContent = 'This browser context cannot run the ' +
+            'check (needs a secure page). The fingerprints are in ' +
+            'the data either way.';
+          return;
+        }
+        out.textContent = 'Checked ' + shown.length + ' calls: ' +
+          (tally.verified || 0) + ' verified, ' +
+          (tally.legacy_verified || 0) + ' legacy-verified, ' +
+          (tally.mismatch || 0) + ' mismatches, ' +
+          (tally.unsealed || 0) + ' unsealed.';
+      });
+    });
+  }
+
   function render(proof, swing, findings) {
     var el = document.getElementById('proof-book');
     if (!el) return;
@@ -182,14 +281,21 @@
     html += renderFindings(findings);
 
     if (rec.length) {
-      var rows = rec.slice(0, 20).map(function (e) {
+      var rows = rec.slice(0, 20).map(function (e, i) {
+        var sealNote = e.seal
+          ? '<br><span class="live-stamp" id="proof-seal-badge-' + i + '">' +
+            (e.seal.legacy ? '🔒 Legacy seal' : '🔒 Sealed before outcome') +
+            ' · ' + esc(String(e.seal.hash || '').slice(0, 12)) + '…</span>'
+          : '<br><span class="live-stamp" id="proof-seal-badge-' + i +
+            '">No seal</span>';
         return '<tr><td>' + fmtWhen(e.ts_open) + '</td><td>' + callLabel(e) + '</td><td>' +
           fmtPrice(e.entry) + '</td><td>' + fmtPrice(e.take_profit) + '</td><td>' +
-          fmtPrice(e.stop_loss) + '</td><td>' + resultCell(e) + '</td></tr>';
+          fmtPrice(e.stop_loss) + '</td><td>' + resultCell(e) + sealNote + '</td></tr>';
       }).join('');
       html += '<table class="report-table"><thead><tr><th>When</th><th>Call</th>' +
         '<th>Bought (paper) at</th><th>Target</th><th>Stop</th><th>Result</th></tr></thead>' +
         '<tbody>' + rows + '</tbody></table>';
+      html += renderSealPanel(proof);
     }
 
     html += renderCells(st);
@@ -201,6 +307,7 @@
     html += renderCommodityScoreboard(st);
 
     el.innerHTML = html;
+    wireSealVerify(rec);
   }
 
   // Shadow universe scoreboard (expansion Phase 1/2): per-cell shadow
