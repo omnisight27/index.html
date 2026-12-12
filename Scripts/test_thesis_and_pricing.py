@@ -42,9 +42,11 @@ def test_thesis_caps_meme_spike_long():
     t = nexintel.build_thesis('Q', 272.9, 55.3, 0.205159, 64.2, 75,
                               'NEUTRAL', 51, -0.01, 'crypto')
     assert t['direction'] == 'LONG'
-    assert t['expected_return_pct'] == 50.0, t
+    # Adaptive RR (2026-12-04): capped vol, honest multiple, <=50%.
+    assert t['expected_return_pct'] == 46.63, t
+    assert t['expected_return_pct'] <= 50.0, t
     assert t['max_loss_pct'] == 12.5, t
-    assert t['take_profit'] == pytest.approx(0.205159 * 1.5, abs=1e-6), t
+    assert t['take_profit'] == pytest.approx(0.205159 * 1.4663, abs=1e-4), t
     assert t['stop_loss'] == pytest.approx(0.205159 * 0.875, abs=1e-6), t
 
 
@@ -52,17 +54,19 @@ def test_thesis_caps_meme_crash_short():
     t = nexintel.build_thesis('X', -40.0, -50.0, 10.0, -30.0, 70,
                               'NEUTRAL', 51, 0.0, 'crypto')
     assert t['direction'] == 'SHORT'
-    assert t['expected_return_pct'] == 50.0, t
-    assert t['take_profit'] == pytest.approx(5.0), t
+    assert t['expected_return_pct'] == 44.75, t
+    assert t['expected_return_pct'] <= 50.0, t
+    assert t['take_profit'] == pytest.approx(5.525), t
     assert t['stop_loss'] == pytest.approx(11.25), t
 
 
 def test_thesis_normal_move_unchanged():
-    # A +7.1% day stays exactly as before: vol 7.1 -> +28.4% target.
+    # A +7.1% day: vol 7.1, adaptive RR from info strength (not
+    # forced 4:1 since 2026-12-04) -> +23.86% target.
     t = nexintel.build_thesis('ARB', 7.1, 0.7, 100.0, 14.8, 64,
                               'NEUTRAL', 51, 0.0, 'crypto')
-    assert t['expected_return_pct'] == 28.4, t
-    assert t['take_profit'] == pytest.approx(128.4), t
+    assert t['expected_return_pct'] == 23.86, t
+    assert t['take_profit'] == pytest.approx(123.86), t
     assert t['stop_loss'] == pytest.approx(92.9), t
     assert t['max_loss_pct'] == 7.1, t
 

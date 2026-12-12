@@ -52,7 +52,8 @@ def test_short_thesis_plan_is_not_inverted():
     assert t['take_profit'] < 233.21 < t['stop_loss'], (
         f"short plan must read cover < entry < stop, got "
         f"tp={t['take_profit']} entry=233.21 sl={t['stop_loss']}")
-    assert t['risk_reward'] == 4.0
+    # Adaptive RR (2026-12-04): weak/mixed info earns less than 4:1.
+    assert t['risk_reward'] == 3.27
 
 
 def test_long_thesis_plan_direction_unchanged():

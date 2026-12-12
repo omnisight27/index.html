@@ -1206,7 +1206,9 @@ def test_gate_all_checks_pass_signal():
     assert g['pass'] is True
     assert g['checks'] == {'confidence': True, 'alignment': None,
                            'tradable': True, 'news_clean': True,
-                           'plan_complete': True, 'regime_ok': True}
+                           'plan_complete': True, 'liquidity_ok': None,
+                           'cost_ok': True, 'freshness_ok': None,
+                           'regime_ok': True}
 
 
 def test_gate_each_check_failing_flips_pass():
@@ -1291,7 +1293,9 @@ def test_gate_stamped_on_candidate():
     e2 = setup_entry()
     assert e2['gate']['checks']['tradable'] is None
     assert e2['gate']['checks']['plan_complete'] is True
-    assert e2['gate']['pass'] is False  # only 3 evaluable checks
+    # 4 evaluable now (news_clean + plan_complete + cost_ok +
+    # regime_ok) — cost_ok joined the gate, so a bare setup passes.
+    assert e2['gate']['pass'] is True
 
 
 def test_gate_non_list_tradable_is_unknown():

@@ -487,10 +487,11 @@ def test_run_on_real_repo(tmp_path):
     assert results['validation']['published_test_win_pct'] is not None
     assert len(results['track_rows']) > 10
     assert len(results['untestable']) == 10
-    # every track row carries a trigger rate (except equity, which has
-    # no graded/expired split by construction)
+    # every track row with graded picks carries a trigger rate
+    # (except equity, no graded/expired split by construction;
+    # n=0 tracks honestly read None, never invented)
     for t in results['track_rows']:
-        if t['name'].startswith('stocks — equity'):
+        if t['name'].startswith('stocks — equity') or t['n'] == 0:
             assert t['trig_pct'] is None
         else:
             assert t['trig_pct'] is not None
@@ -581,13 +582,13 @@ def test_run_on_real_repo(tmp_path):
     # holds no graded setup entries, so the inversion is too thin
     # (n < 20) and the verdict is honestly UNPROVEN, not HURTS.
     assert setup_tr['rule_verdict'].startswith('UNPROVEN')
-    pat_tr = next(t for t in fr['tracks']
-                  if t['name'].startswith('pattern LONG'))
-    # Mirror verdict for pattern LONG depends on what the rolling
-    # 100-entry window holds: UNPROVEN while too thin (n < 20), HELPS
-    # once graded entries arrive — betting against a 14.7%-win-rate cell
-    # pays (Proof Book, 2026-11-12). Either is honest; HURTS would not be.
-    assert pat_tr['rule_verdict'].startswith(('UNPROVEN', 'HELPS'))
+    # pattern LONG cell may rotate out of the live record entirely
+    # (2026-12-12: absent). When present, mirror verdict is UNPROVEN
+    # while too thin, HELPS once graded — HURTS would not be honest.
+    pat_tr = next((t for t in fr['tracks']
+                   if t['name'].startswith('pattern LONG')), None)
+    if pat_tr is not None:
+        assert pat_tr['rule_verdict'].startswith(('UNPROVEN', 'HELPS'))
     out = tmp_path / 'variable-tests-2026-11-11.md'
     out.write_text(md)
     text = out.read_text()

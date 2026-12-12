@@ -31,7 +31,7 @@ STOCK_SYMBOLS = ['SPY', 'QQQ', 'DIA', 'IWM', 'VOO', 'VTI', 'RSP', 'MDY', 'IJR', 
                  'SCHD', 'VYM', 'DVY', 'QUAL', 'MTUM', 'USMV', 'VUG', 'VTV', 'IWF', 'IWD', 'ARKK', 'IBIT', 'FBTC', 'ETHA', 'BITO', 'NRR',
                  'AAPL', 'MSFT', 'NVDA', 'AMZN', 'META', 'GOOGL', 'TSLA', 'AVGO', 'JPM', 'BRK-B', 'WMT', 'LLY', 'V', 'MA', 'XOM', 'CVX', 'UNH', 'COST', 'HD', 'PG', 'JNJ', 'BAC', 'ABBV', 'KO', 'PEP', 'MRK', 'ADBE', 'CRM', 'ORCL', 'AMD', 'NFLX', 'DIS', 'INTC', 'CSCO', 'ACN', 'MCD', 'ABT', 'TMO', 'WFC', 'GE', 'CAT', 'IBM', 'GS', 'MS', 'BLK', 'SCHW', 'AXP', 'LOW', 'TXN', 'QCOM', 'AMGN', 'HON', 'UNP', 'RTX', 'SPGI', 'BKNG', 'ISRG', 'ADI', 'VRTX', 'REGN', 'PANW', 'MU', 'LRCX', 'KLAC', 'AMAT', 'NOW', 'UBER', 'ABNB', 'SHOP', 'SQ', 'PYPL', 'COIN', 'MSTR', 'PLTR', 'HOOD', 'MARA', 'RIOT', 'CLSK',
                  'LMT', 'NOC', 'GD', 'LHX', 'HII', 'LDOS', 'BAH', 'CACI', 'SAIC', 'PSN', 'KBR', 'FLR', 'J', 'ACM', 'TTEK', 'BA', 'TXT',
-                 'HUM', 'CNC', 'MOH', 'ELV', 'CVS', 'CAH', 'MCK', 'COR', 'PFE', 'MDT', 'BDX', 'DELL', 'HPE', 'HPQ', 'QCOM', 'AVGO',
+                 'HUM', 'CNC', 'MOH', 'ELV', 'CVS', 'CAH', 'MCK', 'COR', 'PFE', 'MDT', 'BDX', 'DELL', 'HPE', 'HPQ',
                  'WDAY', 'SNOW', 'CRWD', 'FTNT', 'ZS', 'OKTA', 'NET', 'DDOG', 'COP', 'OXY', 'SLB', 'HAL', 'BKR', 'DE', 'CMI', 'PCAR',
                  'F', 'GM', 'RIVN', 'FDX', 'UPS', 'DAL', 'UAL', 'AAL', 'LUV', 'ALK', 'MAR', 'HLT', 'TGT', 'KR', 'VZ', 'T', 'TMUS', 'CMCSA', 'CHTR', 'C', 'PAYX', 'ADP', 'MAN', 'RHI', 'EPAM', 'CTSH', 'INFY', 'WIT',
                  'VTSAX', 'VFIAX', 'FXAIX', 'SWPPX', 'VIGAX', 'VTIAX', 'VBTLX', 'FXNAX', 'SWAGX', 'VWELX', 'VGSTX']
@@ -1082,7 +1082,7 @@ def cosine_sim(a, b):
     """Cosine similarity: 1 = identical direction, -1 = opposite, 0 = orthogonal."""
     return dot(a, b) / (norm(a) * norm(b))
 
-DIVERSITY_FRACTION = 0.10  # max haircut on a pick's strength for being a near-twin of a chosen pick
+DIVERSITY_FRACTION = 0.16  # max haircut on a pick's strength for being a near-twin of a chosen pick (0.10 stopped biting after corrected weights shrank scores to ~0.7: docked twin 0.63 still beat the diverse 0.60)
 
 def select_diverse_top(picks, k=3, fraction=DIVERSITY_FRACTION):
     """Greedy top-k with a co-movement haircut — the Quantum Lab lesson
@@ -1132,7 +1132,7 @@ def select_diverse_top(picks, k=3, fraction=DIVERSITY_FRACTION):
             if best is None or docked > best_strength:
                 best, best_strength, best_sim, best_twin = p, docked, sim, twin
         dock = abs(best['score']) - best_strength
-        if dock > 0.5 and best_twin:
+        if dock > max(0.05, 0.02 * abs(best['score'])) and best_twin:
             best['div_dock'] = round(dock, 1)
             best['div_twin'] = best_twin
             best['reason'] += (f' [Diversity: -{dock:.1f} strength — '
@@ -1409,10 +1409,12 @@ def build_thesis(asset, chg24, chg7d, price, score, conf, regime, fg_now, geo_ed
     adaptive_rr = round(max(1.2, min(5.0, 1.2 + _info_strength * 3.8)), 2)
     if direction == 'LONG':
         stop = price * (1 - vol / 100 * 1.0)
-        target = price * (1 + vol / 100 * adaptive_rr)
+        # Credible bound stays: expected return never above 50%
+        # (adaptive_rr up to 5 x vol cap 12.5 would project 62.5%).
+        target = min(price * (1 + vol / 100 * adaptive_rr), price * 1.5)
     else:
         stop = price * (1 + vol / 100 * 1.0)
-        target = price * (1 - vol / 100 * adaptive_rr)
+        target = max(price * (1 - vol / 100 * adaptive_rr), price * 0.5)
     rr_denom = abs(price - stop)
     # No absolute floor: max(..., 0.01) crushed the ratio for sub-cent
     # coins (2026-11-02: BEAM printed R:R 0.06 on a true 4:1 plan).

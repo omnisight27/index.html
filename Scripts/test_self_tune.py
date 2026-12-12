@@ -188,7 +188,7 @@ def test_candidate_no_data_labeled_awaiting():
     rows = [_row([1.0], True) for _ in range(6)] + [_row([1.0], False) for _ in range(6)]
     ranking, _, _ = st.significance_ranking(rows, [0.0] * st.N_ALL, train_rows=rows)
     cands = [r for r in ranking if r["note"] == "awaiting data"]
-    assert len(cands) == st.N_ECON + st.N_INSIDER
+    assert len(cands) == st.N_ECON + st.N_INSIDER + st.N_CONTRACT
     assert all(r["delta_calib_pp"] == 0.0 for r in cands)
 
 

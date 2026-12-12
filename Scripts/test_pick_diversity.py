@@ -25,7 +25,7 @@ def test_diverse_top_prefers_uncorrelated():
     out = nexintel.select_diverse_top(picks)
     assert [p['asset'] for p in out[:3]] == ['A', 'C', 'B'], out
     assert out[2]['div_twin'] == 'A'
-    assert out[2]['div_dock'] == 2.4
+    assert out[2]['div_dock'] == 3.8
 
 
 def test_no_vector_no_penalty():

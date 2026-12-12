@@ -413,18 +413,19 @@ def test_tail_constants():
 
 
 def test_tail_pages_rotate_and_wrap():
+    # 4 pages/run (SHADOW_TAIL_PAGES_PER_RUN, pinned above).
     pages, nxt = intraday.shadow_tail_pages(5)
-    assert pages == [5, 6] and nxt == 7
+    assert pages == [5, 6, 7, 8] and nxt == 9
     pages, nxt = intraday.shadow_tail_pages(40)
-    assert pages == [40, 5] and nxt == 6
+    assert pages == [40, 5, 6, 7] and nxt == 8
     pages, nxt = intraday.shadow_tail_pages(39)
-    assert pages == [39, 40] and nxt == 5
+    assert pages == [39, 40, 5, 6] and nxt == 7
     # Invalid pointer restarts at the first tail page.
-    assert intraday.shadow_tail_pages(1)[0] == [5, 6]
-    assert intraday.shadow_tail_pages(None)[0] == [5, 6]
-    # 18 runs of 2 pages cover all 36 tail pages exactly once.
+    assert intraday.shadow_tail_pages(1)[0] == [5, 6, 7, 8]
+    assert intraday.shadow_tail_pages(None)[0] == [5, 6, 7, 8]
+    # 9 runs of 4 pages cover all 36 tail pages exactly once.
     seen, nxt = [], 5
-    for _ in range(18):
+    for _ in range(9):
         pages, nxt = intraday.shadow_tail_pages(nxt)
         seen.extend(pages)
     assert sorted(seen) == list(range(5, 41))
