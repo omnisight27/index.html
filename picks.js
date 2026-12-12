@@ -165,6 +165,24 @@
     return true;
   }
 
+
+  // Mover BUY gate (Nic Dec 12 2026, PONS fake-out) — mirror of
+  // Scripts/mover_gate.py. Old gate (plan+tradable+1h>0+24h>=15)
+  // alerted PONS at entry .1564/stop .153707 with live .1494.
+  // Now also: fresh-price recheck (live >= stop AND live >= entry*0.98,
+  // missing live fails closed) AND coil/trap context (coiled /
+  // balance_score >= 0.70 / coil_plan) — no coil = shadow-only, no
+  // chase (Dec 11 playbook). Engine-stamped mover_gate wins if present.
+  function moverGateOk(m) {
+    if (!m || !m.plan || !isTradable(m)) return false;
+    if (!((m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15)) return false;
+    if (m.mover_gate) return m.mover_gate.alert === true;
+    var live = (m.live_price != null ? m.live_price : m.price);
+    if (!(live > 0) || live < m.plan.stop_loss || live < m.plan.entry * 0.98) return false;
+    return !!(m.coiled || m.coil || m.coil_plan ||
+      (m.balance_score != null && m.balance_score >= 0.70));
+  }
+
   function setupTabs() {
     var tabs = document.querySelectorAll('#picks-tabs .tab-btn');
     tabs.forEach(function (btn) {
@@ -406,7 +424,7 @@
 
   function moverCard(m) {
     var up = m.direction === 'UP';
-    var moverBuy = !protectActive() && m.plan && isTradable(m) && (m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15;
+    var moverBuy = !protectActive() && moverGateOk(m);
     var cls = moverBuy ? 'alert-buy' : (up ? 'alert-hold' : 'alert-sell');
     var icon = up ? '🚀' : '📉';
     var nm = m.name && m.name !== m.asset ? ' <span class="asset-name">' + m.name + '</span>' : '';
@@ -629,9 +647,9 @@
       }
     });
     movers.forEach(function (m) {
-      if (!protect && m.plan && isTradable(m) && (m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15) {
+      if (!protect && moverGateOk(m)) {
         push(buys, { verdict: 'BUY', asset: m.asset, name: m.name, info_url: m.info_url, 'class': m['class'], tradable: m.tradable,
-          reason: 'Mover still climbing: +' + m.chg_24h + '% in 24h and +' + m.chg_1h + '% this hour, with a plan attached.',
+          reason: 'Mover with coil/trap context, fresh price holding entry: +' + m.chg_24h + '% in 24h and +' + m.chg_1h + '% this hour, with a plan attached.',
           plan: m.plan, detail: detailFor(m.asset) });
       }
     });

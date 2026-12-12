@@ -73,6 +73,10 @@ try:
     import playbook as playbook_mod  # Crowd Cup playbook (Nic Dec 11)
 except ImportError:
     playbook_mod = None
+try:
+    import mover_gate  # Mover BUY gate: fresh recheck + coil/trap (Dec 12)
+except ImportError:
+    mover_gate = None
 
 # Trade Signal Gate v3.0 (Nic 2026-11-04): true-net return math + circuit
 # breaker. First-party modules in this directory — hard import on purpose:
@@ -3068,7 +3072,8 @@ def proof_roll_cmi_cumulative(cumulative, dropped):
 # scare calls must hit at their stated rate over >= 30 graded calls
 # before any gate influence is even proposed to Nic.
 PSYCH_KINDS = ('psych_scare', 'hl_coil', 'finra_squeeze', 'coil_charge',
-               'playbook_trap', 'raw_chase')
+               'playbook_trap', 'raw_chase', 'mover_fakeout',
+               'mover_shadow')
 PSYCH_HORIZONS_H = (24, 168)    # labels '24h' and '7d'
 PSYCH_RECORD_CAP = 2000         # separate psych ledger cap
 PSYCH_MIN_SCORE = 3             # stages confirmed to record a call
@@ -3281,6 +3286,49 @@ def proof_playbook_candidates(items, name_by_sym, now, regime_tag):
                        'spot_at_call': spot})
             if cand:
                 cands.append(cand)
+    return cands
+
+
+def proof_mover_gate_candidates(movers, name_by_sym, now, regime_tag):
+    """Sealed shadow for movers the Dec 12 gate kept off the BUY tape:
+    'mover_fakeout' (fresh-price recheck failed — live through stop /
+    >2% under entry; graded lost at the live drift, the PONS case) and
+    'mover_shadow' (fresh but no coil/trap context — chase, graded on
+    the plan levels over 24h). Display/shadow only, never a BUY input;
+    the book learns what the gate saved / what chasing would have done.
+    """
+    cands = []
+    for m in movers or []:
+        gate = (m or {}).get('mover_gate') or {}
+        if not gate.get('would_be_buy') or gate.get('alert'):
+            continue
+        plan = m.get('plan') or {}
+        sym = (m.get('asset') or '').upper()
+        kind = 'mover_fakeout' if gate.get('fake_out') else 'mover_shadow'
+        cand = _proof_candidate(
+            kind, sym, (name_by_sym or {}).get(sym) or m.get('name') or sym,
+            'LONG', plan, now, 24,
+            tags={'band': 'fakeout' if gate.get('fake_out') else 'no_coil',
+                  'regime': regime_tag},
+            gate_src={'tradable': m.get('tradable'),
+                      'chg_1h': m.get('chg_1h'), 'chg_24h': m.get('chg_24h')},
+            extra={'horizon': '24h',
+                   'cell': f"{'fakeout' if gate.get('fake_out') else 'no_coil'}:LONG",
+                   'mover_gate': gate,
+                   'live_price': gate.get('live_price')})
+        if not cand:
+            continue
+        if gate.get('fake_out'):
+            # Already known at kill time: grade it lost now at the
+            # live-vs-entry drift (seal fields untouched, seal verifies).
+            live, entry = gate.get('live_price'), cand['entry']
+            result = round((live - entry) / entry * 100, 2) if live else \
+                -cand['max_loss_pct']
+            cand.update(status='lost', result_pct=result,
+                        paper_pnl=round(result * PAPER_USD / 100, 2),
+                        ts_closed=now.isoformat(), last_price=live or entry,
+                        fake_out=True)
+        cands.append(cand)
     return cands
 
 
@@ -5167,6 +5215,7 @@ def main():
                                      oi_score=(oflow or {}).get('score'),
                                      oi_chg_1h_pct=(oflow or {}).get('oi_chg_1h_pct'),
                                      asset=m.get('asset'))
+        m['live_price'] = _pp
         if m['plan'] is not None:
             m['plan']['price_source'] = _ps
         if fentry:
@@ -5182,6 +5231,12 @@ def main():
                 m['plan_note'] = 'Plan unavailable — price feed hiccup.'
     for m in movers:
         attach_plan(m)
+    # Mover BUY gate (Dec 12 PONS): fresh-price recheck + coil/trap
+    # context stamped on every mover; JS + notifier read mover_gate.
+    # No coil = shadow-only, failed recheck = fake-out (sealed below).
+    for m in movers:
+        if mover_gate is not None:
+            m['mover_gate'] = mover_gate.evaluate_mover(m)
     for w in watch[:3]:
         attach_plan(w)
     for w in watch[3:]:
@@ -6076,6 +6131,13 @@ def main():
     n_psych_cands += len(_pbcands)
     if _pbcands:
         proof_record_cmi(psych_record, _pbcands, proof_now)
+    # Mover gate shadow (Dec 12 PONS): fake-outs graded lost + no-coil
+    # chases graded on plan levels, sealed, never alerted.
+    _mgcands = proof_mover_gate_candidates(
+        movers, name_by_sym, proof_now, regime_tag)
+    n_psych_cands += len(_mgcands)
+    if _mgcands:
+        proof_record_cmi(psych_record, _mgcands, proof_now)
     psych_record, psych_dropped = _proof_trim(
         psych_record, cap=PSYCH_RECORD_CAP)
     psych_cumulative = proof_roll_psych_cumulative(

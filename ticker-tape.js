@@ -149,6 +149,24 @@
     return true;
   }
 
+
+  // Mover BUY gate (Nic Dec 12 2026, PONS fake-out) — mirror of
+  // Scripts/mover_gate.py. Old gate (plan+tradable+1h>0+24h>=15)
+  // alerted PONS at entry .1564/stop .153707 with live .1494.
+  // Now also: fresh-price recheck (live >= stop AND live >= entry*0.98,
+  // missing live fails closed) AND coil/trap context (coiled /
+  // balance_score >= 0.70 / coil_plan) — no coil = shadow-only, no
+  // chase (Dec 11 playbook). Engine-stamped mover_gate wins if present.
+  function moverGateOk(m) {
+    if (!m || !m.plan || !isTradable(m)) return false;
+    if (!((m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15)) return false;
+    if (m.mover_gate) return m.mover_gate.alert === true;
+    var live = (m.live_price != null ? m.live_price : m.price);
+    if (!(live > 0) || live < m.plan.stop_loss || live < m.plan.entry * 0.98) return false;
+    return !!(m.coiled || m.coil || m.coil_plan ||
+      (m.balance_score != null && m.balance_score >= 0.70));
+  }
+
   // Mirror of the Picks page verdict gates (picks.js computeVerdicts).
   function computeVerdicts(swing, intra) {
     swing = swing || {}; intra = intra || {};
@@ -179,7 +197,7 @@
       }
     });
     (intra.movers || []).forEach(function (m) {
-      if (m.plan && isTradable(m) && (m.chg_1h || 0) > 0 && (m.chg_24h || 0) >= 15) {
+      if (moverGateOk(m)) {
         push(buys, { asset: m.asset, name: m.name, 'class': m['class'], tradable: m.tradable, plan: m.plan });
       }
     });
