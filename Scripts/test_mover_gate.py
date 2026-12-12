@@ -36,10 +36,11 @@ def test_missing_live_price_fails_closed():
     assert v['alert'] is False and v['fake_out'] is True
 
 
-def test_coiled_fresh_mover_alerts():
+def test_coiled_fresh_mover_still_shadow_only():
+    # Coil-first rebuild: movers never BUY, even coiled+fresh.
     m = {**PONS, 'coiled': True, 'balance_score': 0.8}
     v = mg.evaluate_mover(m, live_price=0.157)
-    assert v['alert'] is True and v['shadow_only'] is False
+    assert v['alert'] is False and v['shadow_only'] is True
 
 
 def test_balance_threshold_and_coil_plan_count_as_context():

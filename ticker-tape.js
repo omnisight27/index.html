@@ -167,6 +167,41 @@
       (m.balance_score != null && m.balance_score >= 0.70));
   }
 
+  // Coil-first BUY gate (Nic Dec 12 2026 rebuild) — mirror of
+  // Scripts/coil_gate.py. BUY only from coil/trap setups: coil
+  // context (coiled / balance>=0.70 / coil_plan) + playbook levels
+  // (stop<entry<target) + fresh price (live>=stop, not chased >2%
+  // past entry, immediate plans within 2% below entry). Movers and
+  // signals are shadow-only ALWAYS. Engine-stamped coil_gate wins.
+  function coilGateOk(c, source) {
+    if (!c) return false;
+    if (source === 'mover' || source === 'signal' || source === 'futures') return false;
+    if (c.coil_gate) return c.coil_gate.alert === true;
+    if (c.news_flag) return false;
+    var coil = !!(c.coiled || c.coil || c.coil_plan ||
+      (c.balance_score != null && c.balance_score >= 0.70));
+    if (!coil) return false;
+    var plan = c.coil_plan || c.plan || null;
+    if (!plan && c.thesis && c.thesis.take_profit != null) {
+      plan = { entry: c.thesis.entry || c.price,
+               take_profit: c.thesis.take_profit,
+               stop_loss: c.thesis.stop_loss };
+    }
+    if (!plan) return false;
+    var e = plan.entry || plan.entry_trigger || plan.trigger_price;
+    var tp = plan.take_profit || plan.target;
+    var sl = plan.stop_loss || plan.stop;
+    if (!(sl > 0 && e > sl && tp > e)) return false;
+    var live = (c.live_price != null ? c.live_price :
+                (c.price != null ? c.price : c.last));
+    if (!(live > 0) || live < sl || live > e * 1.02) return false;
+    var trigger = plan.trigger_price ||
+      (plan.playbook && plan.playbook.trap_trigger);
+    var immediate = String(plan.order_type || '').toUpperCase() === 'IMMEDIATE';
+    if ((immediate || !trigger) && live < e * 0.98) return false;
+    return true;
+  }
+
   // Mirror of the Picks page verdict gates (picks.js computeVerdicts).
   function computeVerdicts(swing, intra) {
     swing = swing || {}; intra = intra || {};
@@ -182,7 +217,8 @@
     // conf_raw (their confidence IS raw), so fall back to confidence.
     function barConf(p) { return (p.conf_raw !== undefined && p.conf_raw !== null) ? p.conf_raw : (p.confidence || 0); }
     (intra.longs || []).filter(function (s) { return !s.direction || s.direction === 'LONG'; }).forEach(function (s) {
-      if (barConf(s) >= 60 && isTradable(s) && !newsFlagged[s.asset]) {
+      // Coil-first: signals shadow-only, never BUY (Dec 12).
+      if (false && barConf(s) >= 60 && isTradable(s) && !newsFlagged[s.asset]) {
         var t = s.thesis || {};
         push(buys, { asset: s.asset, name: s.name, 'class': s['class'], tradable: s.tradable,
           plan: t.entry !== undefined ? { entry: t.entry, take_profit: t.take_profit, stop_loss: t.stop_loss, exit_by: t.exit_by } : null });
@@ -190,16 +226,30 @@
     });
     (swing.longs || []).forEach(function (p) {
       var agree = tfAgree(p);
-      if (barConf(p) >= 60 && agree !== null && agree >= 4 && isTradable(p) && !newsFlagged[p.asset]) {
+      if (barConf(p) >= 60 && agree !== null && agree >= 4 && isTradable(p) && !newsFlagged[p.asset] && coilGateOk(p, 'swing')) {
         var t = p.thesis || {};
         push(buys, { asset: p.asset, name: p.name, 'class': p['class'], tradable: p.tradable,
           plan: { entry: p.price, take_profit: t.take_profit, stop_loss: t.stop_loss, exit_by: t.projected_exit } });
       }
     });
-    (intra.movers || []).forEach(function (m) {
-      if (moverGateOk(m)) {
-        push(buys, { asset: m.asset, name: m.name, 'class': m['class'], tradable: m.tradable, plan: m.plan });
+    // Movers shadow-only always. Coil/accum/stock/commodity coil
+    // setups are the BUY lane (coil-first, Dec 12).
+    (intra.coils || []).forEach(function (co) {
+      if (isTradable(co) && !newsFlagged[co.asset] && coilGateOk(co, 'coil')) {
+        push(buys, { asset: co.asset, name: co.name, 'class': co['class'], tradable: co.tradable, plan: co.coil_plan || co.plan });
       }
+    });
+    (intra.accum || []).forEach(function (a) {
+      if (isTradable(a) && !newsFlagged[a.asset] && coilGateOk(a, 'accum')) {
+        push(buys, { asset: a.asset, name: a.name, 'class': a['class'], tradable: a.tradable, plan: a.coil_plan || a.plan });
+      }
+    });
+    [['stock', intra.stock_longs], ['commodity', intra.commodity_longs]].forEach(function (pair) {
+      (pair[1] || []).forEach(function (s2) {
+        if (!newsFlagged[s2.asset] && coilGateOk(s2, pair[0])) {
+          push(buys, { asset: s2.asset, name: s2.name, 'class': s2['class'], tradable: s2.tradable, plan: s2.plan });
+        }
+      });
     });
     // News-flagged assets are never displayed (Nic's request, 2026-10-22):
     // mark them seen so the WATCHING list and the top-longs/shorts tail

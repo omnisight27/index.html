@@ -300,7 +300,9 @@
       }
 
       function isDecisionAlert(ma) {
-        if (ma.type === 'BUY' || ma.type === 'SELL' || ma.type === 'REGIME_FLIP' || ma.type === 'REGIME') return true;
+        // Coil-first (Dec 12): BUY alerts render only with a coil/trap gate stamp.
+        if (ma.type === 'BUY') return !!(ma.coil_gate && ma.coil_gate.alert);
+        if (ma.type === 'SELL' || ma.type === 'REGIME_FLIP' || ma.type === 'REGIME') return true;
         if (ma.type === 'CONTRACT') return (/^NEW contract:/.test(ma.reason || '')) || (!ma.award_billions && isFutureDeadline(ma));
         return false;
       }

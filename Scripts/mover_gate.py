@@ -87,12 +87,10 @@ def evaluate_mover(m, live_price=None):
         out.update(shadow_only=True, fake_out=True,
                    reason='KILLED — ' + fresh_reason)
         return out
-    if not coil:
-        out.update(shadow_only=True,
-                   reason=('shadow-only — no coil/trap context, chasing a '
-                           'mover breaks the Dec 11 playbook (trap at coil '
-                           'edge, never chase)'))
-        return out
-    out.update(alert=True,
-               reason='mover buy: fresh price holds + coil/trap context')
+    # Coil-first rebuild (Dec 12, later): movers are shadow-only
+    # ALWAYS, even coiled — a mover already ran. The coil list is
+    # where that asset alerts BEFORE the move. See coil_gate.py.
+    out.update(shadow_only=True,
+               reason=('shadow-only — movers never alert BUY '
+                       '(coil-first; graded in shadow)'))
     return out

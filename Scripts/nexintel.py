@@ -746,6 +746,19 @@ def ingest():
             _ij = json.load(_f) or {}
             d['econ_aux'] = {'funding_history': _ij.get('funding_history') or {},
                              'macro_snapshot': _ij.get('macro_snapshot')}
+            # Coil evidence map (Dec 12 coil-first): swing picks have
+            # no balance read of their own; the intraday coil scan is
+            # the coil evidence. No entry = no coil = shadow-only.
+            d['coil_map'] = {}
+            for _lst in ('coils', 'accum', 'watch'):
+                for _it in (_ij.get(_lst) or []):
+                    _sym = (_it.get('asset') or '').upper()
+                    if _sym and _sym not in d['coil_map']:
+                        d['coil_map'][_sym] = {
+                            'balance_score': _it.get('balance_score'),
+                            'coiled': bool(_it.get('coiled') or _it.get('coil')),
+                            'coil_plan': _it.get('coil_plan') or
+                            (_it.get('plan') if _lst == 'coils' else None)}
     except Exception:
         pass
 
@@ -2267,6 +2280,20 @@ def think(data, history):
             p.get('asset'), p.get('price'), _chg24,
             p.get('conf_raw', p.get('confidence')),
             p.get('tf_align'), p.get('tradable'), p.get('thesis'))
+        # Coil-first stamp (Dec 12): BUY only with coil evidence
+        # from the intraday coil scan + playbook levels + fresh price.
+        _cm = (data.get('coil_map') or {}).get(
+            (p.get('asset') or '').upper()) or {}
+        for _k in ('balance_score', 'coiled', 'coil_plan'):
+            if _cm.get(_k) is not None:
+                p[_k] = _cm[_k]
+        try:
+            _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import coil_gate as _cg
+            p['coil_gate'] = _cg.evaluate(p, 'swing')
+        except Exception:
+            p['coil_gate'] = {'alert': False, 'shadow_only': True,
+                              'reason': 'shadow-only — gate unavailable'}
     for p in shorts:
         p['plan'] = None
 
@@ -2286,6 +2313,9 @@ def think(data, history):
             if action == 'BUY':
                 if p.get('class') != 'equity' and not (p.get('tradable') or []):
                     continue
+                # Coil-first (Dec 12): no coil/trap, no BUY alert.
+                if not (p.get('coil_gate') or {}).get('alert'):
+                    continue
             elif p['asset'] not in NIC_HOLDINGS:
                 continue
             t = p.get('thesis', {})
@@ -2298,6 +2328,7 @@ def think(data, history):
                 'reason': f"{action} signal: {p['asset']} @ ${round_price(p['price'])} (confidence {p['confidence']}%). " +
                           f"Stop ${t.get('stop_loss', '?')}, target ${t.get('take_profit', '?')}.",
                 'timestamp': datetime.now(timezone.utc).isoformat(),
+                'coil_gate': p.get('coil_gate'),
             })
     # Regime shift alert
     if regime in ('RISK_ON', 'RISK_OFF'):

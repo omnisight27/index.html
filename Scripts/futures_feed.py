@@ -161,6 +161,15 @@ def summarize(asset, name, chart5, chart1, now=None, params=None):
         'bars_1m': {'count': len(bars1),
                     'last_close': round(bars1[-1]['c'], 2) if bars1 else None},
         'plan': levels(last, bars5, bias, params['stop_atr_mult']),
+        # Coil-first stamp: futures shadow-only until 30+ graded
+        # + Nic's approval, even when coiled (Dec 12 guardrail).
+        'coil_gate': {'alert': False, 'shadow_only': True,
+                      'source': 'futures',
+                      'coil': bool(bs is not None and
+                                   bs >= params['coiled_threshold']
+                                   and not stale),
+                      'reason': 'shadow-only — futures unpromoted '
+                                '(30+ graded + Nic approval first)'},
     }
 
 

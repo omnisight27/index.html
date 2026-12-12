@@ -77,6 +77,10 @@ try:
     import mover_gate  # Mover BUY gate: fresh recheck + coil/trap (Dec 12)
 except ImportError:
     mover_gate = None
+try:
+    import coil_gate  # Coil-first BUY gate (Dec 12 rebuild)
+except ImportError:
+    coil_gate = None
 
 # Trade Signal Gate v3.0 (Nic 2026-11-04): true-net return math + circuit
 # breaker. First-party modules in this directory — hard import on purpose:
@@ -3308,12 +3312,12 @@ def proof_mover_gate_candidates(movers, name_by_sym, now, regime_tag):
         cand = _proof_candidate(
             kind, sym, (name_by_sym or {}).get(sym) or m.get('name') or sym,
             'LONG', plan, now, 24,
-            tags={'band': 'fakeout' if gate.get('fake_out') else 'no_coil',
+            tags={'band': 'fakeout' if gate.get('fake_out') else 'shadow',
                   'regime': regime_tag},
             gate_src={'tradable': m.get('tradable'),
                       'chg_1h': m.get('chg_1h'), 'chg_24h': m.get('chg_24h')},
             extra={'horizon': '24h',
-                   'cell': f"{'fakeout' if gate.get('fake_out') else 'no_coil'}:LONG",
+                   'cell': f"{'fakeout' if gate.get('fake_out') else 'shadow'}:LONG",
                    'mover_gate': gate,
                    'live_price': gate.get('live_price')})
         if not cand:
@@ -3486,6 +3490,17 @@ def proof_grade(record, mkt_by_sym, charts_by_sym, now,
             # since-entry path — see _proof_grade_psych.
             y_status, y_result = _proof_grade_psych(
                 e, charts_by_sym, now, opened, cur)
+            if y_status and e.get('kind') == 'coil_charge' \
+                    and coil_gate is not None:
+                _pts = [(ts, pr) for ts, pr in
+                        (charts_by_sym.get(sym) or [])
+                        if opened and ts >= opened.timestamp() * 1000]
+                if cur:
+                    _pts.append((int(now.timestamp() * 1000), cur))
+                e['coil_timing'] = coil_gate.grade_coil_timing(
+                    e.get('entry'), e.get('take_profit'),
+                    e.get('stop_loss'), _pts,
+                    horizon_days=7 if e.get('horizon') == '7d' else 1)
             if y_status:
                 e['status'] = y_status
                 e['result_pct'] = round(y_result, 2)
@@ -6250,6 +6265,11 @@ def main():
         commodity_record, commodity_cumulative)
     pstats['commodity_flagged_cells'] = proof_flagged_cells(
         pstats['commodity_scoreboard'])
+    # Coil vs mover calibration (Dec 12 coil-first rebuild): the
+    # numbers that justify movers/signals shadow-only.
+    if coil_gate is not None:
+        pstats['coil_calibration'] = coil_gate.calibration_report(
+            proof, cumulative, psych_record)
     # Tamper-evident seal: backfill legacy seals onto any pre-seal
     # entries still riding in the ledgers (one-time per entry, labeled
     # legacy), then publish the verify summary with the payload so
@@ -6345,6 +6365,18 @@ def main():
           f'${options[0]["dollar_upside_250"]:.2f})' if options
           else '  Options view: no plan-bearing signals this run')
 
+    # Coil-first stamps (Dec 12): every candidate carries its
+    # coil_gate verdict; JS/notifier alert BUY only on alert=True.
+    # Movers/signals stamp shadow-only always.
+    if coil_gate is not None:
+        for _src, _lst in (('signal', longs), ('signal', shorts),
+                           ('mover', movers), ('watch', watch),
+                           ('accum', accum), ('coil', coils),
+                           ('stock', stock_longs),
+                           ('commodity', commodity_longs)):
+            for _it in _lst:
+                if isinstance(_it, dict):
+                    _it['coil_gate'] = coil_gate.evaluate(_it, _src)
     pub_now = datetime.now(timezone.utc).isoformat()
     out = {
         'generated': pub_now,

@@ -183,6 +183,41 @@
       (m.balance_score != null && m.balance_score >= 0.70));
   }
 
+  // Coil-first BUY gate (Nic Dec 12 2026 rebuild) — mirror of
+  // Scripts/coil_gate.py. BUY only from coil/trap setups: coil
+  // context (coiled / balance>=0.70 / coil_plan) + playbook levels
+  // (stop<entry<target) + fresh price (live>=stop, not chased >2%
+  // past entry, immediate plans within 2% below entry). Movers and
+  // signals are shadow-only ALWAYS. Engine-stamped coil_gate wins.
+  function coilGateOk(c, source) {
+    if (!c) return false;
+    if (source === 'mover' || source === 'signal' || source === 'futures') return false;
+    if (c.coil_gate) return c.coil_gate.alert === true;
+    if (c.news_flag) return false;
+    var coil = !!(c.coiled || c.coil || c.coil_plan ||
+      (c.balance_score != null && c.balance_score >= 0.70));
+    if (!coil) return false;
+    var plan = c.coil_plan || c.plan || null;
+    if (!plan && c.thesis && c.thesis.take_profit != null) {
+      plan = { entry: c.thesis.entry || c.price,
+               take_profit: c.thesis.take_profit,
+               stop_loss: c.thesis.stop_loss };
+    }
+    if (!plan) return false;
+    var e = plan.entry || plan.entry_trigger || plan.trigger_price;
+    var tp = plan.take_profit || plan.target;
+    var sl = plan.stop_loss || plan.stop;
+    if (!(sl > 0 && e > sl && tp > e)) return false;
+    var live = (c.live_price != null ? c.live_price :
+                (c.price != null ? c.price : c.last));
+    if (!(live > 0) || live < sl || live > e * 1.02) return false;
+    var trigger = plan.trigger_price ||
+      (plan.playbook && plan.playbook.trap_trigger);
+    var immediate = String(plan.order_type || '').toUpperCase() === 'IMMEDIATE';
+    if ((immediate || !trigger) && live < e * 0.98) return false;
+    return true;
+  }
+
   function setupTabs() {
     var tabs = document.querySelectorAll('#picks-tabs .tab-btn');
     tabs.forEach(function (btn) {
@@ -424,7 +459,7 @@
 
   function moverCard(m) {
     var up = m.direction === 'UP';
-    var moverBuy = !protectActive() && moverGateOk(m);
+    var moverBuy = false; // coil-first: movers shadow-only, never BUY
     var cls = moverBuy ? 'alert-buy' : (up ? 'alert-hold' : 'alert-sell');
     var icon = up ? '🚀' : '📉';
     var nm = m.name && m.name !== m.asset ? ' <span class="asset-name">' + m.name + '</span>' : '';
@@ -623,7 +658,8 @@
     // selector already apply. An untradable asset that clears the
     // bar stays a mover/research card, never a BUY.
     intraLongs.forEach(function (s) {
-      if (!protect && barConf(s) >= 60 && isTradable(s) && !newsFlagged[s.asset]) {
+      // Coil-first: signals shadow-only, never BUY (Dec 12).
+      if (false && !protect && barConf(s) >= 60 && isTradable(s) && !newsFlagged[s.asset]) {
         var t = s.thesis || {};
         push(buys, { verdict: 'BUY', asset: s.asset, name: s.name, info_url: s.info_url, 'class': s['class'], tradable: s.tradable,
           reason: 'Intraday signal at ' + barConf(s) + '% confidence — past the 60% buy bar.',
@@ -637,7 +673,7 @@
       var planOk = t.take_profit !== undefined && t.stop_loss !== undefined;
       var confirming = !!p.contract || (p.insider && p.insider.features && p.insider.features[0] > 0) || (p.day_change || 0) > 0 || (p.horizon && p.horizon !== 'watch');
       var equityGate = (p['class'] === 'equity' && agree === null && barConf(p) >= 60 && (p.score || 0) > 0 && planOk && confirming);
-      if (!protect && isTradable(p) && !newsFlagged[p.asset] && ((barConf(p) >= 60 && agree !== null && agree >= 4) || equityGate)) {
+      if (!protect && isTradable(p) && !newsFlagged[p.asset] && coilGateOk(p, 'swing') && ((barConf(p) >= 60 && agree !== null && agree >= 4) || equityGate)) {
         push(buys, { verdict: 'BUY', asset: p.asset, name: p.name, info_url: p.info_url, 'class': p['class'], tradable: p.tradable,
           reason: (equityGate && agree === null
             ? barConf(p) + '% confidence — clears the equity buy gate (score, plan, and confirming input aligned).'
@@ -646,12 +682,34 @@
           detail: detailLink(p, 'swing', 'long') });
       }
     });
-    movers.forEach(function (m) {
-      if (!protect && moverGateOk(m)) {
-        push(buys, { verdict: 'BUY', asset: m.asset, name: m.name, info_url: m.info_url, 'class': m['class'], tradable: m.tradable,
-          reason: 'Mover with coil/trap context, fresh price holding entry: +' + m.chg_24h + '% in 24h and +' + m.chg_1h + '% this hour, with a plan attached.',
-          plan: m.plan, detail: detailFor(m.asset) });
+    // Movers: shadow-only always (coil-first). BUY comes from the
+    // coil list / accum trap / stock+commodity coil setups instead.
+    (intra.coils || []).forEach(function (co) {
+      if (!protect && isTradable(co) && !newsFlagged[co.asset] && coilGateOk(co, 'coil')) {
+        push(buys, { verdict: 'BUY', asset: co.asset, name: co.name, info_url: co.info_url, 'class': co['class'], tradable: co.tradable,
+          reason: 'Coil/trap setup — compressing before the move, balance ' +
+            (co.balance_score != null ? Number(co.balance_score).toFixed(2) : '—') +
+            ', fresh price holding the trap. See it before it happens.',
+          plan: co.coil_plan || co.plan, detail: detailFor(co.asset) });
       }
+    });
+    (intra.accum || []).forEach(function (a) {
+      if (!protect && isTradable(a) && !newsFlagged[a.asset] && coilGateOk(a, 'accum')) {
+        push(buys, { verdict: 'BUY', asset: a.asset, name: a.name, info_url: a.info_url, 'class': a['class'], tradable: a.tradable,
+          reason: 'Accumulation coil/trap — volume building, price quiet, trap trigger set.',
+          plan: a.coil_plan || a.plan, detail: detailFor(a.asset) });
+      }
+    });
+    [['stock', intra.stock_longs], ['commodity', intra.commodity_longs]].forEach(function (pair) {
+      (pair[1] || []).forEach(function (s2) {
+        if (!protect && !newsFlagged[s2.asset] && coilGateOk(s2, pair[0])) {
+          push(buys, { verdict: 'BUY', asset: s2.asset, name: s2.name, info_url: s2.info_url, 'class': s2['class'], tradable: s2.tradable,
+            reason: pair[0] + ' coil/trap setup — balance ' +
+              (s2.balance_score != null ? Number(s2.balance_score).toFixed(2) : '—') +
+              ', playbook levels, fresh price.',
+            plan: s2.plan, detail: detailFor(s2.asset) });
+        }
+      });
     });
 
     // CLOSEST TO A BUY — only when nothing cleared the bar
