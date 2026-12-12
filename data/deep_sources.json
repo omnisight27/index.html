@@ -1,0 +1,115 @@
+{
+ "generated": "2026-12-12T19:42:59.376918+00:00",
+ "sources": [
+  "CFTC COT legacy (publicreporting.cftc.gov, keyless, weekly lagged)",
+  "BLS public API v2 (keyless): CPI, unemployment",
+  "Treasury FiscalData (keyless): average interest rates",
+  "NOAA api.weather.gov (keyless): Houston/Chicago forecast",
+  "USGS earthquakes M5+ (keyless): supply-shock watch"
+ ],
+ "guardrail": "shadow/display only \u2014 deep_macro brain component is bounded, missing scores 0, never gates a BUY or alerts; promotion needs 30+ decisive graded brain calls + Nic approval",
+ "cot": {
+  "ES": {
+   "report_date": "2026-12-08",
+   "open_interest": 2156509.0,
+   "noncomm_long": 286083.0,
+   "noncomm_short": 354578.0,
+   "net": -68495.0,
+   "net_pct_oi": -3.18,
+   "market": "E-MINI S&P 500"
+  },
+  "NQ": {
+   "report_date": "2026-12-08",
+   "open_interest": 293296.0,
+   "noncomm_long": 72744.0,
+   "noncomm_short": 44817.0,
+   "net": 27927.0,
+   "net_pct_oi": 9.52,
+   "market": "NASDAQ MINI"
+  },
+  "GC": {
+   "report_date": "2026-12-08",
+   "open_interest": 352525.0,
+   "noncomm_long": 210058.0,
+   "noncomm_short": 49798.0,
+   "net": 160260.0,
+   "net_pct_oi": 45.46,
+   "market": "GOLD"
+  },
+  "CL": {
+   "report_date": "2026-12-08",
+   "open_interest": 720091.0,
+   "noncomm_long": 59262.0,
+   "noncomm_short": 84165.0,
+   "net": -24903.0,
+   "net_pct_oi": -3.46,
+   "market": "CRUDE OIL, LIGHT SWEET-WTI"
+  },
+  "BTC": {
+   "report_date": "2026-12-08",
+   "open_interest": 18973.0,
+   "noncomm_long": 12404.0,
+   "noncomm_short": 12630.0,
+   "net": -226.0,
+   "net_pct_oi": -1.19,
+   "market": "BITCOIN"
+  },
+  "MES": {
+   "report_date": "2026-12-08",
+   "open_interest": 2156509.0,
+   "noncomm_long": 286083.0,
+   "noncomm_short": 354578.0,
+   "net": -68495.0,
+   "net_pct_oi": -3.18,
+   "market": "E-MINI S&P 500"
+  },
+  "MNQ": {
+   "report_date": "2026-12-08",
+   "open_interest": 293296.0,
+   "noncomm_long": 72744.0,
+   "noncomm_short": 44817.0,
+   "net": 27927.0,
+   "net_pct_oi": 9.52,
+   "market": "NASDAQ MINI"
+  }
+ },
+ "macro": {
+  "bls": {
+   "cpi": {
+    "value": 337.196,
+    "period": "2026-November"
+   },
+   "unemployment": {
+    "value": 4.0,
+    "period": "2026-November"
+   }
+  },
+  "treasury": {
+   "bills_avg_rate": 4.101,
+   "record_date": "2026-11-30",
+   "notes_avg_rate": 3.451
+  }
+ },
+ "weather": {
+  "houston_energy": {
+   "temp_min_f": 38.0,
+   "temp_max_f": 74.0,
+   "next": "Sunny"
+  },
+  "chicago_heating": {
+   "temp_min_f": 24.0,
+   "temp_max_f": 55.0,
+   "next": "Partly Sunny"
+  }
+ },
+ "quakes": {
+  "count_m5_7d": 50,
+  "max_mag": 6.4
+ },
+ "errors": {},
+ "seal": {
+  "v": 1,
+  "algo": "sha256",
+  "hash": "01794cfcfd81e6d49f75f6dfdac99af15bf32b1059f785eed096a1f8dd3f34cb"
+ }
+}

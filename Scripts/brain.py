@@ -39,11 +39,13 @@ from datetime import datetime, timedelta, timezone
 try:
     import coil_gate
     import playbook
+    import deep_sources
 except ImportError:  # when run as Scripts/brain.py from repo root
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import coil_gate
     import playbook
+    import deep_sources
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 OUT = os.path.join(ROOT, 'data', 'brain.json')
@@ -123,17 +125,20 @@ def calibration_actual(intraday, latest, raw_conf):
     return None, 0
 
 
-def calibrate(raw_conf, lane_win_pct, bucket_actual):
-    """Shrink raw confidence toward graded reality. Lane record and
-    bucket actual each pull; neither alone can inflate."""
+def calibrate(raw_conf, lane_win_pct, bucket_actual, bucket_n=0,
+              lane_decisive=0):
+    """Shrink raw confidence toward graded reality, weighted by
+    evidence count (deep optimization 2026-12-12): a bucket with
+    100 decisive pulls harder than one with 3; neither alone can
+    inflate above reality + 8."""
     conf = raw_conf
     pulls = []
     if lane_win_pct is not None:
-        pulls.append(lane_win_pct)
+        pulls.append((lane_win_pct, 1.0 + min(lane_decisive or 0, 100) / 25.0))
     if bucket_actual is not None:
-        pulls.append(bucket_actual)
+        pulls.append((bucket_actual, 1.0 + min(bucket_n or 0, 100) / 25.0))
     if pulls:
-        reality = sum(pulls) / len(pulls)
+        reality = sum(v * w for v, w in pulls) / sum(w for _, w in pulls)
         conf = 0.30 * raw_conf + 0.70 * reality
         # Never claim far above the graded record that backs it.
         conf = min(conf, reality + 8.0)
@@ -279,6 +284,10 @@ def score_asset(c, source, ctx):
     notes.append(note)
     comp['insider'], note = insider_component(c.get('asset'), ctx['insider'], direction)
     if 'no open-market' not in note:
+        notes.append(note)
+    comp['deep_macro'], note = deep_sources.deep_component(
+        c.get('asset'), ctx.get('deep'), direction)
+    if comp['deep_macro'] or 'COT' in note:
         notes.append(note)
 
     # daily_learn lane decision + graded memory (bounded)
@@ -575,14 +584,14 @@ def collect_assets(intraday, latest, futures):
     return out
 
 
-def build(intraday, latest, futures, daily_learn, insider, prev, now=None):
+def build(intraday, latest, futures, daily_learn, insider, prev, now=None, deep=None):
     now = now or datetime.now(timezone.utc)
     intraday, latest, futures = intraday or {}, latest or {}, futures or {}
     ctx = {'intraday': intraday, 'latest': latest,
            'psych': intraday.get('psych') or {},
            'insider': insider or {},
            'lanes': lane_memory(daily_learn),
-           'memory': memory_from_proof(intraday)}
+           'memory': memory_from_proof(intraday), 'deep': deep or {}}
     record = list((prev or {}).get('shadow_record') or [])
 
     candidates = collect_assets(intraday, latest, futures)
@@ -601,7 +610,9 @@ def build(intraday, latest, futures, daily_learn, insider, prev, now=None):
         if stated:
             raw_conf = round(0.5 * raw_conf + 0.5 * _clamp(stated, 5, 95), 1)
         bucket_actual, bucket_n = calibration_actual(intraday, latest, raw_conf)
-        calibrated = calibrate(raw_conf, scored['lane_win_pct'], bucket_actual)
+        calibrated = calibrate(raw_conf, scored['lane_win_pct'], bucket_actual,
+                           bucket_n=bucket_n,
+                           lane_decisive=(ctx['lanes'].get(scored['lane']) or {}).get('decisive') or 0)
         call, why, gate = decide_call(c, source, scored, calibrated)
         price = prices.get(c['asset'])
         reason = (f"{call.upper()} {c['asset']} — {why}. "
@@ -672,6 +683,9 @@ def build(intraday, latest, futures, daily_learn, insider, prev, now=None):
             'scare_stages': psych.get('stages'),
             'vix': psych.get('vix'), 'put_call_equity': psych.get('put_call_equity'),
             'daily_learn_date': (daily_learn or {}).get('date'),
+            'deep_sources': {'cot_assets': sorted(((deep or {}).get('cot') or {}).keys()),
+                             'macro': (deep or {}).get('macro'),
+                             'generated': (deep or {}).get('generated')},
         },
         'calls': calls,
         'counts': {k: sum(1 for r in calls if r['call'] == k)
@@ -719,7 +733,8 @@ def main():
             return {}
     report = build(load('intraday.json'), load('latest.json'),
                    load('futures.json'), load('daily_learn.json'),
-                   load('insider_cache.json'), load('brain.json'))
+                   load('insider_cache.json'), load('brain.json'),
+                   deep=load('deep_sources.json'))
     with open(OUT, 'w') as f:
         json.dump(report, f, indent=1)
     print(report['summary_plain'])
