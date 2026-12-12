@@ -61,6 +61,14 @@ try:
     import psych_feed  # Psychology/big-data track, Phase 1 (display only)
 except ImportError:
     psych_feed = None
+try:
+    import grants_feed  # Grants.gov radar, platform layer (display only)
+except ImportError:
+    grants_feed = None
+try:
+    import positioning_feed  # Hyperliquid + FINRA legs (shadow only)
+except ImportError:
+    positioning_feed = None
 
 # Trade Signal Gate v3.0 (Nic 2026-11-04): true-net return math + circuit
 # breaker. First-party modules in this directory — hard import on purpose:
@@ -2873,7 +2881,7 @@ def proof_roll_cmi_cumulative(cumulative, dropped):
 # no gate, no alert, no confidence input. Calibration rule applies:
 # scare calls must hit at their stated rate over >= 30 graded calls
 # before any gate influence is even proposed to Nic.
-PSYCH_KINDS = ('psych_scare',)
+PSYCH_KINDS = ('psych_scare', 'hl_coil', 'finra_squeeze')
 PSYCH_HORIZONS_H = (24, 168)    # labels '24h' and '7d'
 PSYCH_RECORD_CAP = 2000         # separate psych ledger cap
 PSYCH_MIN_SCORE = 3             # stages confirmed to record a call
@@ -2921,6 +2929,76 @@ def proof_psych_candidates(snapshot, mkt_by_sym, name_by_sym, now,
                    'stages': (snapshot or {}).get('stages')})
         if cand:
             cands.append(cand)
+    return cands
+
+
+def proof_positioning_candidates(coils, hl_map, stock_items,
+                                 finra_rows, name_by_sym, now,
+                                 regime_tag):
+    """Shadow candidates from the positioning legs (display-only,
+    sealed at creation, graded in the psych ledger's own cells —
+    never a BUY input). HL: a coil whose perp funding is extreme
+    grades LONG (shorts crowded) or SHORT (longs crowded), 24h+7d.
+    FINRA: a scanned stock whose short-VOLUME ratio says squeeze
+    fuel grades LONG, 24h+7d (volume is not interest — the band
+    name says fuel, not position)."""
+    cands = []
+    if positioning_feed is None:
+        return cands
+    for co in coils or []:
+        sym = (co.get('asset') or '').upper()
+        row = (hl_map or {}).get(sym)
+        direction, band = positioning_feed.hl_shadow_signal(row)
+        if not direction:
+            continue
+        try:
+            entry = float(co.get('price') or 0)
+        except (TypeError, ValueError):
+            entry = 0
+        if not entry or entry <= 0:
+            continue
+        for horizon_h in PSYCH_HORIZONS_H:
+            label = '24h' if horizon_h == 24 else '7d'
+            cand = _proof_candidate(
+                'hl_coil', sym,
+                (name_by_sym or {}).get(sym) or co.get('name') or sym,
+                direction, _proof_pattern_plan(entry, direction),
+                now, horizon_h,
+                tags={'band': band, 'regime': regime_tag},
+                gate_src={},
+                extra={'horizon': label,
+                       'cell': f'{band}:{direction}',
+                       'hl': row,
+                       'balance_score': co.get('balance_score')})
+            if cand:
+                cands.append(cand)
+    for it in stock_items or []:
+        sym = (it.get('asset') or '').upper()
+        row = (finra_rows or {}).get(sym)
+        direction, band = positioning_feed.finra_shadow_signal(row)
+        if not direction:
+            continue
+        entry = ((it.get('thesis') or {}).get('entry')
+                 or it.get('price'))
+        try:
+            entry = float(entry or 0)
+        except (TypeError, ValueError):
+            entry = 0
+        if not entry or entry <= 0:
+            continue
+        for horizon_h in PSYCH_HORIZONS_H:
+            label = '24h' if horizon_h == 24 else '7d'
+            cand = _proof_candidate(
+                'finra_squeeze', sym, it.get('name') or sym,
+                direction, _proof_pattern_plan(entry, direction),
+                now, horizon_h,
+                tags={'band': band, 'regime': 'unknown'},
+                gate_src={},
+                extra={'horizon': label,
+                       'cell': f'{band}:{direction}',
+                       'finra': row})
+            if cand:
+                cands.append(cand)
     return cands
 
 
@@ -4165,6 +4243,8 @@ def main():
     prior_psych_cumulative = {}
     prior_psych_cache = {}
     prior_psych_history = []
+    prior_grants_cache = {}
+    prior_finra_cache = {}
     try:
         with open(os.path.join(DATA_DIR, 'intraday.json')) as f:
             _prior = json.load(f) or {}
@@ -4174,6 +4254,8 @@ def main():
                 (_prior.get('proof') or {}).get('psych_cumulative') or {}
             prior_psych_cache = _prior.get('psych_cache') or {}
             prior_psych_history = _prior.get('psych_history') or []
+            prior_grants_cache = _prior.get('grants_cache') or {}
+            prior_finra_cache = _prior.get('finra_cache') or {}
     except Exception:
         pass
     # Coins not tradable on major US exchanges (delisted / regulatory)
@@ -5200,6 +5282,76 @@ def main():
             psych_history = prior_psych_history
             print(f'  [warn] Psych feed failed (fail-open): {e}')
 
+    # --- Grants radar (display-only, day-cached) ---
+    # Official Grants.gov search2, keyless. Grants move on days:
+    # one fetch set per UTC day, cached in grants_cache. Fail-open,
+    # never a gate event, never files anything.
+    grants_snapshot = {}
+    grants_cache = (prior_grants_cache
+                    if isinstance(prior_grants_cache, dict) else {})
+    grants_diag = {'cached': False, 'error': None}
+    if grants_feed is not None:
+        try:
+            _today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+            if grants_cache.get('date') != _today:
+                grants_snapshot = grants_feed.fetch_radar()
+                grants_cache = {'date': _today,
+                                'snapshot': grants_snapshot}
+            else:
+                grants_diag['cached'] = True
+                grants_snapshot = grants_cache.get('snapshot') or {}
+            print(f"  {grants_feed.pulse_line(grants_snapshot.get('rows') or [], grants_snapshot.get('hit_counts'))}")
+        except Exception as e:
+            grants_diag['error'] = str(e)[:200]
+            grants_snapshot = (grants_cache.get('snapshot') or {})
+            print(f'  [warn] Grants feed failed (fail-open): {e}')
+
+    # --- Positioning legs: Hyperliquid + FINRA (shadow only) ---
+    # HL: one keyless POST per run for the whole perp universe;
+    # annotates coils. FINRA: official daily short-volume file,
+    # day-cached, only scanned stock symbols stored. Neither leg
+    # gates, alerts, or moves confidence — sealed shadow grading
+    # only (proof_positioning_candidates below).
+    hl_map = {}
+    finra_cache = (prior_finra_cache
+                   if isinstance(prior_finra_cache, dict) else {})
+    finra_snapshot = {'date': finra_cache.get('file_date'),
+                      'rows': finra_cache.get('rows') or {}}
+    positioning_diag = {'hl_coins': 0, 'finra_symbols': 0,
+                        'finra_cached': False, 'error': None}
+    if positioning_feed is not None:
+        try:
+            hl_map = positioning_feed.fetch_hyperliquid()
+            positioning_diag['hl_coins'] = len(hl_map)
+            for _co in coils:
+                _row = hl_map.get((_co.get('asset') or '').upper())
+                if _row:
+                    _co['hyperliquid'] = _row
+            _stock_syms = sorted({
+                (it.get('asset') or '').upper()
+                for it in (stock_longs + stock_shorts)
+                if it.get('asset')})
+            _today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+            if _stock_syms and finra_cache.get('date') != _today:
+                finra_snapshot = positioning_feed.fetch_finra(
+                    fetch_text, _stock_syms)
+                finra_cache = {'date': _today,
+                               'file_date': finra_snapshot.get('date'),
+                               'rows': finra_snapshot.get('rows') or {}}
+            else:
+                positioning_diag['finra_cached'] = True
+            positioning_diag['finra_symbols'] = len(
+                finra_snapshot.get('rows') or {})
+            for _it in (stock_longs + stock_shorts):
+                _row = (finra_snapshot.get('rows') or {}).get(
+                    (_it.get('asset') or '').upper())
+                if _row:
+                    _it['finra_short_volume'] = _row
+            print(f"  {positioning_feed.pulse_line(hl_map, finra_snapshot)}")
+        except Exception as e:
+            positioning_diag['error'] = str(e)[:200]
+            print(f'  [warn] Positioning feed failed (fail-open): {e}')
+
     # --- Cycle research track, Phase 1 (display-only research) ---
     # Today's cycle state: BTC daily closes via Kraken public OHLC
     # (interval=1440, forming day dropped), dominance via CoinGecko
@@ -5433,7 +5585,8 @@ def main():
     # above, this fetch covers open entries whose symbols were not
     # scanned (market closed, failed fetch).
     if stock_feed is not None:
-        for e in list(stock_record):
+        for e in list(stock_record) + [x for x in psych_record
+                                       if x.get('kind') == 'finra_squeeze']:
             if e.get('status') != 'open' and \
                     not _proof_post_exit_active(e, proof_now):
                 continue
@@ -5605,6 +5758,15 @@ def main():
             regime_tag)
         n_psych_cands = len(_ycands)
         proof_record_cmi(psych_record, _ycands, proof_now)
+    # Positioning legs (shadow only): HL coil confirmation +
+    # FINRA squeeze fuel, sealed, own cells, never a BUY input.
+    _pcands = proof_positioning_candidates(
+        coils, hl_map, stock_longs + stock_shorts,
+        finra_snapshot.get('rows') or {}, name_by_sym, proof_now,
+        regime_tag)
+    n_psych_cands += len(_pcands)
+    if _pcands:
+        proof_record_cmi(psych_record, _pcands, proof_now)
     psych_record, psych_dropped = _proof_trim(
         psych_record, cap=PSYCH_RECORD_CAP)
     psych_cumulative = proof_roll_psych_cumulative(
@@ -5887,6 +6049,20 @@ def main():
         'psych_diag': psych_diag,
         'psych_cache': psych_cache,
         'psych_history': psych_history,
+        # Grants radar (display-only): ranked open grants in our
+        # eligibility lanes + day-cache + diagnostic.
+        'grants': grants_snapshot,
+        'grants_diag': grants_diag,
+        'grants_cache': grants_cache,
+        # Positioning legs (shadow only): HL perp map for coil
+        # assets + FINRA short-volume rows for scanned stocks.
+        'hyperliquid': {(_co.get('asset') or '').upper():
+                        hl_map[(_co.get('asset') or '').upper()]
+                        for _co in coils
+                        if (_co.get('asset') or '').upper() in hl_map},
+        'finra_short_volume': finra_snapshot,
+        'finra_cache': finra_cache,
+        'positioning_diag': positioning_diag,
         'proof': {'record': proof, 'stats': pstats, 'cumulative': cumulative,
                   'pattern_record': pattern_record,
                   'pattern_cumulative': pattern_cumulative,
