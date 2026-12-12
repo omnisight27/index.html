@@ -38,10 +38,12 @@ from datetime import datetime, timedelta, timezone
 
 try:
     import coil_gate
+    import playbook
 except ImportError:  # when run as Scripts/brain.py from repo root
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import coil_gate
+    import playbook
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 OUT = os.path.join(ROOT, 'data', 'brain.json')
@@ -316,7 +318,126 @@ def score_asset(c, source, ctx):
         total = -round(sum(comp.values()), 1)
     return {'direction': direction, 'score': total, 'components': comp,
             'notes': notes, 'lane': lane_name, 'lane_win_pct': lane.get('win_pct'),
-            'plan': {'entry': e, 'target': tp, 'stop': sl, 'rr': rr}}
+            'plan': {'entry': e, 'target': tp, 'stop': sl, 'rr': rr},
+            'raw_plan': plan}
+
+
+# ---------------------------------------------------------------- cards
+def fmt_price(p):
+    p = _f(p)
+    return '?' if p is None else f'${p:,.10g}'
+
+
+def exit_by_plain(raw, now):
+    """Out-by in UTC + ET. Plan exit_by wins; else brain 24h horizon.
+    Never invent a plan time: the fallback is labeled as the horizon."""
+    from zoneinfo import ZoneInfo
+    et = ZoneInfo('America/New_York')
+    dt = None
+    label = ''
+    if raw:
+        text = str(raw).strip()
+        try:
+            dt = datetime.fromisoformat(text.replace('Z', '+00:00'))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+        except ValueError:
+            # e.g. '23:48 UTC' — today UTC, roll forward if already past
+            try:
+                hh, mm = text.replace('UTC', '').strip().split(':')[:2]
+                dt = now.replace(hour=int(hh), minute=int(mm),
+                                 second=0, microsecond=0)
+                if dt <= now:
+                    dt += timedelta(days=1)
+            except Exception:
+                dt = None
+        if dt is None:
+            return text
+    else:
+        dt = now + timedelta(hours=HORIZON_H)
+        label = ' (24h brain horizon — plan gave no exit time)'
+    return (f"{dt.astimezone(timezone.utc):%Y-%m-%d %H:%M UTC} "
+            f"({dt.astimezone(et):%I:%M %p ET}){label}").replace('(0','(')
+
+
+def amount_basis(source, latest):
+    """Sizing BASIS only — no real balances in this public file.
+    Dec 6 rule: half free USDC, rounded down to $50, cap $250 in
+    caution/PROTECT, $500 otherwise, none under $100 free."""
+    regime = str((latest or {}).get('regime_label') or '').lower()
+    caution = 'caution' in regime or bool((latest or {}).get('protect_call'))
+    cap = 250 if caution else 500
+    if source == 'futures':
+        return ('Amount: 1 micro contract school, paper — scale only '
+                'when clean; never size from the emergency fund.')
+    return (f'Amount: paper sizing — half free USDC rounded down to '
+            f'nearest $50, capped ${cap} '
+            f"({'caution/PROTECT' if caution else 'normal regime'}); "
+            f'none if free USDC under $100. 1 unit school; scale '
+            f'only when clean.')
+
+
+def build_card(asset, call, direction, raw_plan, levels, source,
+               latest, now):
+    """Dec 11 playbook card, plain English, exact labels every time:
+    Buy/Sell at, Stop, Bank half at, Runner to, Trail stop schedule,
+    Out by, Amount basis. Runner/trail from the plan playbook when
+    present; runner derived as half-again beyond bank-half only
+    when the plan omits it, labeled derived."""
+    e, tp, sl = levels.get('entry'), levels.get('target'), levels.get('stop')
+    verb = 'Buy' if call == 'buy' else 'Sell'
+    head = f"{call.upper()} {asset} — paper/shadow, Dec 11 playbook"
+    if not (e and tp and sl):
+        return (f"{head}\n{verb} at ? — NO complete levels, do not "
+                f"trade.\nStop ?\nBank half at ?\nRunner to ?\n"
+                f"Trail stop: none — no levels.\n"
+                f"Out by {exit_by_plain((raw_plan or {}).get('exit_by'), now)}\n"
+                f"{amount_basis(source, latest)}")
+    sign = 1 if direction > 0 else -1
+    reward = abs(tp - e)
+    runner = _f((raw_plan or {}).get('runner_target')
+                or (raw_plan or {}).get('stretch_target')
+                or ((raw_plan or {}).get('playbook') or {}).get('runner_target'))
+    derived = runner is None
+    if derived:
+        runner = e + sign * reward * 1.5
+    pb = playbook.build_playbook(
+        {'entry': e, 'take_profit': tp, 'stop_loss': sl,
+         'trigger_price': (raw_plan or {}).get('trigger_price') or e,
+         'runner_target': runner,
+         'trail_gap_pct': (raw_plan or {}).get('trail_gap_pct')},
+        'LONG' if direction > 0 else 'SHORT')
+    trail = (pb or {}).get('trail_schedule') or []
+    trail_txt = '; '.join(
+        f"at {fmt_price(t['when_price'])} move stop to "
+        f"{fmt_price(t['move_stop_to'])}"
+        + (' (breakeven)' if i == 0 else
+           ' (bank half, trail runner)' if i == 1 else
+           ' (one risk-unit behind runner)')
+        for i, t in enumerate(trail))
+    stop_note = ('below normal wiggle; coil dead below stop'
+                 if direction > 0 else
+                 'above normal wiggle; short dead above stop')
+    lines = [
+        head,
+        f'{verb} at {fmt_price(e)}',
+        f'Stop {fmt_price(sl)} ({stop_note})',
+        f'Bank half at {fmt_price(tp)}',
+        f"Runner to {fmt_price(runner)} — let it run, do not sell "
+        f"all at bank-half" + (' (derived: half-again beyond '
+                                'bank-half, plan gave no runner)'
+                                if derived else ''),
+        f'Trail stop: {trail_txt}',
+        f"Out by {exit_by_plain((raw_plan or {}).get('exit_by'), now)}"
+        f' — if neither bank-half nor stop hits, exit/expire; '
+        f'do not hold blind',
+        amount_basis(source, latest),
+    ]
+    return '\n'.join(lines), {
+        'bank_half_at': tp, 'runner_target': runner,
+        'runner_derived': derived, 'trail_schedule': trail,
+        'exit_by': (raw_plan or {}).get('exit_by')}
+
 
 
 def decide_call(c, source, scored, calibrated):
@@ -485,6 +606,12 @@ def build(intraday, latest, futures, daily_learn, insider, prev, now=None):
         price = prices.get(c['asset'])
         reason = (f"{call.upper()} {c['asset']} — {why}. "
                   + '; '.join(scored['notes'][:5]) + '.')
+        card_plain, card_levels = (None, {})
+        if call in ('buy', 'sell'):
+            built = build_card(c['asset'], call, scored['direction'],
+                               scored.get('raw_plan'), scored['plan'],
+                               source, latest, now)
+            card_plain, card_levels = built if isinstance(built, tuple) else (built, {})
         row = {
             'asset': c['asset'], 'name': c.get('name'), 'source': source,
             'lane': scored['lane'], 'call': call,
@@ -497,7 +624,9 @@ def build(intraday, latest, futures, daily_learn, insider, prev, now=None):
                             'bucket_actual_pct': bucket_actual,
                             'bucket_n': bucket_n,
                             'note': 'raw shrunk toward graded lane/bucket reality'},
-            'levels': scored['plan'],
+            'levels': {**scored['plan'], **card_levels,
+                       'amount_basis': amount_basis(source, latest)},
+            'card_plain': card_plain,
             'coil_gate': {'alert': bool(gate.get('alert')),
                           'reason': gate.get('reason')},
             'reason_plain': reason,
@@ -563,12 +692,16 @@ def summary_plain(report):
              f"scare {report['market_context'].get('scare_score')}/4, "
              f"{report['market_context'].get('regime_label')}."]
     for r in report['calls'][:10]:
-        lv = r['levels']
         lines.append(
             f"{r['call'].upper()} {r['asset']} score {r['score']:+g} "
             f"calibrated {r['confidence_calibrated']}% "
-            f"(raw {r['confidence_raw']}%) entry {lv['entry']} "
-            f"target {lv['target']} stop {lv['stop']} — {r['reason_plain']}")
+            f"(raw {r['confidence_raw']}%)")
+        if r.get('card_plain'):
+            lines.append(r['card_plain'])
+        else:
+            lv = r['levels']
+            lines.append(f"  entry {lv['entry']} target {lv['target']} "
+                         f"stop {lv['stop']} — {r['reason_plain']}")
     s = report['shadow_stats']
     lines.append(f"Brain shadow record: {s['decisive']} decisive, "
                  f"win {s['win_pct']}%, paper ${s['paper_usd']:+,.2f}, "

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T19:18:58.377912+00:00",
+ "generated": "2026-12-12T19:20:46.572123+00:00",
  "brain": "unified super-intelligence layer: coil + psychology + positioning + insider/EDGAR + futures + calibration + daily_learn + graded memory",
  "guardrail": "SHADOW ONLY \u2014 alert always False, never a buy gate. Coil gate remains the only alert lane. Promotion: 30+ decisive graded brain calls, >=55% wins, positive paper, Nic approval. Paper only.",
  "market_context": {
@@ -50,8 +50,31 @@
     "entry": 0.00652,
     "target": 0.007172,
     "stop": 0.00635163,
-    "rr": 3.87
+    "rr": 3.87,
+    "bank_half_at": 0.007172,
+    "runner_target": 0.007498,
+    "runner_derived": false,
+    "trail_schedule": [
+     {
+      "when_price": 0.006846,
+      "move_stop_to": 0.00652,
+      "note": "Halfway to target: stop to breakeven \u2014 trade cannot lose now."
+     },
+     {
+      "when_price": 0.007172,
+      "move_stop_to": 0.006846,
+      "note": "Target hit: bank half, trail the rest."
+     },
+     {
+      "when_price": 0.007498,
+      "move_stop_to": 0.00732963,
+      "note": "Runner target: stop one risk-unit behind; let it ride until tagged."
+     }
+    ],
+    "exit_by": "23:48 UTC",
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": "BUY WLFI \u2014 paper/shadow, Dec 11 playbook\nBuy at $0.00652\nStop $0.00635163 (below normal wiggle; coil dead below stop)\nBank half at $0.007172\nRunner to $0.007498 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $0.006846 move stop to $0.00652 (breakeven); at $0.007172 move stop to $0.006846 (bank half, trail runner); at $0.007498 move stop to $0.00732963 (one risk-unit behind runner)\nOut by 2026-12-12 23:48 UTC (6:48 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.",
    "coil_gate": {
     "alert": true,
     "reason": "coil/trap BUY: coiled + playbook levels + fresh price"
@@ -92,8 +115,31 @@
     "entry": 0.038,
     "target": 0.0418,
     "stop": 0.036605,
-    "rr": 2.72
+    "rr": 2.72,
+    "bank_half_at": 0.0418,
+    "runner_target": 0.0437,
+    "runner_derived": false,
+    "trail_schedule": [
+     {
+      "when_price": 0.0399,
+      "move_stop_to": 0.038,
+      "note": "Halfway to target: stop to breakeven \u2014 trade cannot lose now."
+     },
+     {
+      "when_price": 0.0418,
+      "move_stop_to": 0.0399,
+      "note": "Target hit: bank half, trail the rest."
+     },
+     {
+      "when_price": 0.0437,
+      "move_stop_to": 0.042305,
+      "note": "Runner target: stop one risk-unit behind; let it ride until tagged."
+     }
+    ],
+    "exit_by": "23:48 UTC",
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": "BUY STRK \u2014 paper/shadow, Dec 11 playbook\nBuy at $0.038\nStop $0.036605 (below normal wiggle; coil dead below stop)\nBank half at $0.0418\nRunner to $0.0437 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $0.0399 move stop to $0.038 (breakeven); at $0.0418 move stop to $0.0399 (bank half, trail runner); at $0.0437 move stop to $0.042305 (one risk-unit behind runner)\nOut by 2026-12-12 23:48 UTC (6:48 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.",
    "coil_gate": {
     "alert": true,
     "reason": "coil/trap BUY: coiled + playbook levels + fresh price"
@@ -134,8 +180,31 @@
     "entry": 22.1399,
     "target": 24.3539,
     "stop": 21.5681,
-    "rr": 3.87
+    "rr": 3.87,
+    "bank_half_at": 24.3539,
+    "runner_target": 25.4609,
+    "runner_derived": false,
+    "trail_schedule": [
+     {
+      "when_price": 23.2469,
+      "move_stop_to": 22.1399,
+      "note": "Halfway to target: stop to breakeven \u2014 trade cannot lose now."
+     },
+     {
+      "when_price": 24.3539,
+      "move_stop_to": 23.2469,
+      "note": "Target hit: bank half, trail the rest."
+     },
+     {
+      "when_price": 25.4609,
+      "move_stop_to": 24.8891,
+      "note": "Runner target: stop one risk-unit behind; let it ride until tagged."
+     }
+    ],
+    "exit_by": "23:48 UTC",
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": "BUY VVV \u2014 paper/shadow, Dec 11 playbook\nBuy at $22.1399\nStop $21.5681 (below normal wiggle; coil dead below stop)\nBank half at $24.3539\nRunner to $25.4609 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $23.2469 move stop to $22.1399 (breakeven); at $24.3539 move stop to $23.2469 (bank half, trail runner); at $25.4609 move stop to $24.8891 (one risk-unit behind runner)\nOut by 2026-12-12 23:48 UTC (6:48 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.",
    "coil_gate": {
     "alert": true,
     "reason": "coil/trap BUY: coiled + playbook levels + fresh price"
@@ -176,8 +245,31 @@
     "entry": 0.02673,
     "target": 0.029403,
     "stop": 0.026053,
-    "rr": 3.95
+    "rr": 3.95,
+    "bank_half_at": 0.029403,
+    "runner_target": 0.030739,
+    "runner_derived": false,
+    "trail_schedule": [
+     {
+      "when_price": 0.0280665,
+      "move_stop_to": 0.02673,
+      "note": "Halfway to target: stop to breakeven \u2014 trade cannot lose now."
+     },
+     {
+      "when_price": 0.029403,
+      "move_stop_to": 0.0280665,
+      "note": "Target hit: bank half, trail the rest."
+     },
+     {
+      "when_price": 0.030739,
+      "move_stop_to": 0.030062,
+      "note": "Runner target: stop one risk-unit behind; let it ride until tagged."
+     }
+    ],
+    "exit_by": "23:48 UTC",
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": "BUY SENT \u2014 paper/shadow, Dec 11 playbook\nBuy at $0.02673\nStop $0.026053 (below normal wiggle; coil dead below stop)\nBank half at $0.029403\nRunner to $0.030739 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $0.0280665 move stop to $0.02673 (breakeven); at $0.029403 move stop to $0.0280665 (bank half, trail runner); at $0.030739 move stop to $0.030062 (one risk-unit behind runner)\nOut by 2026-12-12 23:48 UTC (6:48 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.",
    "coil_gate": {
     "alert": true,
     "reason": "coil/trap BUY: coiled + playbook levels + fresh price"
@@ -218,8 +310,31 @@
     "entry": 0.00635,
     "target": 0.006985,
     "stop": 0.00614643,
-    "rr": 3.12
+    "rr": 3.12,
+    "bank_half_at": 0.006985,
+    "runner_target": 0.0073025,
+    "runner_derived": false,
+    "trail_schedule": [
+     {
+      "when_price": 0.0066675,
+      "move_stop_to": 0.00635,
+      "note": "Halfway to target: stop to breakeven \u2014 trade cannot lose now."
+     },
+     {
+      "when_price": 0.006985,
+      "move_stop_to": 0.0066675,
+      "note": "Target hit: bank half, trail the rest."
+     },
+     {
+      "when_price": 0.0073025,
+      "move_stop_to": 0.00709893,
+      "note": "Runner target: stop one risk-unit behind; let it ride until tagged."
+     }
+    ],
+    "exit_by": "23:48 UTC",
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": "BUY MON \u2014 paper/shadow, Dec 11 playbook\nBuy at $0.00635\nStop $0.00614643 (below normal wiggle; coil dead below stop)\nBank half at $0.006985\nRunner to $0.0073025 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $0.0066675 move stop to $0.00635 (breakeven); at $0.006985 move stop to $0.0066675 (bank half, trail runner); at $0.0073025 move stop to $0.00709893 (one risk-unit behind runner)\nOut by 2026-12-12 23:48 UTC (6:48 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.",
    "coil_gate": {
     "alert": true,
     "reason": "coil/trap BUY: coiled + playbook levels + fresh price"
@@ -260,8 +375,10 @@
     "entry": 3755.0,
     "target": 3768.74,
     "stop": 3748.13,
-    "rr": 2.0
+    "rr": 2.0,
+    "amount_basis": "Amount: 1 micro contract school, paper \u2014 scale only when clean; never size from the emergency fund."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "futures shadow until 30+ graded + Nic approval"
@@ -302,8 +419,10 @@
     "entry": 26483.0,
     "target": 26609.64,
     "stop": 26419.68,
-    "rr": 2.0
+    "rr": 2.0,
+    "amount_basis": "Amount: 1 micro contract school, paper \u2014 scale only when clean; never size from the emergency fund."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "futures shadow until 30+ graded + Nic approval"
@@ -344,8 +463,10 @@
     "entry": 7116.75,
     "target": 7144.33,
     "stop": 7102.96,
-    "rr": 2.0
+    "rr": 2.0,
+    "amount_basis": "Amount: 1 micro contract school, paper \u2014 scale only when clean; never size from the emergency fund."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "futures shadow until 30+ graded + Nic approval"
@@ -386,8 +507,10 @@
     "entry": null,
     "target": null,
     "stop": null,
-    "rr": null
+    "rr": null,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no playbook levels (stop<entry<target)"
@@ -428,8 +551,10 @@
     "entry": null,
     "target": null,
     "stop": null,
-    "rr": null
+    "rr": null,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -470,8 +595,10 @@
     "entry": 0.071564,
     "target": 0.07872,
     "stop": 0.070906,
-    "rr": 10.88
+    "rr": 10.88,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
@@ -512,8 +639,10 @@
     "entry": 0.834306,
     "target": 0.985385,
     "stop": 0.798897,
-    "rr": 4.27
+    "rr": 4.27,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
@@ -554,8 +683,10 @@
     "entry": 0.1564,
     "target": 0.17204,
     "stop": 0.153707,
-    "rr": 5.81
+    "rr": 5.81,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -596,8 +727,10 @@
     "entry": 76.79,
     "target": 76.41,
     "stop": 76.98,
-    "rr": 2.0
+    "rr": 2.0,
+    "amount_basis": "Amount: 1 micro contract school, paper \u2014 scale only when clean; never size from the emergency fund."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "futures shadow until 30+ graded + Nic approval"
@@ -638,8 +771,10 @@
     "entry": 0.129082,
     "target": 0.174099,
     "stop": 0.112947,
-    "rr": 2.79
+    "rr": 2.79,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
@@ -680,8 +815,10 @@
     "entry": null,
     "target": null,
     "stop": null,
-    "rr": null
+    "rr": null,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -722,8 +859,10 @@
     "entry": 39.09,
     "target": 50.3231,
     "stop": 34.5968,
-    "rr": 2.5
+    "rr": 2.5,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
@@ -764,8 +903,10 @@
     "entry": 113.19,
     "target": 143.53,
     "stop": 100.96,
-    "rr": 2.48
+    "rr": 2.48,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
@@ -806,8 +947,10 @@
     "entry": 161.28,
     "target": 202.2,
     "stop": 144.64,
-    "rr": 2.46
+    "rr": 2.46,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
@@ -848,8 +991,10 @@
     "entry": 1.6,
     "target": 1.9678,
     "stop": 1.448,
-    "rr": 2.42
+    "rr": 2.42,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
@@ -890,8 +1035,10 @@
     "entry": 0.053446,
     "target": 0.06615,
     "stop": 0.048218,
-    "rr": 2.43
+    "rr": 2.43,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
@@ -932,8 +1079,10 @@
     "entry": 12.92,
     "target": 15.8418,
     "stop": 11.7176,
-    "rr": 2.43
+    "rr": 2.43,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
@@ -974,8 +1123,10 @@
     "entry": 0.102259,
     "target": 0.125189,
     "stop": 0.092745,
-    "rr": 2.41
+    "rr": 2.41,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
@@ -1016,8 +1167,10 @@
     "entry": 0.332879,
     "target": 0.409808,
     "stop": 0.30109,
-    "rr": 2.42
+    "rr": 2.42,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
@@ -1058,8 +1211,10 @@
     "entry": 309.43,
     "target": 265.72,
     "stop": 329.48,
-    "rr": 2.18
+    "rr": 2.18,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -1100,8 +1255,10 @@
     "entry": 157.24,
     "target": 137.61,
     "stop": 166.29,
-    "rr": 2.17
+    "rr": 2.17,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -1142,8 +1299,10 @@
     "entry": 128.87,
     "target": 113.57,
     "stop": 135.92,
-    "rr": 2.17
+    "rr": 2.17,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -1184,8 +1343,10 @@
     "entry": 198.47,
     "target": 174.67,
     "stop": 209.44,
-    "rr": 2.17
+    "rr": 2.17,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -1226,8 +1387,10 @@
     "entry": 75.55,
     "target": 66.5275,
     "stop": 79.7078,
-    "rr": 2.17
+    "rr": 2.17,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -1268,8 +1431,10 @@
     "entry": 44.11,
     "target": 39.0343,
     "stop": 46.449,
-    "rr": 2.17
+    "rr": 2.17,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -1310,8 +1475,10 @@
     "entry": 300.8,
     "target": 242.26,
     "stop": 327.41,
-    "rr": 2.2
+    "rr": 2.2,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -1352,8 +1519,10 @@
     "entry": 27.82,
     "target": 22.9629,
     "stop": 30.0379,
-    "rr": 2.19
+    "rr": 2.19,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -1394,8 +1563,10 @@
     "entry": 0.014492,
     "target": 0.011716,
     "stop": 0.01572,
-    "rr": 2.26
+    "rr": 2.26,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -1436,8 +1607,10 @@
     "entry": 0.076298,
     "target": 0.053885,
     "stop": 0.085835,
-    "rr": 2.35
+    "rr": 2.35,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
+   "card_plain": null,
    "coil_gate": {
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
@@ -2580,5 +2753,5 @@
    }
   }
  ],
- "summary_plain": "Brain (shadow only) \u2014 5 buy / 0 sell / 29 watch. Fear & Greed 7, scare 2/4, \ud83d\udd34 Conditions favor caution.\nBUY WLFI score +41.2 calibrated 74.8% (raw 91.2%) entry 0.00652 target 0.007172 stop 0.00635163 \u2014 BUY WLFI \u2014 coil/trap setup, fresh price, brain score and calibrated confidence clear. coiled (balance 0.714) \u2014 trap lane; coil charge 27/100; playbook levels, reward/risk 3.87; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; shorts crowded/paying (funding -179.6% ann) \u2014 squeeze fuel.\nBUY STRK score +40.9 calibrated 74.7% (raw 90.9%) entry 0.038 target 0.0418 stop 0.036605 \u2014 BUY STRK \u2014 coil/trap setup, fresh price, brain score and calibrated confidence clear. coiled (balance 0.817) \u2014 trap lane; coil charge 21/100; playbook levels, reward/risk 2.72; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; shorts crowded/paying (funding -72.9% ann) \u2014 squeeze fuel.\nBUY VVV score +36.7 calibrated 73.5% (raw 86.7%) entry 22.1399 target 24.3539 stop 21.5681 \u2014 BUY VVV \u2014 coil/trap setup, fresh price, brain score and calibrated confidence clear. coiled (balance 0.795) \u2014 trap lane; coil charge 35/100; playbook levels, reward/risk 3.87; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positions built (OI >> day volume).\nBUY SENT score +34.6 calibrated 72.8% (raw 84.6%) entry 0.02673 target 0.029403 stop 0.026053 \u2014 BUY SENT \u2014 coil/trap setup, fresh price, brain score and calibrated confidence clear. coiled (balance 0.76) \u2014 trap lane; coil charge 26/100; playbook levels, reward/risk 3.95; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positioning neutral/missing \u2014 scores 0.\nBUY MON score +31.5 calibrated 71.9% (raw 81.5%) entry 0.00635 target 0.006985 stop 0.00614643 \u2014 BUY MON \u2014 coil/trap setup, fresh price, brain score and calibrated confidence clear. coiled (balance 0.72) \u2014 trap lane; coil charge 23/100; playbook levels, reward/risk 3.12; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positions built (OI >> day volume).\nWATCH GC score +28.8 calibrated 58.0% (raw 78.8%) entry 3755.0 target 3768.74 stop 3748.13 \u2014 WATCH GC \u2014 market closed/stale \u2014 levels ready, no call until tape moves. coiled (balance 0.903) \u2014 trap lane; playbook levels, reward/risk 2.0; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positioning neutral/missing \u2014 scores 0; daily_learn futures: shadow (None% wins, 0 decisive).\nWATCH NQ score +24 calibrated 57.2% (raw 74.0%) entry 26483.0 target 26609.64 stop 26419.68 \u2014 WATCH NQ \u2014 market closed/stale \u2014 levels ready, no call until tape moves. coiled (balance 0.76) \u2014 trap lane; playbook levels, reward/risk 2.0; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positioning neutral/missing \u2014 scores 0; daily_learn futures: shadow (None% wins, 0 decisive).\nWATCH ES score +22.9 calibrated 56.9% (raw 72.9%) entry 7116.75 target 7144.33 stop 7102.96 \u2014 WATCH ES \u2014 market closed/stale \u2014 levels ready, no call until tape moves. coiled (balance 0.728) \u2014 trap lane; playbook levels, reward/risk 2.0; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positioning neutral/missing \u2014 scores 0; daily_learn futures: shadow (None% wins, 0 decisive).\nWATCH M score +21.8 calibrated 62.8% (raw 71.8%) entry None target None stop None \u2014 WATCH M \u2014 shadow-only \u2014 no playbook levels (stop<entry<target). coiled (balance 0.755) \u2014 trap lane; no complete playbook levels; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positioning neutral/missing \u2014 scores 0; daily_learn crypto_coils: buy_lane (67.8% wins, 59 decisive).\nWATCH DGAI score -21 calibrated 47.5% (raw 71.0%) entry None target None stop None \u2014 WATCH DGAI \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). not coiled (balance 0.184); moved +10.18% 24h \u2014 late, small penalty; no complete playbook levels; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positioning neutral/missing \u2014 scores 0.\nBrain shadow record: 0 decisive, win None%, paper $+0.00, seals verified 34, mismatch 0. SHADOW ONLY \u2014 alert always False, never a buy gate. Coil gate remains the only alert lane. Promotion: 30+ decisive graded brain calls, >=55% wins, positive paper, Nic approval. Paper only."
+ "summary_plain": "Brain (shadow only) \u2014 5 buy / 0 sell / 29 watch. Fear & Greed 7, scare 2/4, \ud83d\udd34 Conditions favor caution.\nBUY WLFI score +41.2 calibrated 74.8% (raw 91.2%)\nBUY WLFI \u2014 paper/shadow, Dec 11 playbook\nBuy at $0.00652\nStop $0.00635163 (below normal wiggle; coil dead below stop)\nBank half at $0.007172\nRunner to $0.007498 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $0.006846 move stop to $0.00652 (breakeven); at $0.007172 move stop to $0.006846 (bank half, trail runner); at $0.007498 move stop to $0.00732963 (one risk-unit behind runner)\nOut by 2026-12-12 23:48 UTC (6:48 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.\nBUY STRK score +40.9 calibrated 74.7% (raw 90.9%)\nBUY STRK \u2014 paper/shadow, Dec 11 playbook\nBuy at $0.038\nStop $0.036605 (below normal wiggle; coil dead below stop)\nBank half at $0.0418\nRunner to $0.0437 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $0.0399 move stop to $0.038 (breakeven); at $0.0418 move stop to $0.0399 (bank half, trail runner); at $0.0437 move stop to $0.042305 (one risk-unit behind runner)\nOut by 2026-12-12 23:48 UTC (6:48 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.\nBUY VVV score +36.7 calibrated 73.5% (raw 86.7%)\nBUY VVV \u2014 paper/shadow, Dec 11 playbook\nBuy at $22.1399\nStop $21.5681 (below normal wiggle; coil dead below stop)\nBank half at $24.3539\nRunner to $25.4609 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $23.2469 move stop to $22.1399 (breakeven); at $24.3539 move stop to $23.2469 (bank half, trail runner); at $25.4609 move stop to $24.8891 (one risk-unit behind runner)\nOut by 2026-12-12 23:48 UTC (6:48 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.\nBUY SENT score +34.6 calibrated 72.8% (raw 84.6%)\nBUY SENT \u2014 paper/shadow, Dec 11 playbook\nBuy at $0.02673\nStop $0.026053 (below normal wiggle; coil dead below stop)\nBank half at $0.029403\nRunner to $0.030739 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $0.0280665 move stop to $0.02673 (breakeven); at $0.029403 move stop to $0.0280665 (bank half, trail runner); at $0.030739 move stop to $0.030062 (one risk-unit behind runner)\nOut by 2026-12-12 23:48 UTC (6:48 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.\nBUY MON score +31.5 calibrated 71.9% (raw 81.5%)\nBUY MON \u2014 paper/shadow, Dec 11 playbook\nBuy at $0.00635\nStop $0.00614643 (below normal wiggle; coil dead below stop)\nBank half at $0.006985\nRunner to $0.0073025 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $0.0066675 move stop to $0.00635 (breakeven); at $0.006985 move stop to $0.0066675 (bank half, trail runner); at $0.0073025 move stop to $0.00709893 (one risk-unit behind runner)\nOut by 2026-12-12 23:48 UTC (6:48 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.\nWATCH GC score +28.8 calibrated 58.0% (raw 78.8%)\n  entry 3755.0 target 3768.74 stop 3748.13 \u2014 WATCH GC \u2014 market closed/stale \u2014 levels ready, no call until tape moves. coiled (balance 0.903) \u2014 trap lane; playbook levels, reward/risk 2.0; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positioning neutral/missing \u2014 scores 0; daily_learn futures: shadow (None% wins, 0 decisive).\nWATCH NQ score +24 calibrated 57.2% (raw 74.0%)\n  entry 26483.0 target 26609.64 stop 26419.68 \u2014 WATCH NQ \u2014 market closed/stale \u2014 levels ready, no call until tape moves. coiled (balance 0.76) \u2014 trap lane; playbook levels, reward/risk 2.0; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positioning neutral/missing \u2014 scores 0; daily_learn futures: shadow (None% wins, 0 decisive).\nWATCH ES score +22.9 calibrated 56.9% (raw 72.9%)\n  entry 7116.75 target 7144.33 stop 7102.96 \u2014 WATCH ES \u2014 market closed/stale \u2014 levels ready, no call until tape moves. coiled (balance 0.728) \u2014 trap lane; playbook levels, reward/risk 2.0; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positioning neutral/missing \u2014 scores 0; daily_learn futures: shadow (None% wins, 0 decisive).\nWATCH M score +21.8 calibrated 62.8% (raw 71.8%)\n  entry None target None stop None \u2014 WATCH M \u2014 shadow-only \u2014 no playbook levels (stop<entry<target). coiled (balance 0.755) \u2014 trap lane; no complete playbook levels; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positioning neutral/missing \u2014 scores 0; daily_learn crypto_coils: buy_lane (67.8% wins, 59 decisive).\nWATCH DGAI score -21 calibrated 47.5% (raw 71.0%)\n  entry None target None stop None \u2014 WATCH DGAI \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). not coiled (balance 0.184); moved +10.18% 24h \u2014 late, small penalty; no complete playbook levels; Fear & Greed 7 + accumulation stage \u2014 big players buying fear; positioning neutral/missing \u2014 scores 0.\nBrain shadow record: 0 decisive, win None%, paper $+0.00, seals verified 34, mismatch 0. SHADOW ONLY \u2014 alert always False, never a buy gate. Coil gate remains the only alert lane. Promotion: 30+ decisive graded brain calls, >=55% wins, positive paper, Nic approval. Paper only."
 }

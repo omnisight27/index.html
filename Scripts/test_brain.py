@@ -15,6 +15,7 @@ COIL = {'asset': 'STRK', 'name': 'Starknet', 'price': 0.038,
         'coiled': True, 'tradable': ['coinbase'],
         'plan': {'entry': 0.038, 'trigger_price': 0.038,
                  'take_profit': 0.0418, 'stop_loss': 0.0366,
+                 'runner_target': 0.0437, 'exit_by': '23:48 UTC',
                  'order_type': 'IMMEDIATE'}}
 MOVER = {'asset': 'PONS', 'price': 0.1494, 'chg_1h': 7.3,
          'chg_24h': 33.0, 'balance_score': 0.425, 'coiled': False,
@@ -144,6 +145,38 @@ def test_missing_data_never_confirms():
     pts, note = brain.insider_component('ZZZ', {}, 1)
     assert pts == 0.0
 
+
+
+def test_buy_card_exact_playbook_labels():
+    r = build()
+    strk = next(c for c in r['calls'] if c['asset'] == 'STRK')
+    card = strk['card_plain']
+    for label in ('Buy at $0.038', 'Stop $0.0366', 'Bank half at $0.0418',
+                  'Runner to $0.0437', 'Trail stop:', 'Out by ',
+                  'Amount:'):
+        assert label in card, (label, card)
+    assert 'move stop to $0.038 (breakeven)' in card
+    assert 'capped $250' in card  # caution/PROTECT
+    assert '6:48 PM ET' in card  # 23:48 UTC in December
+    assert strk['levels']['runner_target'] == 0.0437
+    assert strk['levels']['trail_schedule']
+    assert card in r['summary_plain']
+    # watch calls carry no buy/sell card
+    pons = next(c for c in r['calls'] if c['asset'] == 'PONS')
+    assert pons['card_plain'] is None
+
+
+def test_sell_card_mirror_and_derived_runner():
+    card, lv = brain.build_card(
+        'KITE', 'sell', -1, {}, {'entry': 0.076, 'target': 0.054,
+                                 'stop': 0.086}, 'swing_short',
+        LATEST, NOW)
+    for label in ('Sell at $0.076', 'Stop $0.086',
+                  'Bank half at $0.054', 'Runner to $0.043',
+                  'Trail stop:', 'Out by ', 'Amount:'):
+        assert label in card, (label, card)
+    assert lv['runner_derived'] is True
+    assert '24h brain horizon' in card
 
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
