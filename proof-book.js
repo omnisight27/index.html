@@ -250,7 +250,46 @@
     });
   }
 
-  function render(proof, swing, findings) {
+
+  // Ideas sprint display (2026-12-12): Proof Marks certificates,
+  // benchmark grading, Coil Charge board. Display only — no alerts.
+  function renderIdeas(ideas) {
+    if (!ideas) return '';
+    var html = '';
+    var pm = ideas.proof_marks || {};
+    if ((pm.earned || []).length) {
+      html += '<h3>🏅 Proof Marks</h3><p>' + esc(pm.plain || '') + '</p><ul>' +
+        pm.earned.map(function (m) {
+          return '<li><strong>' + esc(m.title) + '</strong> — ' +
+            esc(m.detail) + ' <span class="live-stamp">cert ' +
+            esc(m.fingerprint) + '</span></li>';
+        }).join('') + '</ul>';
+    }
+    var bg = (ideas.benchmark_grading || {}).benchmarks || {};
+    var bkeys = Object.keys(bg);
+    if (bkeys.length) {
+      html += '<h3>Vs just holding the benchmark</h3><ul>' + bkeys.map(
+        function (k) {
+          var b = bg[k];
+          return '<li><strong>' + esc(k) + ':</strong> beat it ' +
+            b.beat_benchmark + '/' + b.decisive_graded + ' decisive calls' +
+            (b.median_excess_pct !== null
+              ? ', median excess ' + b.median_excess_pct + '%' : '') +
+            ' — ' + esc(b.verdict) + '.</li>';
+        }).join('') + '</ul>';
+    }
+    var coils = (ideas.coil_charge_board || {}).coils || [];
+    if (coils.length) {
+      html += '<h3>🌀 Coil Charge</h3><ul>' + coils.map(function (c) {
+        return '<li><strong>' + esc(c.asset) + '</strong> charge ' +
+          c.charge + '/100 (' + esc(c.label || '') + ') — next: ' +
+          esc(c.what_moves_it_next) + '.</li>';
+      }).join('') + '</ul>';
+    }
+    return html;
+  }
+
+  function render(proof, swing, findings, ideas) {
     var el = document.getElementById('proof-book');
     if (!el) return;
     var html = '';
@@ -303,6 +342,7 @@
       html += renderSealPanel(proof);
     }
 
+    html += renderIdeas(ideas);
     html += renderCells(st);
     html += renderPatternScoreboard(st, proof);
     html += renderCycleScoreboard(st);
@@ -553,7 +593,10 @@
     var findingsP = fetch('data/proof_findings.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
-    Promise.all([proofP, swingP, findingsP]).then(function (res) { render(res[0], res[1], res[2]); });
+    var ideasP = fetch('data/ideas.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+    Promise.all([proofP, swingP, findingsP, ideasP]).then(function (res) { render(res[0], res[1], res[2], res[3]); });
   }
 
   if (document.readyState === 'loading') {

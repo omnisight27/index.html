@@ -20,11 +20,13 @@ jobs:
         run: python3 Scripts/futures_feed.py || true
       - name: Daily learn-correct-understand-decide (all lanes)
         run: python3 Scripts/daily_learn.py || true
+      - name: Ideas sprint (proof marks, coil board, benchmark, onboarding)
+        run: python3 Scripts/ideas_sprint.py || true
       - name: Commit data
         run: |
           git config user.name "NexIntel Intraday"
           git config user.email "nexintel@omnisight.local"
-          git add data/intraday.json data/futures.json data/futures_learn.json data/daily_learn.json
+          git add data/intraday.json data/futures.json data/futures_learn.json data/daily_learn.json data/ideas.json
           git diff --cached --quiet || git commit -m "Intraday $(date -u +%Y-%m-%dT%H:%M)"
           git pull --rebase
           git push
