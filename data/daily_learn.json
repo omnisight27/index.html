@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T06:12:00.282058+00:00",
+ "generated": "2026-12-15T08:23:34.299002+00:00",
  "date": "2026-12-15",
  "loop": "learn -> correct -> understand -> decide (daily, all lanes)",
  "guardrail": "Corrections tune SHADOW thresholds only \u2014 never a buy gate or alert. Promotion: >=30 decisive, win>=55%, positive paper, Nic approval. Paper only.",
@@ -24,9 +24,7 @@
    "decision": "buy_lane",
    "decision_plain": "BUY lane \u2014 coil/trap setups may alert (paper, sized, regime-capped)",
    "context": {
-    "live_coils": [
-     "STRK"
-    ]
+    "live_coils": []
    }
   },
   {
@@ -35,7 +33,7 @@
    "wins": 73,
    "losses": 180,
    "expired": 42,
-   "open": 1,
+   "open": 3,
    "decisive": 253,
    "win_pct": 28.9,
    "paper_usd": -846.7,
@@ -145,15 +143,15 @@
   },
   {
    "lane": "derivatives_positioning",
-   "graded": 10,
-   "wins": 2,
+   "graded": 12,
+   "wins": 4,
    "losses": 8,
    "expired": 0,
    "open": 0,
-   "decisive": 10,
-   "win_pct": 20.0,
-   "paper_usd": -224.0,
-   "calibration": "too few decisive calls (10/30) \u2014 sample, not record",
+   "decisive": 12,
+   "win_pct": 33.3,
+   "paper_usd": -168.0,
+   "calibration": "too few decisive calls (12/30) \u2014 sample, not record",
    "what_failed": "positioning alone is fuel, not timing \u2014 squeeze candidates without a coil break go nowhere",
    "correction_shadow_only": "shadow only; HL/FINRA squeeze must pair with coil/trap before it can confirm anything; Deribit IV/skew is context, never a gate",
    "shadow_params": {
@@ -162,33 +160,31 @@
    "decision": "shadow",
    "decision_plain": "SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval",
    "context": {
-    "hyperliquid_assets": [
-     "STRK"
-    ],
+    "hyperliquid_assets": [],
     "finra_date": "20261211",
     "deribit": {
      "BTC": {
-      "atm_iv": 67.55,
-      "skew_25d": 18.24
+      "atm_iv": 70.22,
+      "skew_25d": 19.55
      },
      "ETH": {
-      "atm_iv": 70.23,
-      "skew_25d": 12.12
+      "atm_iv": 72.22,
+      "skew_25d": 13.25
      }
     }
    }
   },
   {
    "lane": "psychology",
-   "graded": 86,
-   "wins": 22,
+   "graded": 88,
+   "wins": 24,
    "losses": 64,
    "expired": 0,
    "open": 0,
-   "decisive": 86,
-   "win_pct": 25.6,
-   "paper_usd": -1624.0,
-   "calibration": "86 decisive calls \u2014 record-grade sample",
+   "decisive": 88,
+   "win_pct": 27.3,
+   "paper_usd": -1568.0,
+   "calibration": "88 decisive calls \u2014 record-grade sample",
    "what_failed": "scare pattern is a stage read, not a trigger; trap-vs-chase sample still tiny",
    "correction_shadow_only": "shadow only; scare score display-only until 30 graded; playbook trap graded paired against raw chase",
    "shadow_params": {
@@ -239,5 +235,5 @@
    }
   }
  ],
- "summary_plain": "Daily learn-correct-understand-decide \u2014 2026-12-15\ncrypto_coils: 55.0% wins (44W/36L/370 expired), paper $+1,140.61 \u2014 BUY lane \u2014 coil/trap setups may alert (paper, sized, regime-capped). Failed: timing: 370 of 450 setups expired untriggered (82.2%) \u2014 coil calls direction right, break late. Correction (shadow only): shadow coil-charge timing grading (days-to-break/fake-out); buy gate unchanged (coil/trap + fresh price).\ncrypto_movers: 28.9% wins (73W/180L/42 expired), paper $-846.70 \u2014 KILLED as direct BUY lane \u2014 shadow grading only, must earn its way back. Failed: chasing already-ran coins (PONS class): alerted after the move, through the stop, no coil. Correction (shadow only): direct mover BUY killed; shadow pullback-retest vs chase paired grading, retest threshold bounded, promotion 30+ decisive beating chase.\ncrypto_signals: 44.4% wins (12W/15L/10 expired), paper $-122.63 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: raw confidence overstates: 60-69 bucket stated ~65%, hit 45.5%. Correction (shadow only): direct signal BUY killed; shadow confirmed-vs-raw (coil + psych/positioning + calibration bucket actual>=60 over 30 decisive).\nstocks: 50.4% wins (125W/123L/132 expired), paper $-239.91 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: high-confidence longs invert (80+ LONG bucket weakest); confidence is not edge here. Correction (shadow only): shadow only; coil evidence required before any stock BUY; shadow threshold raised for 80+ LONG cell.\ncommodities: 0.0% wins (0W/10L/0 expired), paper $-83.60 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: every decisive call lost so far; stops too tight for commodity wiggle. Correction (shadow only): shadow only; shadow stop width widened (2x daily vol), collect 30 decisive before judging.\nfutures: 12.5% wins (1W/7L/0 expired), paper $+0.00 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: no graded shadow calls yet (weekend guard seals nothing on closed market). Correction (shadow only): shadow thresholds only (coil threshold/stop ATR, bounded, weekly, evidence-gated); buy gate hard off until 30+ graded + Nic approval.\nderivatives_positioning: 20.0% wins (2W/8L/0 expired), paper $-224.00 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: positioning alone is fuel, not timing \u2014 squeeze candidates without a coil break go nowhere. Correction (shadow only): shadow only; HL/FINRA squeeze must pair with coil/trap before it can confirm anything; Deribit IV/skew is context, never a gate.\npsychology: 25.6% wins (22W/64L/0 expired), paper $-1,624.00 \u2014 KILLED as direct BUY lane \u2014 shadow grading only, must earn its way back. Failed: scare pattern is a stage read, not a trigger; trap-vs-chase sample still tiny. Correction (shadow only): shadow only; scare score display-only until 30 graded; playbook trap graded paired against raw chase.\ngrants: n/a wins (0W/0L/0 expired), paper $+0.00 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: eligibility blockers (SAM.gov registration, fiscal sponsor, name match) \u2014 radar finds grants we cannot yet apply for. Correction (shadow only): shadow/watch only; fit-score threshold shadow-tuned to surface apply-able lanes first; nothing submitted without Nic approval.\nCorrections tune SHADOW thresholds only \u2014 never a buy gate or alert. Promotion: >=30 decisive, win>=55%, positive paper, Nic approval. Paper only."
+ "summary_plain": "Daily learn-correct-understand-decide \u2014 2026-12-15\ncrypto_coils: 55.0% wins (44W/36L/370 expired), paper $+1,140.61 \u2014 BUY lane \u2014 coil/trap setups may alert (paper, sized, regime-capped). Failed: timing: 370 of 450 setups expired untriggered (82.2%) \u2014 coil calls direction right, break late. Correction (shadow only): shadow coil-charge timing grading (days-to-break/fake-out); buy gate unchanged (coil/trap + fresh price).\ncrypto_movers: 28.9% wins (73W/180L/42 expired), paper $-846.70 \u2014 KILLED as direct BUY lane \u2014 shadow grading only, must earn its way back. Failed: chasing already-ran coins (PONS class): alerted after the move, through the stop, no coil. Correction (shadow only): direct mover BUY killed; shadow pullback-retest vs chase paired grading, retest threshold bounded, promotion 30+ decisive beating chase.\ncrypto_signals: 44.4% wins (12W/15L/10 expired), paper $-122.63 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: raw confidence overstates: 60-69 bucket stated ~65%, hit 45.5%. Correction (shadow only): direct signal BUY killed; shadow confirmed-vs-raw (coil + psych/positioning + calibration bucket actual>=60 over 30 decisive).\nstocks: 50.4% wins (125W/123L/132 expired), paper $-239.91 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: high-confidence longs invert (80+ LONG bucket weakest); confidence is not edge here. Correction (shadow only): shadow only; coil evidence required before any stock BUY; shadow threshold raised for 80+ LONG cell.\ncommodities: 0.0% wins (0W/10L/0 expired), paper $-83.60 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: every decisive call lost so far; stops too tight for commodity wiggle. Correction (shadow only): shadow only; shadow stop width widened (2x daily vol), collect 30 decisive before judging.\nfutures: 12.5% wins (1W/7L/0 expired), paper $+0.00 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: no graded shadow calls yet (weekend guard seals nothing on closed market). Correction (shadow only): shadow thresholds only (coil threshold/stop ATR, bounded, weekly, evidence-gated); buy gate hard off until 30+ graded + Nic approval.\nderivatives_positioning: 33.3% wins (4W/8L/0 expired), paper $-168.00 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: positioning alone is fuel, not timing \u2014 squeeze candidates without a coil break go nowhere. Correction (shadow only): shadow only; HL/FINRA squeeze must pair with coil/trap before it can confirm anything; Deribit IV/skew is context, never a gate.\npsychology: 27.3% wins (24W/64L/0 expired), paper $-1,568.00 \u2014 KILLED as direct BUY lane \u2014 shadow grading only, must earn its way back. Failed: scare pattern is a stage read, not a trigger; trap-vs-chase sample still tiny. Correction (shadow only): shadow only; scare score display-only until 30 graded; playbook trap graded paired against raw chase.\ngrants: n/a wins (0W/0L/0 expired), paper $+0.00 \u2014 SHADOW \u2014 grades sealed, never alerts, until proof + Nic approval. Failed: eligibility blockers (SAM.gov registration, fiscal sponsor, name match) \u2014 radar finds grants we cannot yet apply for. Correction (shadow only): shadow/watch only; fit-score threshold shadow-tuned to surface apply-able lanes first; nothing submitted without Nic approval.\nCorrections tune SHADOW thresholds only \u2014 never a buy gate or alert. Promotion: >=30 decisive, win>=55%, positive paper, Nic approval. Paper only."
 }
