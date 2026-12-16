@@ -381,9 +381,14 @@ def significance_ranking(rows, weights, train_rows=None):
     A candidate with no recorded observations yet is labeled "awaiting data"
     — never "dead weight".
     """
+    names = _display_names()
+    # Pad short weight vectors to the full feature count: candidate dims
+    # beyond len(weights) start at 0.0 (same fail-open convention as the
+    # feature pads). Without this, w_test[i] assignment IndexErrors for
+    # any candidate pack the caller forgot to pad for.
+    weights = list(weights) + [0.0] * max(0, len(names) - len(weights))
     base_err = calibration_error(hard_band_stats(rows, weights))
     base_acc = directional_accuracy(rows, weights)
-    names = _display_names()
     ranking = []
     for i, name in enumerate(names):
         note = ""
@@ -486,7 +491,11 @@ def build_report(ctx):
     A("")
     for b in ctx["reference_bands"]:
         n = b["n"]
-        wins = int(round(b["win_rate"] / 100.0 * n)) if n else 0
+        if not n or b.get("win_rate") is None:
+            # Empty band: ledger stores win_rate null -- no precision claim.
+            A(f"- {b['band']}: no data (n={n}) -- no precision claim possible.")
+            continue
+        wins = int(round(b["win_rate"] / 100.0 * n))
         lo, hi = wilson_interval(wins, n)
         A(f"- {b['band']}: measured {b['win_rate']:.1f}% "
           f"(95% CI {100*lo:.0f}-{100*hi:.0f}%, n={n})")
@@ -645,10 +654,13 @@ def run_tuning(ledger_path=LEDGER_PATH):
 
     w0, info = learn_weights({"picks": train_runs})
     w0 = list(w0)  # copy -- never mutate the module-level HEURISTIC_W
-    # Candidate (econ + insider) dims start at 0.0: they contribute nothing
-    # to the baseline score, so base_err/base_acc below reproduce the LIVE
-    # engine exactly. Candidates are screened separately in the ranking.
-    w0 = w0 + [0.0] * (N_ECON + N_INSIDER)
+    # Candidate (econ + insider + contract) dims start at 0.0: they
+    # contribute nothing to the baseline score, so base_err/base_acc below
+    # reproduce the LIVE engine exactly. Candidates are screened separately
+    # in the ranking. Pad to N_ALL -- omitting the contract pack here left
+    # w0/w1 3 short of the 57 feature rows and crashed significance_ranking
+    # with IndexError (Dec 11/12/14/16 runs).
+    w0 = w0 + [0.0] * (N_ECON + N_INSIDER + N_CONTRACT)
     baseline_source = (f"trained on {info.get('samples')} train picks"
                        if info.get("trained") else
                        f"heuristic (warming up: {info.get('samples')} samples)")

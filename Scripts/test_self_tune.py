@@ -192,6 +192,28 @@ def test_candidate_no_data_labeled_awaiting():
     assert all(r["delta_calib_pp"] == 0.0 for r in cands)
 
 
+def test_significance_ranking_pads_short_weights():
+    # Regression (Dec 11/12/14/16 actuator failures): run_tuning padded
+    # weights for econ+insider but not the contract pack, so w_test[i]
+    # IndexErrored on the contract dims. Ranking must pad short weight
+    # vectors itself, and a predictive contract dim must still screen.
+    rows = [_row([1.0], True) for _ in range(6)] + [_row([1.0], False) for _ in range(6)]
+    for short in (st.N_FEATURES, st.N_ALL - st.N_CONTRACT):
+        ranking, _, _ = st.significance_ranking(
+            rows, [0.0] * short, train_rows=rows)
+        assert len(ranking) == st.N_ALL
+    idx = st.N_ALL - st.N_CONTRACT  # first contract dim
+    rows = [_row([0.0] * idx + [3.0], True, ret=5.0) for _ in range(8)]
+    rows += [_row([0.0] * idx + [-3.0], False, ret=-5.0) for _ in range(8)]
+    ranking, _, _ = st.significance_ranking(
+        rows, [0.0] * (st.N_ALL - st.N_CONTRACT), train_rows=rows)
+    by_name = {r["feature"]: r for r in ranking}
+    cand = by_name[st.CONTRACT_FEATURE_NAMES[0]]
+    assert cand["note"] == "candidate"
+    assert cand["delta_calib_pp"] > 0
+    assert cand["weight"] != 0.0
+
+
 def test_insider_candidate_screened_like_econ():
     # Insider dims ride after the econ dims; a predictive insider_score
     # screens positive at its univariate weight, same machinery.
@@ -253,6 +275,30 @@ def test_fail_open_too_few_rows(tmp_path):
                     "class": "crypto"}],
          "shorts": []}]}))
     assert st.run_tuning(p) is None  # exits quietly, no exception
+
+
+def test_report_handles_empty_reference_band(tmp_path):
+    # Regression: ledger stores win_rate null for an empty band (80+, n=0);
+    # build_report crashed formatting it, so no report was written.
+    picks = []
+    for d in range(10):
+        picks.append({
+            "date": f"2026-10-{10 + d:02d}T00:00:00+00:00", "scored": True,
+            "longs": [{"features": [float((i + d) % 3)] * 22,
+                       "win": i % 2 == 0,
+                       "return_pct": 1.0 if i % 2 == 0 else -1.0,
+                       "class": "crypto"} for i in range(10)],
+            "shorts": []})
+    p = tmp_path / "ledger.json"
+    p.write_text(json.dumps({
+        "picks": picks,
+        "calibration": [{"band": "50-59", "n": 10, "win_rate": 50.0},
+                        {"band": "80+", "n": 0, "win_rate": None}]}))
+    ctx = st.run_tuning(p)
+    assert ctx is not None
+    assert len(ctx["w0"]) == st.N_ALL and len(ctx["w1"]) == st.N_ALL
+    report = st.build_report(ctx)
+    assert "80+: no data (n=0)" in report
 
 
 def test_excluded_picks_skipped():
