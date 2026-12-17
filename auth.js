@@ -18,6 +18,20 @@
   var readyResolve;
   var ready = new Promise(function (res) { readyResolve = res; });
 
+  // Private-site gate: the backend serves dashboard pages/data only when
+  // this cookie carries a valid Supabase JWT for an allowlisted email.
+  function syncGateCookie(session) {
+    try {
+      if (session && session.access_token) {
+        document.cookie = 'omni_jwt=' + session.access_token +
+          '; Path=/; Max-Age=3600; SameSite=Lax' +
+          (window.location.protocol === 'https:' ? '; Secure' : '');
+      } else {
+        document.cookie = 'omni_jwt=; Path=/; Max-Age=0; SameSite=Lax';
+      }
+    } catch (e) {}
+  }
+
   function emit() {
     listeners.forEach(function (cb) { try { cb(user); } catch (e) {} });
   }
@@ -39,18 +53,15 @@
       };
     },
     signOut: function () {
+      syncGateCookie(null);
       if (!client) return Promise.resolve();
       return client.auth.signOut().then(function () { user = null; emit(); renderSlot(); });
     },
     openLogin: function () {
       var panel = document.getElementById('auth-panel');
       if (!panel) return;
-      // The panel lives inside the nav menu, which is a collapsed hamburger
-      // on mobile — open the menu first so the panel is actually visible.
-      var menu = document.querySelector('.nav-menu');
-      var toggle = document.querySelector('.nav-toggle');
-      if (menu) menu.classList.add('open');
-      if (toggle) toggle.classList.add('active');
+      // The panel lives in the pinned header auth slot (outside the
+      // hamburger menu), so it is visible without opening the menu.
       panel.style.display = '';
       try { panel.scrollIntoView({ block: 'nearest' }); } catch (e) {}
       var inp = panel.querySelector('input'); if (inp) inp.focus();
@@ -62,13 +73,27 @@
   if (!OmniAuth.configured) { readyResolve(); return; }
 
   // --- styles (self-contained; uses the site palette variables) ---
+  // Logout/login is PINNED to the header's right edge, outside .nav-menu.
+  // It used to be appended inside the menu, so its position shifted on
+  // every page as nav.js injected extra links and the email width varied.
+  // Now: fixed-width button, reserved slot space (no jump when auth loads),
+  // menu scrolls horizontally instead of pushing the button, and the email
+  // label hides on narrower screens so the button never moves.
   var css =
-    '.auth-slot{position:relative;display:flex;align-items:center;gap:10px}' +
+    '.nav{gap:10px}' +
+    '.nav-menu{min-width:0;overflow-x:auto;scrollbar-width:none}' +
+    '.nav-menu::-webkit-scrollbar{display:none}' +
+    '.nav-menu a{flex:0 0 auto;white-space:nowrap}' +
+    '.auth-slot{position:relative;display:flex;align-items:center;gap:10px;' +
+    'order:99;margin-left:auto;flex:0 0 auto;min-width:78px;min-height:37px;justify-content:flex-end}' +
+    '.nav-toggle{order:100;flex:0 0 auto}' +
     '.auth-btn{background:var(--surface);color:var(--accent);border:1px solid var(--border);' +
-    'border-radius:4px;padding:8px 12px;font-weight:600;cursor:pointer;font-size:14px}' +
+    'border-radius:4px;padding:8px 0;width:78px;flex:0 0 78px;text-align:center;' +
+    'font-weight:600;cursor:pointer;font-size:14px;white-space:nowrap}' +
     '.auth-btn:hover{border-color:var(--accent)}' +
-    '.auth-user{color:var(--text-light);font-size:13px;max-width:180px;overflow:hidden;' +
-    'text-overflow:ellipsis;white-space:nowrap}' +
+    '.auth-user{color:var(--text-light);font-size:13px;width:170px;flex:0 0 170px;overflow:hidden;' +
+    'text-overflow:ellipsis;white-space:nowrap;text-align:right}' +
+    '@media (max-width:1200px){.auth-user{display:none}}' +
     '#auth-panel{position:absolute;right:0;top:calc(100% + 10px);width:290px;z-index:200;' +
     'background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;' +
     'box-shadow:0 12px 32px rgba(0,0,0,.5)}' +
@@ -133,12 +158,17 @@
   }
 
   function mountSlot() {
-    var menu = document.querySelector('.nav-menu');
-    if (!menu || document.getElementById('auth-slot')) return;
-    var slot = document.createElement('span');
-    slot.className = 'auth-slot';
-    slot.id = 'auth-slot';
-    menu.appendChild(slot);
+    var header = document.querySelector('.nav');
+    if (!header) return;
+    var slot = document.getElementById('auth-slot');
+    if (!slot) {
+      slot = document.createElement('span');
+      slot.className = 'auth-slot';
+      slot.id = 'auth-slot';
+    }
+    // Always (re)pin as a direct header child — never inside .nav-menu,
+    // whose injected links were what made Log out move around.
+    if (slot.parentNode !== header) header.appendChild(slot);
     renderSlot();
   }
 
@@ -153,12 +183,14 @@
       );
     } catch (e) { readyResolve(); return; }
     client.auth.getSession().then(function (r) {
+      syncGateCookie(r.data && r.data.session);
       user = (r.data && r.data.session) ? r.data.session.user : null;
       mountSlot();
       emit();
       readyResolve();
     });
     client.auth.onAuthStateChange(function (_event, session) {
+      syncGateCookie(session);
       user = session ? session.user : null;
       renderSlot();
       emit();

@@ -31,7 +31,7 @@ STOCK_SYMBOLS = ['SPY', 'QQQ', 'DIA', 'IWM', 'VOO', 'VTI', 'RSP', 'MDY', 'IJR', 
                  'SCHD', 'VYM', 'DVY', 'QUAL', 'MTUM', 'USMV', 'VUG', 'VTV', 'IWF', 'IWD', 'ARKK', 'IBIT', 'FBTC', 'ETHA', 'BITO', 'NRR',
                  'AAPL', 'MSFT', 'NVDA', 'AMZN', 'META', 'GOOGL', 'TSLA', 'AVGO', 'JPM', 'BRK-B', 'WMT', 'LLY', 'V', 'MA', 'XOM', 'CVX', 'UNH', 'COST', 'HD', 'PG', 'JNJ', 'BAC', 'ABBV', 'KO', 'PEP', 'MRK', 'ADBE', 'CRM', 'ORCL', 'AMD', 'NFLX', 'DIS', 'INTC', 'CSCO', 'ACN', 'MCD', 'ABT', 'TMO', 'WFC', 'GE', 'CAT', 'IBM', 'GS', 'MS', 'BLK', 'SCHW', 'AXP', 'LOW', 'TXN', 'QCOM', 'AMGN', 'HON', 'UNP', 'RTX', 'SPGI', 'BKNG', 'ISRG', 'ADI', 'VRTX', 'REGN', 'PANW', 'MU', 'LRCX', 'KLAC', 'AMAT', 'NOW', 'UBER', 'ABNB', 'SHOP', 'SQ', 'PYPL', 'COIN', 'MSTR', 'PLTR', 'HOOD', 'MARA', 'RIOT', 'CLSK',
                  'LMT', 'NOC', 'GD', 'LHX', 'HII', 'LDOS', 'BAH', 'CACI', 'SAIC', 'PSN', 'KBR', 'FLR', 'J', 'ACM', 'TTEK', 'BA', 'TXT',
-                 'HUM', 'CNC', 'MOH', 'ELV', 'CVS', 'CAH', 'MCK', 'COR', 'PFE', 'MDT', 'BDX', 'DELL', 'HPE', 'HPQ',
+                 'HUM', 'CNC', 'MOH', 'ELV', 'CVS', 'CAH', 'MCK', 'COR', 'PFE', 'MDT', 'BDX', 'DELL', 'HPE', 'HPQ', 'QCOM', 'AVGO',
                  'WDAY', 'SNOW', 'CRWD', 'FTNT', 'ZS', 'OKTA', 'NET', 'DDOG', 'COP', 'OXY', 'SLB', 'HAL', 'BKR', 'DE', 'CMI', 'PCAR',
                  'F', 'GM', 'RIVN', 'FDX', 'UPS', 'DAL', 'UAL', 'AAL', 'LUV', 'ALK', 'MAR', 'HLT', 'TGT', 'KR', 'VZ', 'T', 'TMUS', 'CMCSA', 'CHTR', 'C', 'PAYX', 'ADP', 'MAN', 'RHI', 'EPAM', 'CTSH', 'INFY', 'WIT',
                  'VTSAX', 'VFIAX', 'FXAIX', 'SWPPX', 'VIGAX', 'VTIAX', 'VBTLX', 'FXNAX', 'SWAGX', 'VWELX', 'VGSTX']
@@ -375,10 +375,19 @@ FORESIGHT_LENSES = {
     'Small Business & Nonprofits': ['small business', 'nonprofit', '501(c)',
                                     'charitable', 'grant', 'sba'],
     'Energy & Infrastructure': ['energy', 'electric grid', 'infrastructure',
-                                'broadband', 'water system', 'highway'],
+                                'broadband', 'water system', 'highway',
+                                # AI-factory bottleneck (NVIDIA, Dec 10 2026):
+                                # power/cooling/networking money beside GPUs.
+                                'data center', 'power distribution',
+                                'liquid cooling', 'cooling system',
+                                'gpu cluster', 'fiber cabling'],
     'Tech & AI': ['artificial intelligence', 'algorithm', 'data privacy',
                   'cybersecurity', 'cryptocurrenc', 'digital asset',
-                  'stablecoin', 'quantum'],
+                  'stablecoin', 'quantum',
+                  # Quantum-safe migration (IBM/NSA, Dec 10 2026) +
+                  # secure-agent pattern (NVIDIA NemoClaw/OpenShell).
+                  'post-quantum', 'quantum-safe', 'cryptography',
+                  'ai agent', 'agentic'],
     'Markets & Budgets': ['federal reserve', 'interest rate', 'treasury',
                           'federal debt', 'deficit', 'budget outlook',
                           'long-term', 'deflation'],
@@ -746,19 +755,6 @@ def ingest():
             _ij = json.load(_f) or {}
             d['econ_aux'] = {'funding_history': _ij.get('funding_history') or {},
                              'macro_snapshot': _ij.get('macro_snapshot')}
-            # Coil evidence map (Dec 12 coil-first): swing picks have
-            # no balance read of their own; the intraday coil scan is
-            # the coil evidence. No entry = no coil = shadow-only.
-            d['coil_map'] = {}
-            for _lst in ('coils', 'accum', 'watch'):
-                for _it in (_ij.get(_lst) or []):
-                    _sym = (_it.get('asset') or '').upper()
-                    if _sym and _sym not in d['coil_map']:
-                        d['coil_map'][_sym] = {
-                            'balance_score': _it.get('balance_score'),
-                            'coiled': bool(_it.get('coiled') or _it.get('coil')),
-                            'coil_plan': _it.get('coil_plan') or
-                            (_it.get('plan') if _lst == 'coils' else None)}
     except Exception:
         pass
 
@@ -1082,7 +1078,7 @@ def cosine_sim(a, b):
     """Cosine similarity: 1 = identical direction, -1 = opposite, 0 = orthogonal."""
     return dot(a, b) / (norm(a) * norm(b))
 
-DIVERSITY_FRACTION = 0.16  # max haircut on a pick's strength for being a near-twin of a chosen pick (0.10 stopped biting after corrected weights shrank scores to ~0.7: docked twin 0.63 still beat the diverse 0.60)
+DIVERSITY_FRACTION = 0.10  # max haircut on a pick's strength for being a near-twin of a chosen pick
 
 def select_diverse_top(picks, k=3, fraction=DIVERSITY_FRACTION):
     """Greedy top-k with a co-movement haircut — the Quantum Lab lesson
@@ -1132,7 +1128,7 @@ def select_diverse_top(picks, k=3, fraction=DIVERSITY_FRACTION):
             if best is None or docked > best_strength:
                 best, best_strength, best_sim, best_twin = p, docked, sim, twin
         dock = abs(best['score']) - best_strength
-        if dock > max(0.05, 0.02 * abs(best['score'])) and best_twin:
+        if dock > 0.5 and best_twin:
             best['div_dock'] = round(dock, 1)
             best['div_twin'] = best_twin
             best['reason'] += (f' [Diversity: -{dock:.1f} strength — '
@@ -1234,9 +1230,9 @@ def detect_regime(fg_now, xau_price, usd_jpy, macro=None):
     # Buy-conditions percentage: 50 = neutral, higher = favors buying
     buy_pct = max(5, min(95, 50 + score * 12))
     if buy_pct >= 65:
-        buy_text = f'Conditions favor buying ({buy_pct}%)'
+        buy_text = f'Conditions favor buying ({buy_pct}% buy / {100 - buy_pct}% caution)'
     elif buy_pct <= 35:
-        buy_text = f'Conditions favor caution ({100 - buy_pct}%)'
+        buy_text = f'Conditions favor caution ({buy_pct}% buy / {100 - buy_pct}% caution)'
     else:
         buy_text = f'Mixed conditions ({buy_pct}% buy / {100 - buy_pct}% caution)'
     return regime, reasons, buy_pct, buy_text
@@ -1353,9 +1349,9 @@ def detect_regime_v2(fg_now, xau_price, usd_jpy, macro=None, market=None):
     else:
         regime = 'NEUTRAL'
     if buy_pct >= 65:
-        buy_text = f'Conditions favor buying ({buy_pct}%)'
+        buy_text = f'Conditions favor buying ({buy_pct}% buy / {100 - buy_pct}% caution)'
     elif buy_pct <= 35:
-        buy_text = f'Conditions favor caution ({100 - buy_pct}%)'
+        buy_text = f'Conditions favor caution ({buy_pct}% buy / {100 - buy_pct}% caution)'
     else:
         buy_text = f'Mixed conditions ({buy_pct}% buy / {100 - buy_pct}% caution)'
     components = {
@@ -1409,12 +1405,10 @@ def build_thesis(asset, chg24, chg7d, price, score, conf, regime, fg_now, geo_ed
     adaptive_rr = round(max(1.2, min(5.0, 1.2 + _info_strength * 3.8)), 2)
     if direction == 'LONG':
         stop = price * (1 - vol / 100 * 1.0)
-        # Credible bound stays: expected return never above 50%
-        # (adaptive_rr up to 5 x vol cap 12.5 would project 62.5%).
-        target = min(price * (1 + vol / 100 * adaptive_rr), price * 1.5)
+        target = price * (1 + vol / 100 * adaptive_rr)
     else:
         stop = price * (1 + vol / 100 * 1.0)
-        target = max(price * (1 - vol / 100 * adaptive_rr), price * 0.5)
+        target = price * (1 - vol / 100 * adaptive_rr)
     rr_denom = abs(price - stop)
     # No absolute floor: max(..., 0.01) crushed the ratio for sub-cent
     # coins (2026-11-02: BEAM printed R:R 0.06 on a true 4:1 plan).
@@ -1977,6 +1971,11 @@ def think(data, history):
         'paychex': 'PAYX', 'automatic data processing': 'ADP',
         'manpower': 'MAN', 'robert half': 'RHI', 'epam': 'EPAM',
         'cognizant': 'CTSH', 'infosys': 'INFY', 'wipro': 'WIT',
+        # AI-factory bottleneck contractors (NVIDIA power/cooling/
+        # networking lane, Dec 10 2026) — contract dollars here are a
+        # deciding-factor variable, same as compute awards.
+        'vertiv': 'VRT', 'eaton': 'ETN', 'arista': 'ANET',
+        'super micro': 'SMCI', 'constellation energy': 'CEG',
         'spacex': None, 'blue origin': None,  # private
     }
     def recipient_ticker(name):
@@ -2282,20 +2281,6 @@ def think(data, history):
             p.get('asset'), p.get('price'), _chg24,
             p.get('conf_raw', p.get('confidence')),
             p.get('tf_align'), p.get('tradable'), p.get('thesis'))
-        # Coil-first stamp (Dec 12): BUY only with coil evidence
-        # from the intraday coil scan + playbook levels + fresh price.
-        _cm = (data.get('coil_map') or {}).get(
-            (p.get('asset') or '').upper()) or {}
-        for _k in ('balance_score', 'coiled', 'coil_plan'):
-            if _cm.get(_k) is not None:
-                p[_k] = _cm[_k]
-        try:
-            _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-            import coil_gate as _cg
-            p['coil_gate'] = _cg.evaluate(p, 'swing')
-        except Exception:
-            p['coil_gate'] = {'alert': False, 'shadow_only': True,
-                              'reason': 'shadow-only — gate unavailable'}
     for p in shorts:
         p['plan'] = None
 
@@ -2315,9 +2300,6 @@ def think(data, history):
             if action == 'BUY':
                 if p.get('class') != 'equity' and not (p.get('tradable') or []):
                     continue
-                # Coil-first (Dec 12): no coil/trap, no BUY alert.
-                if not (p.get('coil_gate') or {}).get('alert'):
-                    continue
             elif p['asset'] not in NIC_HOLDINGS:
                 continue
             t = p.get('thesis', {})
@@ -2330,7 +2312,6 @@ def think(data, history):
                 'reason': f"{action} signal: {p['asset']} @ ${round_price(p['price'])} (confidence {p['confidence']}%). " +
                           f"Stop ${t.get('stop_loss', '?')}, target ${t.get('take_profit', '?')}.",
                 'timestamp': datetime.now(timezone.utc).isoformat(),
-                'coil_gate': p.get('coil_gate'),
             })
     # Regime shift alert
     if regime in ('RISK_ON', 'RISK_OFF'):
@@ -2442,7 +2423,7 @@ def think(data, history):
         # When conditions favor caution, the call is PROTECT: move risk
         # holdings to USDC. Nic executes; the system never places orders.
         'protect_call': (
-            f'PROTECT — conditions favor caution ({100 - buy_pct}%): '
+            f'PROTECT — conditions favor caution ({buy_pct}% buy / {100 - buy_pct}% caution): '
             'move risk holdings to USDC until conditions favor buying again.'
             if buy_pct <= 35 else None
         ),

@@ -588,3 +588,23 @@ def test_update_pattern_candles_merges_and_caps():
     # No fetch: prior survives untouched.
     assert pf.update_pattern_candles(prior, {}) == prior
     assert pf.update_pattern_candles(None, None) == {}
+
+
+def test_update_pattern_candles_evicts_stale_symbols():
+    day = 86400
+    prior = {
+        # Newest candle 11d behind the fetch: evicted.
+        'OLD': [[T0 - 11 * day, 1.0, 1.0, 1.0, 1.0]],
+        # Newest candle 9d behind the fetch: kept (inside 10d bound).
+        'RECENT': [[T0 - 9 * day, 2.0, 2.0, 2.0, 2.0]],
+        'EMPTY': [],
+    }
+    fetched = {'BTC': [[T0, 100.0, 100.5, 99.5, 100.0]]}
+    new = pf.update_pattern_candles(prior, fetched)
+    assert 'OLD' not in new
+    assert new['RECENT'] == prior['RECENT']
+    assert 'EMPTY' not in new
+    assert new['BTC'] == fetched['BTC']
+    # No usable fetch: nothing evicted, however stale (fail-open).
+    assert pf.update_pattern_candles(prior, {}) == prior
+    assert pf.update_pattern_candles(prior, {'BTC': []}) == prior

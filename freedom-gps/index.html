@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Freedom GP$ Sample by Long Solutions — Fictional Parker Household</title>
-<meta name="description" content="Free Freedom GP$ sample with fictional Parker household numbers. Estimates only. I can answer any questions. My time is valuable.">
+<meta name="description" content="Freedom GP$ sample with fictional Parker household numbers. Estimates only. I can answer any questions. My time is valuable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f6f7; --surface:#ffffff; --surface2:#eef2f2; --ink:#10202e; --muted:#5b6d7a; --line:#dce4e6;
@@ -23,7 +23,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+body{margin:0;font-family:"Libre Franklin",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
 a{color:var(--teal)}
 button,input,select{font:inherit}
 button{cursor:pointer;min-height:48px}
@@ -39,7 +39,7 @@ button{cursor:pointer;min-height:48px}
 .topbar-note{font-size:13px;opacity:.85}
 .hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 70%);color:#fff;padding:34px 20px 30px}
 .hero-inner{max-width:1120px;margin:0 auto}
-.hero h1{font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 12px;max-width:640px}
+.hero h1{font-family:"Libre Franklin",system-ui;font-weight:400;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 12px;max-width:640px}
 .hero p{margin:0;max-width:620px;font-size:17px;color:#d7e3ec}
 .hero-points{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .hero-points span{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
@@ -182,34 +182,84 @@ input[type=range]{width:100%;accent-color:var(--teal);min-height:40px}
 .econ-src{font-size:12px;color:var(--muted);margin-top:10px}
 footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px}
 footer .cta{background:var(--navy);color:#fff;border-radius:var(--radius);padding:22px;margin-bottom:18px}
-footer .cta h2{font-family:"DM Serif Display",serif;font-weight:400;margin:0 0 6px;font-size:24px;color:#fff}
+footer .cta h2{font-family:"Libre Franklin",system-ui;font-weight:400;margin:0 0 6px;font-size:24px;color:#fff}
 footer .cta p{margin:0;color:#cfdde8}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+
+/* ===== Aligned to Freedom GP$ artifact dashboard (Dec 10, 2026, private) =====
+   Artifact tokens: bg #081120, surface #101f33, alt #1a2f47, text #f2f6fa,
+   dim #a3b8ca, border #2a4560, accent route-green #35cf7d, gold #f0b93e,
+   navy #0a1728, Libre Franklin. Same dark look light+dark, like artifact. */
+:root{color-scheme:dark;--bg:#081120;--surface:#101f33;--surface2:#1a2f47;--ink:#f2f6fa;--muted:#a3b8ca;--line:#2a4560;--navy:#0a1728;--navy2:#101f33;--teal:#35cf7d;--teal-dark:#35cf7d;--gold:#f0b93e;--amber-bg:#3a2e0e;--amber-ink:#fcd34d;--amber-line:#f0b93e;--red-bg:#3a1717;--red-ink:#fca5a5;--green-bg:#0d2f26;--green-ink:#6ee7b7;--radius:10px;--shadow:0 8px 30px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root{--bg:#060d18;--surface:#0d1a2c;--surface2:#16283c;--line:#243d57}}
+body{font-family:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--teal)}
+.hero h1,footer .cta h2{font-family:"Libre Franklin",system-ui,sans-serif;font-weight:800}
+.btn-primary{background:var(--teal);color:#05240f}
+.btn-primary:hover{background:#4be08f}
+.btn-ghost{color:var(--teal);border-color:var(--teal)}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#05240f}
+.bar i,.mile.done i{background:var(--teal)}
+.ring-arc{stroke:var(--teal)}
+.ord-num{background:var(--teal);color:#05240f}
+.step-num{background:var(--teal);color:#05240f}
+.field input,.field select{background:var(--navy);color:var(--ink);border-color:var(--line)}
+.field input:focus,.field select:focus{border-color:var(--teal)}
+input[type=range]{accent-color:var(--teal)}
+.checkline input{accent-color:var(--teal)}
+/* brand header like artifact: gold eagle coin + gold wordmark + rule */
+.brand-head{display:flex;align-items:center;gap:16px;max-width:1120px;margin:22px auto 4px;padding:0 16px}
+.eagle-coin{width:80px;height:80px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1a2f47,#0a1728 70%);border:3px solid var(--gold);box-shadow:0 0 30px rgba(240,185,62,.45);display:grid;place-items:center}
+.eagle-coin svg{width:52px;height:52px}
+.wordmark{font-size:38px;line-height:1;font-weight:800;letter-spacing:.02em;color:var(--gold);text-shadow:0 2px 14px rgba(240,185,62,.55);margin:0}
+@media(min-width:640px){.wordmark{font-size:45px}.eagle-coin{width:90px;height:90px}}
+.brand-tag{margin:8px 0 0;font-size:15px;font-weight:600;color:rgba(255,255,255,.9)}
+.brand-sub2{margin:4px 0 0;font-size:11px;font-weight:700;letter-spacing:.22em;color:var(--muted)}
+.gold-rule{display:block;height:3px;width:208px;max-width:100%;border-radius:99px;margin-top:10px;background:linear-gradient(90deg,var(--gold),rgba(240,185,62,0))}
+.sample-note{max-width:1120px;margin:10px auto 0;padding:0 16px;color:var(--muted);font-size:13px}
+/* sticky pill tab bar like artifact */
+.tabbar{position:sticky;top:8px;z-index:30;max-width:1120px;margin:14px auto 0;padding:6px;background:var(--navy);border-radius:2rem;box-shadow:0 10px 30px rgba(0,0,0,.5);outline:1px solid rgba(255,255,255,.15);display:flex;align-items:flex-start;gap:4px}
+.tablist{display:flex;flex:1;flex-wrap:wrap;gap:4px}
+.tablist button{flex:1;white-space:nowrap;border:0;background:transparent;color:rgba(255,255,255,.7);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;min-height:40px}
+.tablist button:hover{background:rgba(255,255,255,.1);color:#fff}
+.tablist button[aria-selected="true"]{background:var(--teal);color:#05240f;font-weight:800;box-shadow:0 4px 14px rgba(53,207,125,.4)}
+#hideToggle{flex:none;border:0;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;min-height:40px;background:rgba(255,255,255,.1);color:#fff;outline:1px solid rgba(255,255,255,.25)}
+#hideToggle[aria-pressed="true"]{background:var(--gold);color:#2a1a00;font-weight:800;outline-color:var(--gold)}
+.panel{margin-top:18px}
+.panel[hidden]{display:none}
+.amounts-hidden-note{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0}
+/* bills */
+.bill-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.bill-row:last-child{border-bottom:0}
+.bill-row .b-name{font-weight:700}
+.bill-row .b-meta{color:var(--muted);font-size:13px}
+.bill-row .b-amt{margin-left:auto;font-weight:800;white-space:nowrap}
+.bill-row.paid .b-name,.bill-row.paid .b-amt{color:var(--muted);text-decoration:line-through}
+.bill-row input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal);flex:none}
+textarea.paste{width:100%;min-height:110px;background:var(--navy);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="brand">
-    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5" fill="#fff" stroke="none"/></svg></div>
-    <div><div class="brand-name">Freedom GP$ — Free Sample</div><div class="brand-sub">by Long Solutions</div></div>
+<div class="brand-head">
+  <div class="eagle-coin" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 10c3 0 5 2 5 5l14-6-8 12c4 1 7 4 8 8l-12-3c1 6-1 12-5 16l2 12-4-6-4 6 2-12c-4-4-6-10-5-16l-12 3c1-4 4-7 8-8l-8-12 14 6c0-3 2-5 5-5z" fill="#f0b93e"/></svg></div>
+  <div>
+    <p class="wordmark">Freedom GP$</p>
+    <p class="brand-tag">Understand first. Then decide.</p>
+    <p class="brand-sub2">MY MONEY BY LONG SOLUTIONS, LLC</p>
+    <span class="gold-rule" aria-hidden="true"></span>
   </div>
-  <div class="topbar-note">Fictional Parker household · estimates only · no real accounts</div>
 </div>
-
-<header class="hero">
-  <div class="hero-inner">
-    <h1>Play with the Parker sample.</h1>
-    <p>This free sample opens pre-loaded with the fictional Parker household — every number is made up. Money In, Money Out, Left Over, and a route you can see. Change the sample numbers, watch the estimate move, then reset. Please do not enter real accounts or logins.</p><p style="margin-top:14px"><a class="btn" style="background:#c9a227;color:#10202e;text-decoration:none" data-calendly href="https://calendly.com/longsolutions/15min" target="_blank" rel="noopener">Ask Nic a question</a> <button type="button" class="btn btn-ghost" id="resetSampleTop" style="color:#fff;border-color:#fff">Reset Parker sample</button></p><p class="hint" style="color:#d7e3ec;margin-top:10px">Anonymous usage counts only (opens, clicks, scroll, time, sections) — no account data, entered numbers, or anything you type is sent or stored by us.</p>
-    <div class="hero-points"><span>Net worth at a glance</span><span>Surplus becomes payoff power</span><span>Fictional numbers only</span></div>
-  </div>
-</header>
+<p class="sample-note"><strong style="color:var(--ink)">Sample — fictional Parker household, estimates only.</strong> Same tabs and route as the Freedom GP$ dashboard, loaded with made-up numbers. Change the sample numbers, watch the estimate move, then reset. Please do not enter real accounts or logins. Anonymous usage counts only (opens, clicks, scroll, time, sections) — no account data, entered numbers, or anything you type is sent or stored by us.</p>
+<p class="sample-note" style="margin-top:12px"><a class="btn" style="background:#f0b93e;color:#2a1a00;text-decoration:none" data-calendly href="https://calendly.com/longsolutions/15min" target="_blank" rel="noopener">Ask Nic a question</a> <button type="button" class="btn btn-ghost" id="resetSampleTop">Reset Parker sample</button></p>
 
 <main class="wrap">
-  <div class="dash-grid">
-    <section class="card" aria-labelledby="dashHead">
-      <h2 id="dashHead" style="display:inline-block">Your dashboard</h2><span class="ex-tag" id="exTag">Fictional Parker sample — estimate</span>
+<div class="tabbar"><div class="tablist" role="tablist" aria-label="Dashboard sections"><button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" aria-controls="panel-overview">Dashboard</button><button type="button" role="tab" id="tab-payoff" data-tab="payoff" aria-selected="false" aria-controls="panel-payoff">Route</button><button type="button" role="tab" id="tab-forecast" data-tab="forecast" aria-selected="false" aria-controls="panel-forecast">Forecast</button><button type="button" role="tab" id="tab-accounts" data-tab="accounts" aria-selected="false" aria-controls="panel-accounts">Accounts</button><button type="button" role="tab" id="tab-moneyin" data-tab="moneyin" aria-selected="false" aria-controls="panel-moneyin">Money In</button><button type="button" role="tab" id="tab-bills" data-tab="bills" aria-selected="false" aria-controls="panel-bills">Bills &amp; Subscriptions</button><button type="button" role="tab" id="tab-big" data-tab="big" aria-selected="false" aria-controls="panel-big">Big Picture</button><button type="button" role="tab" id="tab-add" data-tab="add" aria-selected="false" aria-controls="panel-add">Add / Upload</button></div><button type="button" id="hideToggle" aria-pressed="false" aria-label="Hide amounts" title="Hide amounts — mask every dollar amount as $•••">Hide</button></div>
+<p class="amounts-hidden-note" id="hiddenNote" hidden>Amounts hidden — tap Show to see them again. Amounts also mask on their own after 15 idle minutes.</p>
+<div class="panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+<section class="card" aria-labelledby="dashHead">
+      <h2 id="dashHead" style="display:inline-block">Dashboard</h2><span class="ex-tag" id="exTag">Fictional Parker sample — estimate</span>
       <p class="sub">The whole picture on one screen. Fill in what you own and what comes in each month — everything below updates itself.</p>
 
       <label style="font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)">Net worth — what you own minus what you owe</label>
@@ -243,9 +293,81 @@ footer .cta p{margin:0;color:#cfdde8}
       </div>
       <p class="hint" id="mileNote" style="margin-top:8px">Milestones light up as your route clears them.</p>
     </section>
+<section class="stats" aria-label="Your totals">
+    <div class="stat"><label>Total debt</label><strong id="stTotal">$0</strong><small id="stCount">No debts added yet</small></div>
+    <div class="stat"><label>Monthly route budget</label><strong id="stBudget">$0</strong><small>Minimums + extra payment</small></div>
+    <div class="stat"><label>Debt-free date</label><strong id="stDate">—</strong><small id="stMonths">Add a debt to see your route</small></div>
+    <div class="stat"><label id="stInterestLab">Interest on this route (all debts)</label><strong id="stInterest">$0</strong><small id="stInterestNote">vs. minimums only, once calculated</small></div>
+  </section>
 
-    <section class="card" aria-labelledby="moneyHead">
-      <h2 id="moneyHead">Your money, monthly</h2>
+<section class="how" aria-label="How it works">
+    <div class="step"><b><span class="step-num">1</span> List what you owe</b><p>Every balance, rate, and minimum payment — including any 0% promo and the date it ends.</p></div>
+    <div class="step"><b><span class="step-num">2</span> Set your extra payment</b><p>Even $50–$200 extra a month, aimed at one debt at a time, is what moves the debt-free date.</p></div>
+    <div class="step"><b><span class="step-num">3</span> Follow the route</b><p>Pay minimums on everything, throw the extra at the top of the list, and roll each freed payment into the next debt.</p></div>
+  </section>
+</div>
+<div class="panel" id="panel-payoff" role="tabpanel" aria-labelledby="tab-payoff" hidden>
+<section class="card" aria-labelledby="routeHead">
+      <h2 id="routeHead">Route</h2>
+      <p class="sub">How should extra money be aimed?</p>
+      <div class="seg" role="group" aria-label="Payoff strategy">
+        <button type="button" id="segAvalanche" aria-pressed="true">Avalanche<br><small style="font-weight:500">Lowest total cost</small></button>
+        <button type="button" id="segSnowball" aria-pressed="false">Snowball<br><small style="font-weight:500">Smallest balance first</small></button>
+      </div>
+      <p class="sub" id="strategyNote" style="margin-bottom:14px">Avalanche here is promo-aware: a 0% card whose promo ends within 12 months is ranked by the rate it jumps to, so its cliff gets beaten before expensive debt that can wait. Mortgages always ride last, on their own amortized schedule.</p>
+
+      <div class="extra-row">
+        <div class="field"><label for="extraInput">Extra payment per month ($)</label><input id="extraInput" type="number" inputmode="decimal" min="0" step="0.01" value="200"></div>
+      </div>
+      <input type="range" id="extraRange" min="0" max="2000" step="25" value="200" aria-label="Extra payment slider">
+
+      <div class="verdict idle" id="verdict">Add your first debt above and your route, payoff order, and debt-free date will appear here.</div>
+
+      <div id="cliffBox"></div>
+
+      <h3>Payoff order</h3>
+      <ol class="order-list" id="orderList"><li><span class="ord-body"><span class="ord-why">Nothing to order yet.</span></span></li></ol>
+
+      <h3>Payoff timeline</h3>
+      <div id="timeline"><p class="sub" style="margin:0">Each bar fills as that debt clears.</p></div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="downloadBtn">Download my plan</button>
+        <button type="button" class="btn btn-quiet" id="copyBtn" style="flex:1">Copy summary</button>
+      </div>
+      <p class="hint" id="copyNote" style="margin-top:8px" aria-live="polite"></p>
+    </section>
+</div>
+<div class="panel" id="panel-forecast" role="tabpanel" aria-labelledby="tab-forecast" hidden>
+<section class="card" aria-labelledby="forecastHead">
+      <h2 id="forecastHead">Forecast</h2>
+      <p class="sub">What happens next on this route — an estimate from the same simulation as the Route tab, held steady. Money In is the after-tax pay that lands, held level.</p>
+      <div class="stats" style="margin:0 0 6px">
+        <div class="stat"><label>Debt-free date (estimate)</label><strong id="fcDate">—</strong><small id="fcMonths">Add a debt to see the forecast</small></div>
+        <div class="stat"><label>Monthly route budget</label><strong id="fcBudget">$0.00</strong><small>Minimums + extra, freed payments rolled in</small></div>
+        <div class="stat"><label>Interest on this route</label><strong id="fcInterest">$0.00</strong><small id="fcInterestNote">Estimate, all debts</small></div>
+        <div class="stat"><label>Next debt gone</label><strong id="fcNext">—</strong><small id="fcNextNote">First clear date on this route</small></div>
+      </div>
+      <h3>Each account, month it clears</h3>
+      <div id="fcBars"><p class="sub" style="margin:0">Bars appear once a route clears.</p></div>
+      <p class="hint" style="margin-top:10px">Estimate only — steady payments, no new charges. Not a promise, approval, or financial advice.</p>
+    </section>
+</div>
+<div class="panel" id="panel-accounts" role="tabpanel" aria-labelledby="tab-accounts" hidden>
+<section class="card" style="margin-top:18px" aria-labelledby="listHead">
+        <h2 id="listHead">Accounts</h2>
+        <p class="sub">The Parker sample accounts. Tap Edit on any account to fix a number — your route recalculates instantly.</p>
+        <div id="debtList"></div>
+        <div class="list-actions">
+          <button type="button" class="btn btn-ghost" id="loadExample">Reset Parker sample</button>
+          <button type="button" class="btn btn-quiet" id="clearAll">Clear everything</button><button type="button" class="btn btn-ghost" id="undoClear" hidden>Undo clear</button>
+        </div>
+        <p class="hint" style="margin-top:8px">Reset restores the fictional Parker household. Estimates only — not a promise, approval, or financial advice.</p>
+      </section>
+</div>
+<div class="panel" id="panel-moneyin" role="tabpanel" aria-labelledby="tab-moneyin" hidden>
+<section class="card" aria-labelledby="moneyHead">
+      <h2 id="moneyHead">Money In</h2>
       <p class="sub">Start with Money In and Money Out — Left Over is what powers the payoff route. Then what you own.</p>
       <div class="fgrid">
         <div class="field"><label for="incMonthly">Money In — monthly take-home ($)</label><input id="incMonthly" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"><span class="hint">After-tax pay that actually lands each month.</span></div>
@@ -268,17 +390,36 @@ footer .cta p{margin:0;color:#cfdde8}
       <div class="gauge-scale"><span>0%</span><span>30%</span><span>50%</span><span>75%</span><span>100%</span></div>
       <p style="font-weight:800;font-size:18px;margin:8px 0 0" id="utilValue">—</p>
     </section>
-  </div>
-
-  <section aria-label="The economy, in plain terms" style="margin-bottom:18px">
+</div>
+<div class="panel" id="panel-bills" role="tabpanel" aria-labelledby="tab-bills" hidden>
+<section class="card" aria-labelledby="billsHead">
+      <h2 id="billsHead">Bills &amp; Subscriptions</h2>
+      <p class="sub">Fictional Parker bills, in due order. These already sit inside Money Out — marking one paid here does not double-count it or change the route. Sample only; nothing is paid from this page.</p>
+      <div id="billList"></div>
+      <p style="font-weight:800;margin:14px 0 0" id="billTotal"></p>
+      <p class="hint" id="billNote" style="margin-top:6px"></p>
+    </section>
+</div>
+<div class="panel" id="panel-big" role="tabpanel" aria-labelledby="tab-big" hidden>
+<section class="card" aria-labelledby="bigHead" style="margin-bottom:18px">
+      <h2 id="bigHead">Big Picture</h2>
+      <p class="sub">What the Parker household owns, what it owes, and the difference — the same numbers as the Dashboard, broken down.</p>
+      <div class="stats" style="margin:0">
+        <div class="stat"><label>What they own</label><strong id="bpOwn">$0.00</strong><small id="bpOwnNote">Cash + investments + home</small></div>
+        <div class="stat"><label>What they owe</label><strong id="bpOwe">$0.00</strong><small id="bpOweNote">All sample accounts</small></div>
+        <div class="stat"><label>Net worth</label><strong id="bpNet">$0.00</strong><small>Own minus owe</small></div>
+        <div class="stat"><label>Left Over / month</label><strong id="bpLeft">$0.00</strong><small>Money In − Money Out − minimums</small></div>
+      </div>
+    </section>
+<section aria-label="The economy, in plain terms" style="margin-bottom:18px">
     <h2 style="font-size:21px;margin:0 0 4px">The economy, in plain terms</h2>
-    <p class="sub">Three numbers that actually change what your debt costs you — and what paying it off earns you. Checked Nov 4, 2026.</p>
+    <p class="sub">Three numbers that actually change what your debt costs you. Dated snapshot checked Nov 4, 2026 — these figures may have changed since; verify current numbers before relying on them.</p>
     <div class="econ">
       <div class="econ-card">
         <label>The Fed’s rate</label>
         <div class="econ-val">3.75–4.00%</div>
-        <div class="econ-asof">Held steady Oct 28, 2026 · next decision Dec 9</div>
-        <p class="econ-frame" id="econFed">This is the rate underneath almost every card and loan you hold. When it stays up, your APRs stay up with it — and every extra dollar you put on high-rate debt earns you a guaranteed return at that debt’s rate. No savings account pays that.</p>
+        <div class="econ-asof">Held steady Oct 28, 2026 · snapshot, not a current rate</div>
+        <p class="econ-frame" id="econFed">This is the rate underneath almost every card and loan you hold. When it stays up, your APRs stay up with it — and every extra dollar you put on high-rate debt avoids interest at that debt’s rate. No savings account pays that.</p>
         <p class="econ-src">Source: Federal Reserve, FOMC statement, Oct 28, 2026.</p>
       </div>
       <div class="econ-card">
@@ -297,18 +438,10 @@ footer .cta p{margin:0;color:#cfdde8}
       </div>
     </div>
   </section>
-
-  <section class="stats" aria-label="Your totals">
-    <div class="stat"><label>Total debt</label><strong id="stTotal">$0</strong><small id="stCount">No debts added yet</small></div>
-    <div class="stat"><label>Monthly route budget</label><strong id="stBudget">$0</strong><small>Minimums + extra payment</small></div>
-    <div class="stat"><label>Debt-free date</label><strong id="stDate">—</strong><small id="stMonths">Add a debt to see your route</small></div>
-    <div class="stat"><label>Interest on this route</label><strong id="stInterest">$0</strong><small id="stInterestNote">vs. minimums only, once calculated</small></div>
-  </section>
-
-  <div class="grid">
-    <div>
-      <section class="card" aria-labelledby="formHead">
-        <h2 id="formHead">Add a debt</h2>
+</div>
+<div class="panel" id="panel-add" role="tabpanel" aria-labelledby="tab-add" hidden>
+<section class="card" aria-labelledby="formHead">
+        <h2 id="formHead">Add / Upload</h2>
         <p class="sub">Sample sandbox only — do not enter real accounts, balances, or logins. Play with fictional numbers; entries stay in this tab.</p>
         <form id="debtForm" novalidate>
           <div class="fgrid">
@@ -318,16 +451,16 @@ footer .cta p{margin:0;color:#cfdde8}
                 <option value="credit">Credit card</option><option value="auto">Auto loan</option><option value="personal">Personal loan</option>
                 <option value="student">Student loan</option><option value="medical">Medical / other</option><option value="mortgage">Mortgage</option>
               </select></div>
-            <div class="field"><label for="fBalance">Balance owed ($)</label><input id="fBalance" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+            <div class="field"><label for="fBalance">Balance owed ($)</label><input id="fBalance" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" placeholder="0.00"></div>
             <div class="field" id="limitField"><label for="fLimit">Credit limit ($) <span class="hint">cards only — powers the gauge above</span></label><input id="fLimit" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
-            <div class="field"><label for="fApr">Interest rate — APR (%)</label><input id="fApr" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 24.99"></div>
+            <div class="field"><label for="fApr">Interest rate — APR (%)</label><input id="fApr" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="e.g. 24.99"></div>
             <div class="field"><label for="fMin">Minimum / monthly payment ($)</label><input id="fMin" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 125"><span class="hint">For a mortgage or car loan, use the regular monthly payment.</span></div>
             <div class="promo-box">
               <label class="checkline"><input type="checkbox" id="fHasPromo"> This debt has a promo rate (like 0% for a limited time)</label>
               <div class="promo-fields" id="promoFields" hidden>
-                <div class="field"><label for="fPromoApr">Promo APR (%)</label><input id="fPromoApr" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+                <div class="field"><label for="fPromoApr">Promo APR (%)</label><input id="fPromoApr" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="0"></div>
                 <div class="field"><label for="fPromoEnd">Promo ends</label><input id="fPromoEnd" type="month"></div>
-                <div class="field"><label for="fGoTo">Rate after promo (%) <span class="hint">the “go-to” APR</span></label><input id="fGoTo" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 29.99"></div>
+                <div class="field"><label for="fGoTo">Rate after promo (%) <span class="hint">the “go-to” APR</span></label><input id="fGoTo" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="e.g. 29.99"></div>
               </div>
             </div>
           </div>
@@ -338,62 +471,22 @@ footer .cta p{margin:0;color:#cfdde8}
           </div>
         </form>
       </section>
-
-      <section class="card" style="margin-top:18px" aria-labelledby="listHead">
-        <h2 id="listHead">Your debts</h2>
-        <p class="sub">Tap Edit on any debt to fix a number — your route recalculates instantly.</p>
-        <div id="debtList"></div>
-        <div class="list-actions">
-          <button type="button" class="btn btn-ghost" id="loadExample">Reset Parker sample</button>
-          <button type="button" class="btn btn-quiet" id="clearAll">Clear everything</button>
-        </div>
-        <p class="hint" style="margin-top:8px">Reset restores the fictional Parker household. Estimates only — not a promise, approval, or financial advice.</p>
-      </section>
-    </div>
-
-    <aside class="card sticky" aria-labelledby="routeHead">
-      <h2 id="routeHead">Your payoff route</h2>
-      <p class="sub">How should extra money be aimed?</p>
-      <div class="seg" role="group" aria-label="Payoff strategy">
-        <button type="button" id="segAvalanche" aria-pressed="true">Avalanche<br><small style="font-weight:500">Lowest total cost</small></button>
-        <button type="button" id="segSnowball" aria-pressed="false">Snowball<br><small style="font-weight:500">Smallest balance first</small></button>
-      </div>
-      <p class="sub" id="strategyNote" style="margin-bottom:14px">Avalanche here is promo-aware: a 0% card whose promo ends within 12 months is ranked by the rate it jumps to, so its cliff gets beaten before expensive debt that can wait. Mortgages always ride last, on their own amortized schedule.</p>
-
-      <div class="extra-row">
-        <div class="field"><label for="extraInput">Extra payment per month ($)</label><input id="extraInput" type="number" inputmode="decimal" min="0" step="10" value="200"></div>
-      </div>
-      <input type="range" id="extraRange" min="0" max="2000" step="25" value="200" aria-label="Extra payment slider">
-
-      <div class="verdict idle" id="verdict">Add your first debt above and your route, payoff order, and debt-free date will appear here.</div>
-
-      <div id="cliffBox"></div>
-
-      <h3>Payoff order</h3>
-      <ol class="order-list" id="orderList"><li><span class="ord-body"><span class="ord-why">Nothing to order yet.</span></span></li></ol>
-
-      <h3>Payoff timeline</h3>
-      <div id="timeline"><p class="sub" style="margin:0">Each bar fills as that debt clears.</p></div>
-
-      <div class="form-actions">
-        <button type="button" class="btn btn-primary" id="downloadBtn">Download my plan</button>
-        <button type="button" class="btn btn-quiet" id="copyBtn" style="flex:1">Copy summary</button>
-      </div>
-      <p class="hint" id="copyNote" style="margin-top:8px" aria-live="polite"></p>
-    </aside>
-  </div>
-
-  <section class="how" aria-label="How it works">
-    <div class="step"><b><span class="step-num">1</span> List what you owe</b><p>Every balance, rate, and minimum payment — including any 0% promo and the date it ends.</p></div>
-    <div class="step"><b><span class="step-num">2</span> Set your extra payment</b><p>Even $50–$200 extra a month, aimed at one debt at a time, is what moves the debt-free date.</p></div>
-    <div class="step"><b><span class="step-num">3</span> Follow the route</b><p>Pay minimums on everything, throw the extra at the top of the list, and roll each freed payment into the next debt.</p></div>
-  </section>
+<section class="card" style="margin-top:18px" aria-labelledby="pasteHead">
+      <h2 id="pasteHead">Paste sample rows</h2>
+      <p class="sub">The artifact's Add / Upload tab also takes a file or pasted rows. In this sample, paste fictional rows only — one per line: <strong>name, balance, APR, minimum</strong>. Do not paste real statements, account numbers, or logins.</p>
+      <label class="sr" for="pasteRows">Paste fictional sample rows</label>
+      <textarea class="paste" id="pasteRows" placeholder="Sample Card, 1200, 24.99, 40"></textarea>
+      <div class="err" id="pasteErr" role="alert"></div>
+      <div class="form-actions"><button type="button" class="btn btn-ghost" id="pasteAdd">Add pasted sample rows</button></div>
+      <p class="hint" id="pasteNote" style="margin-top:8px" aria-live="polite"></p>
+    </section>
+</div>
 </main>
 
 <footer>
   <div class="cta">
     <h2>Want a second set of eyes on your route?</h2>
-    <p>I can answer any questions. My time is valuable. Understand first. Then decide. Never send account logins — not to Nic, not to anybody.</p><p style="margin-top:14px"><a class="btn" style="background:#c9a227;color:#10202e;text-decoration:none" data-calendly href="https://calendly.com/longsolutions/15min" target="_blank" rel="noopener">Ask Nic a question</a></p>
+    <p>I can answer any questions. My time is valuable. Understand first. Then decide. Never send account logins — not to Nic, not to anybody.</p><p style="margin-top:14px"><a class="btn" style="background:#f0b93e;color:#2a1a00;text-decoration:none" data-calendly href="https://calendly.com/longsolutions/15min" target="_blank" rel="noopener">Ask Nic a question</a></p>
   </div>
   <p>Freedom GP$ sample is an educational planning tool in development, loaded with fictional Parker household numbers. Figures are estimates based on the numbers you enter, steady payments, and no new charges; they are not financial, tax, or legal advice. Your entries live only in this tab. Anonymous usage counts only; no financial values are logged.</p>
 </footer>
@@ -403,7 +496,7 @@ footer .cta p{margin:0;color:#cfdde8}
 "use strict";
 var debts=[], editingId=null, strategy="avalanche", uid=1;
 var $=function(id){return document.getElementById(id)};
-var money=function(n){return "$"+Math.round(n).toLocaleString("en-US")};
+var money=function(n){return (n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};
 var money2=function(n){return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};
 var TYPE_LABEL={credit:"Credit card",auto:"Auto loan",personal:"Personal loan",student:"Student loan",medical:"Medical / other",mortgage:"Mortgage"};
 var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -466,10 +559,12 @@ function simulate(extra){
     if(!open.length){cleared=true;break;}
     // accrue interest
     open.forEach(function(s){ var i=s.balance*(effectiveApr(s.src,month)/100)/12; s.balance+=i; s.interest+=i; totalInterest+=i; });
-    var pool=extra;
-    // minimums first, in priority order so a shortfall hits lowest priority last-paid
+    // Constant monthly budget (all original minimums + extra): when a debt
+    // clears, its freed minimum rolls into the pool for the next debt.
+    var budget=totalMin+extra, paidMins=0;
     var ordered=prioritySort(open.map(function(s){return s.src}),month).map(function(src){return state.find(function(s){return s.src===src})});
-    ordered.forEach(function(s){ var pay=Math.min(s.src.minPayment, s.balance); s.balance-=pay; });
+    ordered.forEach(function(s){ var pay=Math.min(s.src.minPayment, s.balance); s.balance-=pay; paidMins+=pay; });
+    var pool=Math.max(0,budget-paidMins);
     // extra pool to top priority
     ordered=prioritySort(state.filter(function(s){return s.balance>0.005}).map(function(s){return s.src}),month).map(function(src){return state.find(function(s){return s.src===src})});
     for(var k=0;k<ordered.length && pool>0.005;k++){ var s2=ordered[k]; var p2=Math.min(pool,s2.balance); s2.balance-=p2; pool-=p2; }
@@ -509,7 +604,7 @@ function render(){
         '<div class="debt-actions"><button type="button" class="btn-ghost edit-btn">Edit account</button><button type="button" class="btn-danger del-btn">Remove</button></div>';
       div.querySelector(".debt-name").textContent=d.name;
       div.querySelector(".edit-btn").addEventListener("click",function(){startEdit(d.id)});
-      div.querySelector(".del-btn").addEventListener("click",function(){ debts=debts.filter(function(x){return x.id!==d.id}); if(editingId===d.id) cancelEdit(); render(); });
+      div.querySelector(".del-btn").addEventListener("click",function(){ entriesDirty=true; sampleEdited=true; debts=debts.filter(function(x){return x.id!==d.id}); if(editingId===d.id) cancelEdit(); render(); });
       list.appendChild(div);
     });
   }
@@ -538,13 +633,23 @@ function render(){
     // If a mortgage exists and outlasts everything, headline the non-mortgage date too
     if(sim.hasMortgage && sim.nonMortLast>0 && sim.nonMortLast<sim.months){
       $("stDate").textContent=fmtDate(addMonths(now, sim.nonMortLast));
-      $("stMonths").textContent="Cards & loans clear in "+sim.nonMortLast+" months · mortgage finishes "+fmtDate(freeDate)+" on its own schedule";
+      $("stMonths").textContent="Cards & loans clear in "+sim.nonMortLast+" months · mortgage finishes "+fmtDate(freeDate)+" as freed payments roll into it last";
     } else {
       $("stDate").textContent=fmtDate(freeDate);
       $("stMonths").textContent=sim.months+" months from now if you hold this route";
     }
-    verdict.className="verdict ok";
-    verdict.textContent="This route clears you. Hold the "+money(totalMin+extra)+"/month budget, aim the extra at the top of the list, and roll each freed minimum into the next debt.";
+    var incV=numVal("incMonthly"), spendV=numVal("spendMonthly");
+    var leftOver=(incV>0||spendV>0)?incV-spendV-totalMin:null;
+    if(leftOver!==null && leftOver<-0.005){
+      verdict.className="verdict bad";
+      verdict.textContent="Warning — on the numbers entered, Money In minus Money Out does not cover the minimum payments: you are "+money(-leftOver)+"/month short before any extra payment. The route math only clears if the "+money(totalMin+extra)+"/month budget is actually paid every month. Raise Money In or lower Money Out to make this route affordable.";
+    } else if(leftOver!==null && extra>Math.max(0,leftOver)+0.005){
+      verdict.className="verdict bad";
+      verdict.textContent="Warning — this extra payment is not affordable on the numbers entered: extra "+money(extra)+"/month is "+money(extra-Math.max(0,leftOver))+" more than your "+money(Math.max(0,leftOver))+" Left Over. The route math only clears if that shortfall is found every month. Lower the extra to "+money(Math.max(0,leftOver))+" or less, raise Money In, or lower Money Out.";
+    } else {
+      verdict.className="verdict ok";
+      verdict.textContent="This route clears you. Hold the "+money(totalMin+extra)+"/month budget, aim the extra at the top of the list, and roll each freed minimum into the next debt.";
+    }
   } else {
     $("stDate").textContent="Won't clear";
     $("stMonths").textContent="At this budget, interest outruns the payments";
@@ -552,12 +657,17 @@ function render(){
     verdict.textContent="Straight talk: at "+money(totalMin+extra)+"/month this plan doesn't clear — the balances grow or stall. Raise the extra payment, or check that each minimum covers more than a month of interest.";
   }
   $("stInterest").textContent=money(sim.totalInterest);
-  // minimums-only comparison
+  var mortInt=0, nonMortInt=0;
+  debts.forEach(function(d){ var pd=sim.perDebt[d.id]; if(!pd) return; if(d.type==="mortgage") mortInt+=pd.interest; else nonMortInt+=pd.interest; });
+  var basisTxt = sim.hasMortgage
+    ? "Cards & loans interest "+money(nonMortInt)+(sim.nonMortLast>0?" through "+fmtDate(addMonths(new Date(),sim.nonMortLast)):"")+" + mortgage interest "+money(mortInt)+" through "+fmtDate(addMonths(new Date(),sim.months))+" = "+money(sim.totalInterest)+" total. "
+    : "All-debt interest through "+fmtDate(addMonths(new Date(),sim.months))+". ";
+  // minimums-only comparison (same all-debt basis)
   if(simMin && simMin.cleared && sim.cleared && extra>0){
-    $("stInterestNote").textContent="Minimums only would cost "+money(simMin.totalInterest)+" and take "+simMin.months+" months — this route saves about "+money(simMin.totalInterest-sim.totalInterest);
+    $("stInterestNote").textContent=basisTxt+"Same all-debt basis: minimums with freed payments rolled would cost "+money(simMin.totalInterest)+" over "+simMin.months+" months — this route saves about "+money(simMin.totalInterest-sim.totalInterest)+".";
   } else if(simMin && !simMin.cleared){
-    $("stInterestNote").textContent="Minimums alone never clear these debts — the extra payment is what makes the route work";
-  } else { $("stInterestNote").textContent="Estimated interest if you hold this route steady"; }
+    $("stInterestNote").textContent=basisTxt+"Minimums alone never clear these debts — the extra payment is what makes the route work.";
+  } else { $("stInterestNote").textContent=basisTxt+"Estimated interest if you hold this route steady."; }
 
   // cliffs
   debts.forEach(function(d){
@@ -607,18 +717,29 @@ $("debtForm").addEventListener("submit",function(ev){
   var balance=parseFloat($("fBalance").value), apr=parseFloat($("fApr").value), min=parseFloat($("fMin").value);
   if(!name) return formError("Give this debt a name — the card, the car, the loan.");
   if(!(balance>0)) return formError("Enter the balance owed — it has to be more than $0.");
+  if(balance>10000000) return formError("That balance is over the sample limit of $10,000,000 — check for an extra zero.");
   if(!(apr>=0)) return formError("Enter the APR. If it's truly 0%, enter 0.");
+  if(apr>100) return formError("APR over 100% is outside this sample — check the rate.");
   if(!(min>0)) return formError("Enter the minimum or regular monthly payment.");
+  if(min>1000000) return formError("That monthly payment is over the sample limit of $1,000,000 — check for an extra zero.");
+  if(debts.some(function(x){return x.id!==editingId && x.name.trim().toLowerCase()===name.toLowerCase()})) return formError("A debt with that name is already on the list — give this one a different name so the route stays clear.");
   var hasPromo=$("fHasPromo").checked;
+  if(hasPromo){
+    var pApr=parseFloat($("fPromoApr").value), gApr=parseFloat($("fGoTo").value);
+    if(!(pApr>=0&&pApr<=100)) return formError("Promo APR must be between 0% and 100%.");
+    if($("fGoTo").value!=="" && !(gApr>=0&&gApr<=100)) return formError("Rate after promo must be between 0% and 100%.");
+  }
+  var limVal=parseFloat($("fLimit").value);
+  if($("fLimit").value!=="" && !(limVal>=0&&limVal<=10000000)) return formError("Credit limit must be between $0 and $10,000,000.");
   var type=$("fType").value, limit=parseFloat($("fLimit").value)||0;
   var d={ id: editingId||(uid++), name:name, type:type, balance:balance, apr:apr, minPayment:min, limit: type==="credit"?limit:0,
     hasPromo:hasPromo, promoApr: hasPromo?(parseFloat($("fPromoApr").value)||0):0,
     promoEnd: hasPromo?$("fPromoEnd").value:"", goToApr: hasPromo?(parseFloat($("fGoTo").value)||apr):apr };
   if(hasPromo && !d.promoEnd) return formError("Pick the month the promo ends — that's what lets the route beat the cliff.");
-  if(editingId){ debts=debts.map(function(x){return x.id===editingId?d:x}); }
+  entriesDirty=true; sampleEdited=true; if(editingId){ debts=debts.map(function(x){return x.id===editingId?d:x}); }
   else debts.push(d);
   cancelEdit(); this.reset(); $("promoFields").hidden=true; $("limitField").hidden=false; render();
-  $("listHead").scrollIntoView({behavior:"smooth",block:"start"});
+  switchTab("accounts");
 });
 function startEdit(id){
   var d=debts.find(function(x){return x.id===id}); if(!d) return;
@@ -628,15 +749,15 @@ function startEdit(id){
   $("fHasPromo").checked=d.hasPromo; $("promoFields").hidden=!d.hasPromo;
   $("fPromoApr").value=d.promoApr; $("fPromoEnd").value=d.promoEnd||""; $("fGoTo").value=d.goToApr;
   $("submitBtn").textContent="Save changes"; $("cancelEdit").hidden=false; $("formHead").textContent="Edit debt";
-  $("formHead").scrollIntoView({behavior:"smooth",block:"start"});
+  switchTab("add");
 }
-function cancelEdit(){ editingId=null; $("submitBtn").textContent="+ Add this debt"; $("cancelEdit").hidden=true; $("formHead").textContent="Add a debt"; formError(""); }
+function cancelEdit(){ editingId=null; $("submitBtn").textContent="+ Add this debt"; $("cancelEdit").hidden=true; $("formHead").textContent="Add / Upload"; formError(""); }
 $("cancelEdit").addEventListener("click",function(){ $("debtForm").reset(); $("promoFields").hidden=true; $("limitField").hidden=false; cancelEdit(); });
 $("fType").addEventListener("change",function(){ $("limitField").hidden=this.value!=="credit"; });
 
 /* ---------- controls ---------- */
-$("extraInput").addEventListener("input",function(){ var v=parseFloat(this.value)||0; $("extraRange").value=Math.min(v,2000); render(); });
-$("extraRange").addEventListener("input",function(){ $("extraInput").value=this.value; render(); });
+$("extraInput").addEventListener("input",function(){ allocTouched=true; var v=parseFloat(this.value)||0; var r=$("extraRange"); r.max=Math.max(2000,Math.ceil(v)); r.value=v; render(); });
+$("extraRange").addEventListener("input",function(){ allocTouched=true; $("extraInput").value=this.value; render(); });
 function setStrategy(s){ strategy=s; $("segAvalanche").setAttribute("aria-pressed", s==="avalanche"); $("segSnowball").setAttribute("aria-pressed", s==="snowball");
   $("strategyNote").textContent = s==="avalanche"
     ? "Avalanche here is promo-aware: a 0% card whose promo ends within 12 months is ranked by the rate it jumps to, so its cliff gets beaten before expensive debt that can wait. Mortgages always ride last, on their own amortized schedule."
@@ -658,33 +779,48 @@ function loadParkerSample(scroll){
   ];
   $("aCash").value=6200; $("aInvest").value=18400; $("aHome").value=285000;
   $("incMonthly").value=7400; $("spendMonthly").value=4250;
-  exampleMode=true; $("exTag").hidden=false;
+  exampleMode=true; sampleEdited=false; entriesDirty=false; allocTouched=false;
   setAlloc(75,false); cancelEdit(); render();
-  if(scroll) document.querySelector(".dash-grid").scrollIntoView({behavior:"smooth",block:"start"});
+  if(scroll) switchTab("overview");
 }
 $("loadExample").addEventListener("click",function(){loadParkerSample(true)});
 var rst=$("resetSampleTop"); if(rst) rst.addEventListener("click",function(){loadParkerSample(true)});
 $("clearAll").addEventListener("click",function(){
+  if(!debts.length && !numVal("incMonthly") && !numVal("spendMonthly")) return;
+  if(!window.confirm("Clear everything? Your sample entries live only in this tab. You can undo right after clearing.")) return;
+  clearSnapshot={debts:JSON.parse(JSON.stringify(debts)),fields:{},extra:$("extraInput").value,alloc:$("allocRange").value,exampleMode:exampleMode,sampleEdited:sampleEdited};
+  ["aCash","aInvest","aHome","incMonthly","spendMonthly"].forEach(function(id){ clearSnapshot.fields[id]=$(id).value; });
   debts=[]; cancelEdit(); $("debtForm").reset(); $("promoFields").hidden=true; $("limitField").hidden=false;
   ["aCash","aInvest","aHome","incMonthly","spendMonthly"].forEach(function(id){ $(id).value=""; });
-  exampleMode=false; $("exTag").hidden=true; render();
+  exampleMode=false; sampleEdited=false; entriesDirty=false; allocTouched=false; $("allocRange").value=75; $("allocPct").textContent="75%"; $("extraInput").value=0; $("extraRange").value=0;
+  $("undoClear").hidden=false; render();
+});
+$("undoClear").addEventListener("click",function(){
+  if(!clearSnapshot) return;
+  debts=clearSnapshot.debts;
+  Object.keys(clearSnapshot.fields).forEach(function(id){ $(id).value=clearSnapshot.fields[id]; });
+  $("extraInput").value=clearSnapshot.extra; var r=$("extraRange"); r.max=Math.max(2000,Math.ceil(parseFloat(clearSnapshot.extra)||0)); r.value=parseFloat(clearSnapshot.extra)||0;
+  $("allocRange").value=clearSnapshot.alloc; $("allocPct").textContent=clearSnapshot.alloc+"%";
+  exampleMode=clearSnapshot.exampleMode; sampleEdited=clearSnapshot.sampleEdited; entriesDirty=true;
+  clearSnapshot=null; $("undoClear").hidden=true; render();
 });
 
 function planText(){
   var extra=parseFloat($("extraInput").value)||0; var sim=runSim(extra);
-  var lines=["Freedom GPS by Long Solutions — Payoff Plan","Strategy: "+(strategy==="avalanche"?"Avalanche (promo-aware)":"Snowball"),"Extra payment: "+money(extra)+"/month",""];
+  var lines=["Freedom GP$ by Long Solutions — Payoff Plan (sample estimate)","Strategy: "+(strategy==="avalanche"?"Avalanche (promo-aware)":"Snowball"),"Extra payment: "+money(extra)+"/month",""];
   var assets=numVal("aCash")+numVal("aInvest")+numVal("aHome");
   var inc=numVal("incMonthly"), spend=numVal("spendMonthly"), totalMin0=debts.reduce(function(s,d){return s+d.minPayment},0);
   var surplus=(inc>0||spend>0)? inc-spend-totalMin0 : null;
   lines.push("Net worth: "+money(assets-debts.reduce(function(s,d){return s+d.balance},0))+" (assets "+money(assets)+")");
-  if(surplus!==null) lines.push("Monthly surplus after minimums: "+money(surplus));
+  if(surplus!==null) lines.push("Money In "+money(inc)+" - Money Out "+money(spend)+" = "+money(inc-spend)+"; minus minimums "+money(totalMin0)+" = Left Over "+money(surplus));
   lines.push("Debt costs about "+money2(dailyInterestCost())+" per day in interest");
   lines.push("");
   if(!debts.length){ lines.push("No debts entered."); return lines.join("\n"); }
   var total=debts.reduce(function(s,d){return s+d.balance},0);
   lines.push("Total debt: "+money(total));
-  if(sim&&sim.cleared){ lines.push("Debt-free: "+fmtDate(addMonths(new Date(),sim.months))+" ("+sim.months+" months)"); lines.push("Estimated interest: "+money(sim.totalInterest)); }
+  if(sim&&sim.cleared){ lines.push("Debt-free (all debts): "+fmtDate(addMonths(new Date(),sim.months))+" ("+sim.months+" months)"); var mI=0,nI=0; debts.forEach(function(d){var pd=sim.perDebt[d.id]; if(pd){ if(d.type==="mortgage")mI+=pd.interest; else nI+=pd.interest; }}); lines.push("Estimated interest (all debts): "+money(sim.totalInterest)+" = cards & loans "+money(nI)+" + mortgage "+money(mI)); }
   else lines.push("This budget does not clear the debts — increase the extra payment.");
+  if(surplus!==null && extra>Math.max(0,surplus)) lines.push("WARNING: extra "+money(extra)+"/month exceeds Left Over "+money(Math.max(0,surplus))+" — not affordable on the numbers entered.");
   lines.push("","Payoff order:");
   prioritySort(debts,0).forEach(function(d,i){ var pd=sim?sim.perDebt[d.id]:null; lines.push((i+1)+". "+d.name+" — "+money(d.balance)+" at "+d.apr+"% APR, "+money(d.minPayment)+"/mo"+(pd&&pd.payoff>0?", clears "+fmtDate(addMonths(new Date(),pd.payoff)):"")); });
   return lines.join("\n");
@@ -702,7 +838,9 @@ $("copyBtn").addEventListener("click",function(){
 });
 
 /* ---------- dashboard ---------- */
-var exampleMode=false, allocTouched=false;
+var exampleMode=false, allocTouched=false, sampleEdited=false, clearSnapshot=null, entriesDirty=false;
+function updateExTag(){ var hasParker=debts.some(function(d){return /Parker/.test(d.name)}); var tag=$("exTag"); if(hasParker){ tag.hidden=false; tag.textContent=sampleEdited?"Edited Parker sample — still fictional, estimate":"Fictional Parker sample — estimate"; } else if(exampleMode){ tag.hidden=false; tag.textContent="Fictional Parker sample — estimate"; } else tag.hidden=true; }
+window.addEventListener("beforeunload",function(e){ if(entriesDirty){ e.preventDefault(); e.returnValue="Entries live only in this tab and will be lost on refresh."; } });
 function numVal(id){ var v=parseFloat($(id).value); return isNaN(v)||v<0?0:v; }
 function dailyInterestCost(){ return debts.reduce(function(s,d){ return s + d.balance*(effectiveApr(d,0)/100)/365; },0); }
 function topCardApr(){
@@ -717,18 +855,20 @@ function setAlloc(pct, renderAfter){
   var totalMin=debts.reduce(function(s,d){return s+d.minPayment},0);
   var surplus=inc-spend-totalMin;
   if(inc>0||spend>0){
-    var target=Math.max(0,Math.round(surplus*pct/100));
-    $("extraInput").value=target; $("extraRange").value=Math.min(target,2000);
+    var target=Math.max(0,Math.round(surplus*pct)/100);
+    $("extraInput").value=target; var r=$("extraRange"); r.max=Math.max(2000,Math.ceil(target)); r.value=target;
   }
   if(renderAfter!==false) render();
 }
-function syncExtraFromSurplus(){ if(!allocTouched) setAlloc(parseInt($("allocRange").value,10)||0,false); }
-["aCash","aInvest","aHome","incMonthly","spendMonthly"].forEach(function(id){ $(id).addEventListener("input",function(){ syncExtraFromSurplus(); exampleMode=false; $("exTag").hidden=true; render(); }); });
-$("allocRange").addEventListener("input",function(){ allocTouched=true; setAlloc(parseInt(this.value,10)||0,true); });
+function syncExtraFromSurplus(){ allocTouched=false; setAlloc(parseInt($("allocRange").value,10)||0,false); }
+["aCash","aInvest","aHome"].forEach(function(id){ $(id).addEventListener("input",function(){ sampleEdited=true; render(); }); });
+["incMonthly","spendMonthly"].forEach(function(id){ $(id).addEventListener("input",function(){ syncExtraFromSurplus(); sampleEdited=true; render(); }); });
+$("allocRange").addEventListener("input",function(){ allocTouched=false; setAlloc(parseInt(this.value,10)||0,true); });
 $("extraInput").addEventListener("input",function(){ allocTouched=true; });
 $("extraRange").addEventListener("input",function(){ allocTouched=true; });
 
 function renderDashboard(sim, extra){
+  updateExTag();
   var totalDebt=debts.reduce(function(s,d){return s+d.balance},0);
   var totalMin=debts.reduce(function(s,d){return s+d.minPayment},0);
   var assets=numVal("aCash")+numVal("aInvest")+numVal("aHome");
@@ -739,7 +879,7 @@ function renderDashboard(sim, extra){
   if(!debts.length && assets===0){ nw.textContent="—"; nw.classList.remove("neg"); $("nwBreak").textContent="Add what you own below, and your debts in the planner, to see it."; }
   else{
     var nwVal=assets-totalDebt;
-    nw.textContent=(nwVal<0?"−$":"$")+Math.abs(Math.round(nwVal)).toLocaleString("en-US");
+    nw.textContent=money(nwVal);
     nw.classList.toggle("neg",nwVal<0);
     $("nwBreak").textContent=money(assets)+" in assets − "+money(totalDebt)+" in debt. It moves every time a balance drops or savings grow.";
   }
@@ -747,7 +887,7 @@ function renderDashboard(sim, extra){
   var daily=dailyInterestCost();
   $("dailyCost").textContent=money2(daily);
   $("dailyNote").textContent = !debts.length
-    ? "That's the interest ticking on your balances today. Every dollar of principal you clear turns that number down — for good."
+    ? "Add a debt below and this shows the interest ticking on the balances each day."
     : "That's "+money(daily*30)+" a month, "+money(daily*365)+" a year, going to interest instead of your life. Every dollar of principal you clear turns it down — for good.";
   // countdown
   if(sim && sim.cleared){
@@ -794,11 +934,17 @@ function renderDashboard(sim, extra){
   // surplus panel
   var so=$("surplusOut");
   if(!(inc>0||spend>0)){ so.className="surplus-out idle"; so.textContent="Enter Money In and Money Out to see what’s Left Over."; }
-  else if(surplus>=0){ so.className="surplus-out ok"; so.textContent="Left Over: "+money(surplus)+" after Money Out and minimum payments. Aim it below — that’s your payoff engine."; }
-  else { so.className="surplus-out bad"; so.textContent="Left Over runs "+money(-surplus)+" short after Money Out and minimums. Even a small trim flips this — the route below shows what any extra amount does."; }
-  $("allocNote").textContent = (inc>0||spend>0)
-    ? money(Math.max(0,surplus)*(parseInt($("allocRange").value,10)||0)/100)+" of your "+money(Math.max(0,surplus))+" Left Over is flowing to your route as the extra payment. Drag to aim more or less."
-    : "Set Money In and Money Out, and Left Over flows into the extra payment on your route.";
+  else if(surplus>=0){ so.className="surplus-out ok"; so.textContent="Left Over: "+money(surplus)+" — that is "+money(inc)+" Money In − "+money(spend)+" Money Out = "+money(inc-spend)+", minus "+money(totalMin)+" in minimum payments. This after-minimums Left Over is what powers the extra payment below."; }
+  else { so.className="surplus-out bad"; so.textContent="Left Over runs "+money(-surplus)+" short: "+money(inc)+" Money In − "+money(spend)+" Money Out = "+money(inc-spend)+", minus "+money(totalMin)+" in minimum payments. Even a small trim flips this — the route below shows what any extra amount does."; }
+  if(!(inc>0||spend>0)){
+    $("allocNote").textContent="Set Money In and Money Out, and Left Over flows into the extra payment on your route.";
+  } else if(extra>Math.max(0,surplus)+0.005){
+    $("allocNote").textContent="Warning: extra payment "+money(extra)+" is "+money(extra-Math.max(0,surplus))+" more than your "+money(Math.max(0,surplus))+" Left Over — not affordable on these numbers. Changing Money In or Money Out re-aims the extra from Left Over.";
+  } else if(allocTouched){
+    $("allocNote").textContent="Extra payment set by hand at "+money(extra)+" of your "+money(Math.max(0,surplus))+" Left Over. Changing Money In or Money Out re-aims it from Left Over.";
+  } else {
+    $("allocNote").textContent=money(extra)+" of your "+money(Math.max(0,surplus))+" Left Over is flowing to your route as the extra payment. Drag to aim more or less.";
+  }
   // utilization
   var cardBal=0, cardLim=0;
   debts.forEach(function(d){ if(d.type==="credit"&&d.limit>0){ cardBal+=d.balance; cardLim+=d.limit; } });
@@ -818,15 +964,162 @@ function renderDashboard(sim, extra){
   var top=topCardApr();
   var fedEl=$("econFed"), cpiEl=$("econCpi");
   if(top!==null){
-    fedEl.textContent="The Fed held its rate at 3.75–4.00% — the rate underneath almost every card and loan you hold. Your most expensive card charges "+top+"%. Every extra dollar you put on it is a guaranteed "+top+"% return. No savings account comes close.";
+    fedEl.textContent="In the Nov 4, 2026 snapshot the Fed rate was 3.75–4.00% — the rate underneath almost every card and loan you hold. Your most expensive card charges "+top+"%. Every extra dollar you put on it avoids interest at that "+top+"% rate. No savings account comes close.";
     var above=(top-3.7).toFixed(1);
-    cpiEl.textContent="Prices rose 3.7% over the past year. Your most expensive card, at "+top+"%, costs you "+above+" points above inflation — real money, gone, every month it sits there. Clearing it is the one raise nobody can take back.";
+    cpiEl.textContent="In the snapshot, prices had risen 3.7% over the prior year. Your most expensive card, at "+top+"%, costs you "+above+" points above inflation — real money, gone, every month it sits there. Clearing it is the one raise nobody can take back.";
   } else {
-    fedEl.textContent="This is the rate underneath almost every card and loan you hold. When it stays up, your APRs stay up with it — and every extra dollar you put on high-rate debt earns you a guaranteed return at that debt's rate. No savings account pays that.";
-    cpiEl.textContent="Prices rose 3.7% over the past year. Any debt charging more than that is costing you real money above and beyond rising prices — and the faster you clear it, the less of that gap you pay.";
+    fedEl.textContent="This is the rate underneath almost every card and loan you hold (Nov 4, 2026 snapshot — may have changed). When it stays up, your APRs stay up with it — and every extra dollar you put on high-rate debt avoids interest at that debt's rate. No savings account pays that.";
+    cpiEl.textContent="In the snapshot, prices had risen 3.7% over the prior year. Any debt charging more than that is costing you real money above and beyond rising prices — and the faster you clear it, the less of that gap you pay.";
   }
+  updateForecastBig(sim, extra, totalDebt, totalMin, assets, surplus);
+  applyMask();
 }
 
+
+/* ---------- aligned tabs / hide-show / forecast / bills / paste (private sample) ---------- */
+var currentTab="overview", amountsHidden=false, idleTimer=null;
+function switchTab(key){
+  currentTab=key;
+  document.querySelectorAll(".tablist [data-tab]").forEach(function(b){
+    b.setAttribute("aria-selected", b.getAttribute("data-tab")===key ? "true" : "false");
+  });
+  document.querySelectorAll(".panel").forEach(function(p){ p.hidden = p.id !== "panel-"+key; });
+  track("tab_view",{tab:key});
+}
+document.querySelectorAll(".tablist [data-tab]").forEach(function(b){
+  b.addEventListener("click",function(){ switchTab(b.getAttribute("data-tab")); });
+});
+var MASK_SEL=".hero-num,.stat strong,.debt-bal,.daily-cost,.count-box b,.econ-val,.b-amt,#utilValue,#billTotal";
+var _maskedNodes=[];
+function maskTextNodes(){
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),node;
+  while(node=walker.nextNode()){
+    var el=node.parentElement;
+    if(!el||el.tagName==="SCRIPT"||el.tagName==="STYLE") continue;
+    if(/\$[\d,]+(\.\d+)?/.test(node.textContent)){
+      if(node.__origText===undefined) node.__origText=node.textContent;
+      node.textContent=node.__origText.replace(/\$[\d,]+(\.\d+)?/g,"$•••");
+      if(_maskedNodes.indexOf(node)<0) _maskedNodes.push(node);
+    }
+  }
+}
+function unmaskTextNodes(){
+  _maskedNodes.forEach(function(node){ if(node.__origText!==undefined){ node.textContent=node.__origText; delete node.__origText; } });
+  _maskedNodes=[];
+}
+function applyMask(){
+  if(amountsHidden) maskTextNodes(); else unmaskTextNodes();
+  ["incMonthly","spendMonthly","aCash","aInvest","aHome","extraInput","fBalance","fLimit","fMin"].forEach(function(id){
+    var el=$(id); if(el) el.type = amountsHidden ? "password" : "number";
+  });
+  var btn=$("hideToggle");
+  btn.textContent = amountsHidden ? "Show" : "Hide";
+  btn.setAttribute("aria-pressed", amountsHidden ? "true" : "false");
+  btn.setAttribute("aria-label", amountsHidden ? "Show amounts" : "Hide amounts");
+  $("hiddenNote").hidden = !amountsHidden;
+}
+function setHidden(v){ amountsHidden=v; applyMask(); track(v?"amounts_hidden":"amounts_shown",{}); }
+$("hideToggle").addEventListener("click",function(){ setHidden(!amountsHidden); resetIdle(); });
+function resetIdle(){
+  if(idleTimer) clearTimeout(idleTimer);
+  idleTimer=setTimeout(function(){ if(!amountsHidden) setHidden(true); }, 15*60*1000);
+}
+["pointerdown","keydown","scroll","wheel","touchmove"].forEach(function(ev){
+  window.addEventListener(ev, resetIdle, {passive:true});
+});
+resetIdle();
+
+function updateForecastBig(sim, extra, totalDebt, totalMin, assets, surplus){
+  // Big Picture
+  $("bpOwn").textContent=money(assets);
+  $("bpOwnNote").textContent="Cash "+money(numVal("aCash"))+" + investments "+money(numVal("aInvest"))+" + home "+money(numVal("aHome"));
+  $("bpOwe").textContent=money(totalDebt);
+  $("bpOweNote").textContent=debts.length? debts.length+" sample account"+(debts.length===1?"":"s")+" · minimums "+money(totalMin)+"/mo" : "No sample accounts yet";
+  $("bpNet").textContent=money(assets-totalDebt);
+  $("bpLeft").textContent=money(surplus);
+  // Forecast (same sim as Route)
+  $("fcBudget").textContent=money(totalMin+extra);
+  var bars=$("fcBars");
+  if(!sim || !debts.length){
+    $("fcDate").textContent="—"; $("fcMonths").textContent="Add a debt to see the forecast";
+    $("fcInterest").textContent="$0.00"; $("fcInterestNote").textContent="Estimate, all debts";
+    $("fcNext").textContent="—"; $("fcNextNote").textContent="First clear date on this route";
+    bars.innerHTML='<p class="sub" style="margin:0">Bars appear once a route clears.</p>';
+    return;
+  }
+  if(sim.cleared){
+    $("fcDate").textContent=fmtDate(addMonths(new Date(), sim.months));
+    $("fcMonths").textContent=sim.months+" months from now if this route is held steady (estimate)";
+  } else {
+    $("fcDate").textContent="Won't clear";
+    $("fcMonths").textContent="At this budget, interest outruns the payments";
+  }
+  $("fcInterest").textContent=money(sim.totalInterest);
+  $("fcInterestNote").textContent="Estimate, all debts, freed payments rolled in";
+  var sorted=debts.slice().sort(function(a,b){
+    var pa=sim.perDebt[a.id]?sim.perDebt[a.id].payoff:1e9, pb=sim.perDebt[b.id]?sim.perDebt[b.id].payoff:1e9;
+    return pa-pb;
+  });
+  var first=sorted[0], fp=first&&sim.perDebt[first.id]?sim.perDebt[first.id].payoff:-1;
+  $("fcNext").textContent=(first&&fp>0)?fmtDate(addMonths(new Date(),fp)):"—";
+  $("fcNextNote").textContent=first?first.name:"First clear date on this route";
+  var maxM=Math.max.apply(null, debts.map(function(d){var pd=sim.perDebt[d.id];return pd?pd.payoff:0}).concat([1]));
+  bars.innerHTML="";
+  sorted.forEach(function(d){
+    var pd=sim.perDebt[d.id];
+    var row=document.createElement("div"); row.className="bar-row";
+    var pct=pd&&pd.payoff>0?Math.max(4,Math.round(pd.payoff/maxM*100)):100;
+    row.innerHTML='<label><span class="fc-name" style="color:var(--ink)"></span><span>'+(pd&&pd.payoff>0?("Month "+pd.payoff+" · "+fmtDate(addMonths(new Date(),pd.payoff))):"Doesn't clear")+'</span></label><div class="bar"><i style="width:'+pct+'%"></i></div>';
+    row.querySelector(".fc-name").textContent=d.name;
+    bars.appendChild(row);
+  });
+}
+
+/* Parker fictional bills — inside Money Out, never double-counted */
+var parkerBills=[
+  {name:"Parker Electric (fictional)",due:6,amount:168.40,note:"Autopay · utility"},
+  {name:"Parker Water (fictional)",due:12,amount:74.25,note:"Autopay · utility"},
+  {name:"Parker Internet (fictional)",due:15,amount:79.99,note:"Subscription · card"},
+  {name:"Parker Phone (fictional)",due:18,amount:112.50,note:"Autopay · card"},
+  {name:"Parker Streaming (fictional)",due:21,amount:15.49,note:"Subscription · auto-renews on card"},
+  {name:"Parker Insurance (fictional)",due:25,amount:189.00,note:"Autopay · monthly"}
+];
+function renderBills(){
+  var wrap=$("billList"); wrap.innerHTML="";
+  var total=0, paid=0;
+  parkerBills.slice().sort(function(a,b){return a.due-b.due}).forEach(function(b){
+    total+=b.amount; if(b.paid) paid+=b.amount;
+    var row=document.createElement("div"); row.className="bill-row"+(b.paid?" paid":"");
+    row.innerHTML='<input type="checkbox" aria-label="Mark sample bill paid"><div><div class="b-name"></div><div class="b-meta">Due day '+b.due+' · '+b.note+'</div></div><div class="b-amt">'+money(b.amount)+'</div>';
+    row.querySelector(".b-name").textContent=b.name;
+    var cb=row.querySelector("input"); cb.checked=!!b.paid;
+    cb.addEventListener("change",function(){ b.paid=cb.checked; renderBills(); applyMask(); track("bill_marked",{}); });
+    wrap.appendChild(row);
+  });
+  $("billTotal").textContent="Sample bills total "+money(total)+"/month · marked paid "+money(paid);
+  $("billNote").textContent="Part of the "+money(numVal("spendMonthly"))+" Money Out on the Money In tab — shown here for due order only, never added twice.";
+}
+renderBills();
+
+/* Paste fictional rows (Add / Upload alignment; no real statements) */
+$("pasteAdd").addEventListener("click",function(){
+  var err=$("pasteErr"); err.classList.remove("show"); err.textContent="";
+  var lines=$("pasteRows").value.split(/\n/).map(function(s){return s.trim()}).filter(Boolean);
+  if(!lines.length){ err.textContent="Paste at least one fictional row: name, balance, APR, minimum."; err.classList.add("show"); return; }
+  var added=0, bad=[];
+  lines.forEach(function(line,i){
+    var parts=line.split(",").map(function(s){return s.trim()});
+    var name=parts[0], bal=parseFloat(parts[1]), apr=parseFloat(parts[2]), min=parseFloat(parts[3]);
+    if(!name||!(bal>0)||bal>10000000||!(apr>=0)||apr>100||!(min>0)||min>1000000){ bad.push(i+1); return; }
+    if(debts.some(function(x){return x.name.trim().toLowerCase()===name.toLowerCase()})){ bad.push(i+1); return; }
+    debts.push({id:uid++,name:name,type:"credit",balance:bal,apr:apr,minPayment:min,limit:0,hasPromo:false,promoApr:0,promoEnd:"",goToApr:apr});
+    added++;
+  });
+  if(added){ entriesDirty=true; sampleEdited=true; render(); }
+  $("pasteNote").textContent=added?("Added "+added+" fictional sample row"+(added===1?"":"s")+". See them on Accounts; the Route and Forecast updated."):"";
+  if(bad.length){ err.textContent="Row"+(bad.length===1?"":"s")+" "+bad.join(", ")+" not added — check name, balance, APR (0–100), minimum, and duplicate names."; err.classList.add("show"); }
+  track("paste_rows",{added:added});
+});
 
 /* ---------- sample analytics v2 (anonymous, privacy-first, no values/text/PII) ----------
    Collects only coarse product-use signals: channel code, device/viewport bucket,

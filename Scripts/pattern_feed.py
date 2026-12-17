@@ -48,6 +48,13 @@ import math
 MIN_CANDLES = 40        # 20 swing lookback + 14 ATR + 6 formation
 MAX_CANDLES_STORED = 200  # last 200 hourly candles per symbol (~8 days)
 MAX_SYMBOLS_PER_RUN = 30  # bounded universe per spec §2
+# Evict a stored symbol once its newest candle is this far behind the
+# newest fetched candle: without eviction the store only grows (145
+# symbols by 2026-12-12, 45 of them >7d stale, oldest 33d), bloating
+# intraday.json and letting detect_for_universe tag a returning asset
+# from month-old candles. 10d > the 200-candle (~8d) stored window,
+# so a symbol refreshed within its own window is never evicted.
+STALE_CANDLE_MAX_AGE_S = 10 * 86400
 TIMEFRAME = '1h'
 SWING_LOOKBACK = 20
 ATR_PERIOD = 14
@@ -869,7 +876,10 @@ def update_pattern_candles(prior, fetched):
     """Merge this run's fetched candles into the stored
     `pattern_candles` ({asset: [[ts, o, h, l, c], ...]}): dedup by
     timestamp, sorted, last MAX_CANDLES_STORED per symbol. Symbols
-    with no fresh fetch keep their prior candles (fail-open). Returns
+    with no fresh fetch keep their prior candles (fail-open), unless
+    their newest candle is STALE_CANDLE_MAX_AGE_S behind the newest
+    fetched candle — those are evicted so the store cannot grow
+    without bound. With no usable fetch nothing is evicted. Returns
     a NEW dict; never raises. This is the shared store the
     manipulation track reads — one pull, two consumers, no second
     fetch."""
@@ -882,6 +892,8 @@ def update_pattern_candles(prior, fetched):
             except (TypeError, IndexError):
                 continue
         for asset, pts in (fetched or {}).items():
+            if not pts and asset not in new:
+                continue  # empty fetch creates no empty store entry
             try:
                 merged = {p[0]: [p[0], p[1], p[2], p[3], p[4]]
                           for p in (new.get(asset) or [])}
@@ -891,6 +903,17 @@ def update_pattern_candles(prior, fetched):
                                     key=lambda x: x[0])[-MAX_CANDLES_STORED:]
             except (TypeError, IndexError):
                 continue
+        # Evict symbols gone stale relative to this run's fetch. The
+        # reference is the newest fetched timestamp (not wall clock),
+        # so the merge stays deterministic; no usable fetch -> keep all.
+        fetched_ts = [p[0] for pts in (fetched or {}).values()
+                      for p in (pts or [])
+                      if isinstance(p, (list, tuple)) and p
+                      and isinstance(p[0], (int, float))]
+        if fetched_ts:
+            cutoff = max(fetched_ts) - STALE_CANDLE_MAX_AGE_S
+            new = {asset: pts for asset, pts in new.items()
+                   if pts and max(p[0] for p in pts) >= cutoff}
     except Exception:
         return new
     return new

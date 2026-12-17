@@ -584,7 +584,8 @@ def decide_action(cand, ctx):
     caution = regime == 'RISK_OFF' or (
         buy_pct is not None and buy_pct < CAUTION_BUY_PCT)
     if caution:
-        bp = f'{buy_pct:g}% buy' if buy_pct is not None else 'buy% unknown'
+        bp = (f'{buy_pct:g}% buy / {100 - buy_pct:g}% caution'
+              if buy_pct is not None else 'buy% unknown')
         return ('WAIT', f'conditions in caution — {bp}', 1,
                 'conditions out of caution (buy% >= 50, regime not '
                 'RISK_OFF) moves it up')
