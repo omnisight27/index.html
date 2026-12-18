@@ -6,7 +6,7 @@ Runs separately from the swing engine (nexintel.py).
 Strategy: hourly momentum + mean-reversion on top 50 coins by market cap.
 Horizon: 1-4 hours. Tighter stops than swing (0.8x hourly vol).
 """
-import hashlib, json, os, math, sys, tempfile, time, urllib.error, urllib.request, subprocess
+import json, os, math, sys, tempfile, time, urllib.error, urllib.request, subprocess
 from datetime import datetime, timezone
 
 try:
@@ -57,38 +57,6 @@ try:
     import fred_feed  # FRED macro track, Phase 1 (display only)
 except ImportError:
     fred_feed = None
-try:
-    import psych_feed  # Psychology/big-data track, Phase 1 (display only)
-except ImportError:
-    psych_feed = None
-try:
-    import grants_feed  # Grants.gov radar, platform layer (display only)
-except ImportError:
-    grants_feed = None
-try:
-    import positioning_feed  # Hyperliquid + FINRA legs (shadow only)
-except ImportError:
-    positioning_feed = None
-try:
-    import playbook as playbook_mod  # Crowd Cup playbook (Nic Dec 11)
-except ImportError:
-    playbook_mod = None
-try:
-    import mover_gate  # Mover BUY gate: fresh recheck + coil/trap (Dec 12)
-except ImportError:
-    mover_gate = None
-try:
-    import coil_gate  # Coil-first BUY gate (Dec 12 rebuild)
-except ImportError:
-    coil_gate = None
-try:
-    import signal_gate  # Signal confirmation gate (Dec 12 fix)
-except ImportError:
-    signal_gate = None
-try:
-    import coil_timing  # Coil timing fix: charge windows (Dec 12)
-except ImportError:
-    coil_timing = None
 
 # Trade Signal Gate v3.0 (Nic 2026-11-04): true-net return math + circuit
 # breaker. First-party modules in this directory — hard import on purpose:
@@ -355,77 +323,6 @@ def balance_score(closes, volumes=None, closes_7d=None):
     except (TypeError, ValueError, ZeroDivisionError):
         return None, {}
 
-# --- Coil Charge (Nic 2026-12-12, display-only) --------------------------
-# How LOADED a coil is, not just how quiet: compression duration
-# (consecutive trailing hours the balance read stayed coiled), range
-# tightness (24h range as % of price), and volume dry-up when hourly
-# volumes exist (the markets payload carries none, so volume reads
-# None and weights renormalize — never guessed). 0-100. Display-only:
-# never a buy gate, alert, or confidence input. Sealed into proof
-# entries and graded in the shadow ledger (days-to-break / fake-out)
-# before any influence is proposed — calibration rule applies.
-def coil_charge(closes_7d, volumes=None):
-    """Coil Charge dict or None (fail open, like balance_score)."""
-    spark = [x for x in (closes_7d or []) if x is not None]
-    if len(spark) < 48:
-        return None
-    try:
-        bs, parts = balance_score(spark[-24:], closes_7d=spark)
-        if bs is None:
-            return None
-        # Compression duration: walk trailing hourly windows back
-        # while the balance read stays at/above the coiled threshold.
-        duration_h = 0
-        for end in range(len(spark), 47, -1):
-            w_bs, _ = balance_score(
-                spark[end - 24:end],
-                closes_7d=spark[max(0, end - 168):end])
-            if w_bs is None or w_bs < COILED_THRESHOLD:
-                break
-            duration_h += 1
-            if duration_h >= 120:
-                break
-        last = spark[-1]
-        rng24_pct = ((max(spark[-24:]) - min(spark[-24:])) / last * 100
-                     if last else None)
-        tightness = _clamp01(1.0 - (rng24_pct or 0) / 10.0)
-        duration_score = _clamp01(duration_h / 72.0)
-        vols = [x for x in (volumes or []) if x is not None]
-        dryup = None
-        if len(vols) >= 48:
-            recent = sum(vols[-24:]) / 24
-            prior = sum(vols[-48:-24]) / 24
-            if prior > 0:
-                ratio = recent / prior
-                # Dry-up peaks near half volume: quieter than before
-                # but not dead (dead-market veto lives in balance).
-                dryup = _clamp01(1.0 - abs(ratio - 0.5))
-        if dryup is not None:
-            score = (0.40 * duration_score + 0.40 * tightness
-                     + 0.20 * dryup)
-        else:
-            score = 0.50 * duration_score + 0.50 * tightness
-        score = round(_clamp01(score) * 100)
-        label = ('fully loaded' if score >= 75 else
-                 'loading' if score >= 50 else 'early coil')
-        return {
-            'score': score,
-            'label': label,
-            'duration_h': duration_h,
-            'range_24h_pct': round(rng24_pct, 2)
-                if rng24_pct is not None else None,
-            'parts': {'duration': round(duration_score, 3),
-                      'tightness': round(tightness, 3),
-                      'volume_dryup': round(dryup, 3)
-                          if dryup is not None else None},
-            'line': (f"Coil charge {score}/100 ({label}) — coiled "
-                     f"~{duration_h}h, 24h range "
-                     f"{rng24_pct:.1f}% of price."),
-        }
-    except (TypeError, ValueError, ZeroDivisionError):
-        return None
-
-
 def round_price(p):
     """Adaptive price precision — mirrors nexintel.py's round_price():
     sub-cent coins keep enough decimals that entry/target/stop stay
@@ -671,20 +568,6 @@ STRETCH_VOL_MULT = 3.2   # runner sits one more vol-step past the base target
 # can actually trade at. One bulk call, no per-coin requests.
 COINBASE_STATS_URL = 'https://api.exchange.coinbase.com/products/stats'
 
-def _attach_playbook(plan, direction='LONG', spot=None):
-    """Attach the Crowd Cup playbook card to a plan (trap trigger,
-    invalidation, trail schedule, take-half, plain-English card).
-    Fail-open: a plan without a playbook still ships."""
-    if plan and playbook_mod is not None:
-        try:
-            pb = playbook_mod.build_playbook(plan, direction, spot=spot)
-            if pb:
-                plan['playbook'] = pb
-        except Exception:
-            pass
-    return plan
-
-
 def fetch_coinbase_prices(fetch_fn=None):
     """{SYMBOL: last-price} from the Coinbase Exchange public stats —
     the same source the ticker tape reads. Returns ({}, False) on any
@@ -838,7 +721,7 @@ def build_mover_plan(price, vol, chg_1h=None, chg_24h=None, rsi=None,
             blocks.append(f"adverse OI flow (OI {ox})")
         plan['stretch_suppressed'] = True
         plan['stretch_note'] = "; ".join(blocks)
-    return _attach_playbook(plan, 'LONG', spot=price)
+    return plan
 
 def build_accum_plan(price, vol, range_high=None, asset=None):
     """Trigger plan for a setting-up (accumulation) entry — the levels a
@@ -883,19 +766,14 @@ def build_accum_plan(price, vol, range_high=None, asset=None):
         # Net gate (binding): sub-2.8%-net or required-sell miss — the
         # trigger sits above spot, so this labels STOP_BUY when it passes.
         return None
-    # Trigger window 72h (Dec 12 timing fix): 316 of 366 expired
-    # setups never triggered inside the old 3h window.
-    exit_time = datetime.now(timezone.utc) + timedelta(hours=72)
+    exit_time = datetime.now(timezone.utc) + timedelta(hours=3)
     trigger_r, target_r, stop_r = _round_plan(trigger, target, stop)
-    return _attach_playbook({
+    return {
         'trigger_price': trigger_r,
         'entry': trigger_r,  # a fill happens at the trigger
         'take_profit': target_r,
         'stop_loss': stop_r,
         'exit_by': exit_time.strftime('%H:%M UTC'),
-        'exit_at': exit_time.isoformat(),
-        'horizon_h': 72,
-        'trigger_window_h': 72,
         'horizon': 'pre-move setup',
         'expected_return_pct': round(abs(target - trigger) / trigger * 100, 2),
         'max_loss_pct': round(abs(trigger - stop) / trigger * 100, 2),
@@ -906,9 +784,9 @@ def build_accum_plan(price, vol, range_high=None, asset=None):
         'expected_value_pct': round(0.55 * abs(target - trigger) / trigger * 100 - 0.45 * abs(trigger - stop) / trigger * 100, 2),
         'plan_basis': f'adaptive setup strength {_strength:.2f}' + (' — target floored at 10% minimum ($25 on $250)' if _floored else ''),
         'watch_for': _watch_for_text(asset, 'accum', trigger_r, target_r, stop_r),
-    }, 'LONG', spot=price)
+    }
 
-def build_coil_plan(price, vol, asset=None, charge_score=None):
+def build_coil_plan(price, vol, asset=None):
     """Immediate-entry plan for a coiled (pre-move) setup — the levels a
     buy needs BEFORE the move starts (Nic 2026-12-06: "notify me before
     it happens"). Entry is the CURRENT price — buy the squeeze now —
@@ -979,28 +857,19 @@ def build_coil_plan(price, vol, asset=None, charge_score=None):
     if gate is None:
         # Net gate (binding): sub-2.8%-net or required-sell miss.
         return None
-    # Window by coil charge (Dec 12 timing fix): loaded 24h,
-    # loading 72h, early 7d — the old 6h window expired coils
-    # before compression resolved. Provisional until the sealed
-    # 24h/72h/7d shadow variants pick a winner by proof.
-    horizon_h = (coil_timing.horizon_for_charge(charge_score)
-                 if coil_timing is not None else 72)
-    exit_time = datetime.now(timezone.utc) + timedelta(hours=horizon_h)
+    exit_time = datetime.now(timezone.utc) + timedelta(hours=6)
     entry_r, target_r, stop_r = _round_plan(entry, target, stop)
     _, runner_r, _ = _round_plan(entry, runner, stop)
     _wf = _watch_for_text(asset, 'coil', entry_r, target_r, stop_r)
     _wf += (f" Sell half at {_fmt_price(target_r)}, let the rest run to "
             f"{_fmt_price(runner_r)} — the stop trails up behind it, so a dip "
             f"doesn't catch it on the way up.")
-    return _attach_playbook({
+    return {
         'trigger_price': entry_r,  # entry IS the trigger — price is already there
         'entry': entry_r,
         'take_profit': target_r,
         'stop_loss': stop_r,
         'exit_by': exit_time.strftime('%H:%M UTC'),
-        'exit_at': exit_time.isoformat(),
-        'horizon_h': horizon_h,
-        'trigger_window_h': horizon_h,
         'horizon': 'pre-move coil',
         'expected_return_pct': round(abs(target - entry) / entry * 100, 2),
         'max_loss_pct': round(abs(entry - stop) / entry * 100, 2),
@@ -1017,7 +886,7 @@ def build_coil_plan(price, vol, asset=None, charge_score=None):
         'runner_return_pct': round(abs(runner - entry) / entry * 100, 2),
         'trail_gap_pct': round(vol * 2.0, 2),
         'take_profit_pct': 50,
-    }, 'LONG', spot=price)
+    }
 
 # Stock 7-day swing plan levels (Nic 2026-12-07) and commodity 7-day
 # swing plan levels (Nic 2026-12-08): the thesis levels are
@@ -1148,7 +1017,7 @@ def _plan_from_thesis(sig, asset_type, floor_pct=None, horizon='7-day swing',
     }
     if rescaled:
         plan['daily_vol_pct'] = round(dvol, 2)
-    return _attach_playbook(plan, direction, spot=entry)
+    return plan
 
 def _sig(v):
     """Round to 6 significant digits — keeps accum_history payloads lean."""
@@ -1300,54 +1169,9 @@ PAPER_USD = 1000
 
 def _iso_parse(s):
     try:
-        return datetime.fromisoformat(str(s).replace('Z', '+00:00'))
+        return datetime.fromisoformat(s)
     except Exception:
         return None
-
-# --- Freshness guard (Queen B, 2026-12-12) -------------------------------
-# Overwrite bug: a fresh local run got replaced by older pulled data
-# because freshness was judged by `generated` (publish time, stamped at
-# the END of a run) instead of `data_pulled_at` (when the market data
-# was actually fetched, near the START). A slow/queued run that pulled
-# data hours ago publishes with a brand-new `generated` and silently
-# regresses data/intraday.json. Rule: compare data-pulled time, keep
-# the newest, never regress the file to an older generation.
-def feed_pulled_at(feed):
-    """When a feed's data was actually pulled: data_pulled_at first,
-    generated/published_at only as legacy fallback. None if unknown."""
-    if not isinstance(feed, dict):
-        return None
-    for key in ('data_pulled_at', 'generated', 'published_at'):
-        ts = _iso_parse(feed.get(key) or '')
-        if ts is not None:
-            return ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
-    return None
-
-def would_regress(new_feed, existing_feed):
-    """True when writing new_feed would replace fresher existing data
-    with an older pull. Unknown timestamps never block a write."""
-    new_ts, old_ts = feed_pulled_at(new_feed), feed_pulled_at(existing_feed)
-    return bool(new_ts and old_ts and new_ts < old_ts)
-
-def write_intraday_feed(out, path):
-    """Write data/intraday.json unless the file on disk already holds
-    a newer data pull. Returns True when written, False when the
-    freshness guard kept the existing (fresher) file."""
-    try:
-        with open(path) as f:
-            existing = json.load(f)
-    except Exception:
-        existing = None
-    if would_regress(out, existing):
-        print(f"  Freshness guard: keeping existing intraday.json "
-              f"(pulled {existing.get('data_pulled_at') or existing.get('generated')}) "
-              f"over this run's older pull ({out.get('data_pulled_at')}) — "
-              f"not regressing the feed.")
-        return False
-    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
-    with open(path, 'w') as f:
-        json.dump(out, f, indent=2)
-    return True
 
 # --- Scenario cells -------------------------------------------------------
 # Every Proof Book record is tagged into a scenario cell:
@@ -1399,212 +1223,6 @@ def proof_cell_key(e):
             e.get('direction') or 'LONG',
             e.get('band') or 'na',
             e.get('regime') or 'unknown')
-
-# --- Calibration report (Nic 2026-12-12) ---------------------------------
-# 60% calls must hit ~60%. Buckets by STATED confidence vs ACTUAL
-# win rate (wins / decisive; expired shown separately, never in the
-# denominator). New entries store exact confidence; older entries
-# only kept the band, so 60s/70s fold into their buckets and legacy
-# 80+ stays its own unsplit row — never split after the fact.
-# Cumulative (rolled-off) counters fold in by band the same way.
-# A bucket under CALIB_MIN_DECISIVE decisive calls reads too_few:
-# sample, not record. Display-only; raising the buy bar toward 90%
-# is Nic's call once calibration earns it.
-CALIB_BUCKETS = (('60-69', 60, 70, 65), ('70-79', 70, 80, 75),
-                 ('80-89', 80, 90, 85), ('90+', 90, 101, 95))
-CALIB_MIN_DECISIVE = 30
-_CALIB_BAND_BUCKET = {'60s': '60-69', '70s': '70-79',
-                      '80+': '80+ (legacy, unsplit)'}
-
-def proof_calibration(record, cumulative=None):
-    """{'buckets': [...], 'line': plain-English, ...} — pure."""
-    rows = {}
-    def bucket(label, stated):
-        return rows.setdefault(label, {
-            'bucket': label, 'stated_mid_pct': stated, 'graded': 0,
-            'wins': 0, 'losses': 0, 'expired': 0, 'open': 0})
-    for label, _lo, _hi, mid in CALIB_BUCKETS:
-        bucket(label, mid)
-    bucket('80+ (legacy, unsplit)', 85)
-    def add(label, status, n=1):
-        if label not in rows:
-            return
-        r = rows[label]
-        if status == 'open':
-            r['open'] += n
-        elif status in ('won', 'lost', 'expired'):
-            r['graded'] += n
-            r[{'won': 'wins', 'lost': 'losses',
-               'expired': 'expired'}[status]] += n
-    for e in record or []:
-        conf = e.get('confidence')
-        if isinstance(conf, (int, float)) and conf >= 60:
-            for label, lo, hi, _mid in CALIB_BUCKETS:
-                if lo <= conf < hi:
-                    add(label, e.get('status'))
-                    break
-        else:
-            add(_CALIB_BAND_BUCKET.get(e.get('band') or ''),
-                e.get('status'))
-    for key, c in (cumulative or {}).items():
-        parts = str(key).split('|')
-        if len(parts) != 4:
-            continue
-        label = _CALIB_BAND_BUCKET.get(parts[2])
-        if not label:
-            continue
-        add(label, 'won', c.get('wins', 0))
-        add(label, 'lost', c.get('losses', 0))
-        add(label, 'expired', c.get('expired', 0))
-    out = []
-    for r in rows.values():
-        decisive = r['wins'] + r['losses']
-        actual = (round(r['wins'] / decisive * 100, 1)
-                  if decisive else None)
-        r = dict(r)
-        r['decisive'] = decisive
-        r['actual_win_rate'] = actual
-        r['gap_pts'] = (round(actual - r['stated_mid_pct'], 1)
-                        if actual is not None else None)
-        r['too_few'] = decisive < CALIB_MIN_DECISIVE
-        out.append(r)
-    proven = [r for r in out if not r['too_few']]
-    if proven:
-        worst = max(proven, key=lambda r: abs(r['gap_pts']))
-        line = (f"Calibration: {worst['bucket']} calls stated "
-                f"~{worst['stated_mid_pct']}% and hit "
-                f"{worst['actual_win_rate']}% over "
-                f"{worst['decisive']} decisive calls "
-                f"({worst['gap_pts']:+.1f} pts).")
-    else:
-        total = sum(r['decisive'] for r in out)
-        line = (f"Calibration: too few decisive calls yet "
-                f"({total} across buckets; need "
-                f"{CALIB_MIN_DECISIVE} in a bucket) — sample, "
-                f"not record.")
-    return {'buckets': out, 'line': line,
-            'min_decisive': CALIB_MIN_DECISIVE}
-
-
-# --- Tamper-evident seal (Nic 2026-12-12) ---------------------------------
-# Every new call is sealed at creation, BEFORE its outcome is known:
-# a SHA-256 hash of the call's canonical fields (id, kind, symbol,
-# direction, entry, target, stop, timestamp) is stored on the entry
-# together with a snapshot of those fields and the seal timestamp.
-# Anyone can recompute the hash from the snapshot (proof-book.js does
-# it in the browser; proof_verify_entry does it here) — if a single
-# digit of the original call were edited after the fact, the hash
-# would not match. The snapshot matters because grading legitimately
-# trails stop_loss / take_profit / exit_by on live entries: the seal
-# preserves the call AS MADE, and verify checks the snapshot, not the
-# possibly-trailed live fields.
-#
-# Entries that predate the seal are backfilled once with legacy=True
-# and the backfill timestamp. A legacy seal proves the entry has not
-# changed SINCE the backfill — it does not claim the call was sealed
-# before its outcome, and the page labels it that way.
-#
-# Canonical form (must match proof-book.js exactly):
-#   proof-v1|<id>|<kind>|<asset>|<direction>|<entry>|<tp>|<sl>|<ts_open>
-# Prices are scaled to integers (floor(v * 1e12 + 0.5)) so Python and
-# JavaScript produce byte-identical strings — float repr differs
-# between the languages, integer arithmetic on the same IEEE doubles
-# does not.
-PROOF_SEAL_VERSION = 1
-
-def _proof_seal_scaled(v):
-    return str(int(math.floor(float(v) * 1e12 + 0.5)))
-
-def proof_seal_canonical(fields):
-    """Canonical string for a seal-fields snapshot dict."""
-    return '|'.join([
-        f"proof-v{PROOF_SEAL_VERSION}",
-        str(fields.get('id') or ''),
-        str(fields.get('kind') or ''),
-        str(fields.get('asset') or ''),
-        str(fields.get('direction') or ''),
-        _proof_seal_scaled(fields.get('entry')),
-        _proof_seal_scaled(fields.get('take_profit')),
-        _proof_seal_scaled(fields.get('stop_loss')),
-        str(fields.get('ts_open') or ''),
-    ] + ([f"conf={_proof_seal_scaled(fields['confidence'])}"]
-         if fields.get('confidence') is not None else [])
-      + ([f"charge={_proof_seal_scaled(fields['coil_charge'])}"]
-         if fields.get('coil_charge') is not None else []))
-
-def proof_seal_fields(entry):
-    """Snapshot of the sealed fields from a ledger entry."""
-    return {
-        'id': entry.get('id'),
-        'kind': entry.get('kind'),
-        'asset': entry.get('asset'),
-        'direction': entry.get('direction'),
-        'entry': entry.get('entry'),
-        'take_profit': entry.get('take_profit'),
-        'stop_loss': entry.get('stop_loss'),
-        'ts_open': entry.get('ts_open'),
-        'confidence': entry.get('confidence'),
-        'coil_charge': (entry.get('coil_charge') or {}).get('score')
-            if isinstance(entry.get('coil_charge'), dict)
-            else entry.get('coil_charge'),
-    }
-
-def proof_seal_entry(entry, now, legacy=False):
-    """Seal one entry in place. Returns True if a seal was added.
-    Never re-seals: an existing seal is the record, even a legacy one."""
-    if not isinstance(entry, dict) or entry.get('seal'):
-        return False
-    fields = proof_seal_fields(entry)
-    try:
-        digest = hashlib.sha256(
-            proof_seal_canonical(fields).encode('utf-8')).hexdigest()
-    except (TypeError, ValueError):
-        return False
-    entry['seal'] = {
-        'v': PROOF_SEAL_VERSION,
-        'algo': 'sha256',
-        'hash': digest,
-        'sealed_at': now.isoformat(),
-        'legacy': bool(legacy),
-        'fields': fields,
-    }
-    return True
-
-def proof_verify_entry(entry):
-    """'verified' | 'legacy_verified' | 'mismatch' | 'unsealed'.
-    Recomputes the hash from the sealed snapshot. A mismatch means
-    the snapshot (or the stored hash) was altered after sealing."""
-    seal = (entry or {}).get('seal') if isinstance(entry, dict) else None
-    if not seal or not seal.get('hash') or not seal.get('fields'):
-        return 'unsealed'
-    try:
-        digest = hashlib.sha256(
-            proof_seal_canonical(seal['fields']).encode('utf-8')).hexdigest()
-    except (TypeError, ValueError):
-        return 'mismatch'
-    if digest != seal['hash']:
-        return 'mismatch'
-    return 'legacy_verified' if seal.get('legacy') else 'verified'
-
-def proof_seal_legacy(records, now):
-    """Backfill seals onto pre-seal entries across ledgers. `records`
-    is an iterable of ledger lists. Returns how many were sealed."""
-    n = 0
-    for record in records:
-        for e in record or []:
-            if proof_seal_entry(e, now, legacy=True):
-                n += 1
-    return n
-
-def proof_seal_summary(records):
-    """Counts by verify status across ledgers, for the payload."""
-    summary = {'verified': 0, 'legacy_verified': 0,
-               'mismatch': 0, 'unsealed': 0}
-    for record in records:
-        for e in record or []:
-            summary[proof_verify_entry(e)] += 1
-    summary['total'] = sum(summary.values())
-    return summary
 
 def _proof_candidate(kind, asset, name, direction, plan, now, horizon_h,
                      tags=None, gate_src=None, extra=None):
@@ -1692,10 +1310,6 @@ def _proof_candidate(kind, asset, name, direction, plan, now, horizon_h,
         entry_out['triggered'] = False
         entry_out['never_triggered'] = False
     src = gate_src or {}
-    if src.get('confidence') is not None:
-        entry_out['confidence'] = src['confidence']
-    if (extra or {}).get('coil_charge'):
-        entry_out['coil_charge'] = extra['coil_charge']
     entry_out['gate'] = proof_gate(
         kind, entry_out['direction'], entry, tp, sl,
         entry_out['regime'],
@@ -1705,10 +1319,6 @@ def _proof_candidate(kind, asset, name, direction, plan, now, horizon_h,
         volume_24h_usd=src.get('volume_24h_usd'),
         market_cap=src.get('market_cap'),
         data_age_min=src.get('data_age_min'))
-    # Tamper-evident seal: hash the call as made, before any outcome
-    # exists (see proof_seal_entry). Every ledger flows through here,
-    # so every new call in every ledger is sealed at creation.
-    proof_seal_entry(entry_out, now, legacy=False)
     return entry_out
 
 def proof_record_new(record, candidates, now):
@@ -3086,474 +2696,6 @@ def proof_roll_cmi_cumulative(cumulative, dropped):
     return out
 
 
-# --- Psychology track, Phase 1 (shadow grading, Nic 2026-12-12) ---
-# kind='psych_scare': when the Scare Score confirms >= 3 of the 4
-# stages (fear headline -> panic -> accumulation -> relief), one
-# LONG BTC candidate per horizon (24h + 7d) joins its own ledger
-# (proof.psych_record, cap 2000 — same shape as the CMI ledger, so
-# the 100-entry main ledger is never flooded). Fixed levels match
-# the pattern/cycle/CMI tracks (+4.2% / -2.1%, +$28 / -$35 on
-# $1,000 paper; EXPIRED grades at the horizon close). Display-only:
-# no gate, no alert, no confidence input. Calibration rule applies:
-# scare calls must hit at their stated rate over >= 30 graded calls
-# before any gate influence is even proposed to Nic.
-PSYCH_KINDS = ('psych_scare', 'hl_coil', 'finra_squeeze', 'coil_charge',
-               'playbook_trap', 'raw_chase', 'mover_fakeout',
-               'mover_shadow', 'mover_retest', 'mover_chase',
-               'signal_confirmed', 'signal_raw', 'coil_timing')
-PSYCH_HORIZONS_H = (24, 168)    # labels '24h' and '7d'
-PSYCH_RECORD_CAP = 2000         # separate psych ledger cap
-PSYCH_MIN_SCORE = 3             # stages confirmed to record a call
-
-
-def _proof_grade_psych(e, charts_by_sym, now, opened, cur):
-    """Grade one psych_scare entry (24h/7d fixed levels, 8-day hard
-    cap like cmi_regime). Returns (status, result_pct) or
-    (None, None). Never raises."""
-    return _fixed_level_grade(e, charts_by_sym, now, opened, cur, 8,
-                              'psych_expired')
-
-
-def proof_psych_candidates(snapshot, mkt_by_sym, name_by_sym, now,
-                           regime_tag):
-    """Ledger candidates for one run's Scare Score. Below
-    PSYCH_MIN_SCORE stages: no call — the pattern is not confirmed
-    and the book does not grade maybes. LONG BTC only in v1 (the
-    accumulation leg is BTC ETF dollars; ETH joins when a keyless
-    ETH flow source exists). One row per horizon; the band carries
-    the score ('scare3'/'scare4') so the scoreboard can tell a
-    3-stage call from a 4-stage one."""
-    cands = []
-    score = (snapshot or {}).get('scare_score') or 0
-    if score < PSYCH_MIN_SCORE:
-        return cands
-    mkt = (mkt_by_sym or {}).get('BTC') or {}
-    try:
-        entry = float(mkt.get('price') or 0)
-    except (TypeError, ValueError):
-        entry = 0
-    if not entry or entry <= 0:
-        return cands
-    for horizon_h in PSYCH_HORIZONS_H:
-        label = '24h' if horizon_h == 24 else '7d'
-        cand = _proof_candidate(
-            'psych_scare', 'BTC',
-            (name_by_sym or {}).get('BTC') or 'BTC',
-            'LONG', _proof_pattern_plan(entry, 'LONG'),
-            now, horizon_h,
-            tags={'band': f'scare{score}', 'regime': regime_tag},
-            gate_src={},
-            extra={'horizon': label, 'cell': f'scare{score}:LONG',
-                   'scare_score': score,
-                   'stages': (snapshot or {}).get('stages')})
-        if cand:
-            cands.append(cand)
-    return cands
-
-
-def proof_positioning_candidates(coils, hl_map, stock_items,
-                                 finra_rows, name_by_sym, now,
-                                 regime_tag):
-    """Shadow candidates from the positioning legs (display-only,
-    sealed at creation, graded in the psych ledger's own cells —
-    never a BUY input). HL: a coil whose perp funding is extreme
-    grades LONG (shorts crowded) or SHORT (longs crowded), 24h+7d.
-    FINRA: a scanned stock whose short-VOLUME ratio says squeeze
-    fuel grades LONG, 24h+7d (volume is not interest — the band
-    name says fuel, not position)."""
-    cands = []
-    if positioning_feed is None:
-        return cands
-    for co in coils or []:
-        sym = (co.get('asset') or '').upper()
-        row = (hl_map or {}).get(sym)
-        direction, band = positioning_feed.hl_shadow_signal(row)
-        if not direction:
-            continue
-        try:
-            entry = float(co.get('price') or 0)
-        except (TypeError, ValueError):
-            entry = 0
-        if not entry or entry <= 0:
-            continue
-        for horizon_h in PSYCH_HORIZONS_H:
-            label = '24h' if horizon_h == 24 else '7d'
-            cand = _proof_candidate(
-                'hl_coil', sym,
-                (name_by_sym or {}).get(sym) or co.get('name') or sym,
-                direction, _proof_pattern_plan(entry, direction),
-                now, horizon_h,
-                tags={'band': band, 'regime': regime_tag},
-                gate_src={},
-                extra={'horizon': label,
-                       'cell': f'{band}:{direction}',
-                       'hl': row,
-                       'balance_score': co.get('balance_score')})
-            if cand:
-                cands.append(cand)
-    for it in stock_items or []:
-        sym = (it.get('asset') or '').upper()
-        row = (finra_rows or {}).get(sym)
-        direction, band = positioning_feed.finra_shadow_signal(row)
-        if not direction:
-            continue
-        entry = ((it.get('thesis') or {}).get('entry')
-                 or it.get('price'))
-        try:
-            entry = float(entry or 0)
-        except (TypeError, ValueError):
-            entry = 0
-        if not entry or entry <= 0:
-            continue
-        for horizon_h in PSYCH_HORIZONS_H:
-            label = '24h' if horizon_h == 24 else '7d'
-            cand = _proof_candidate(
-                'finra_squeeze', sym, it.get('name') or sym,
-                direction, _proof_pattern_plan(entry, direction),
-                now, horizon_h,
-                tags={'band': band, 'regime': 'unknown'},
-                gate_src={},
-                extra={'horizon': label,
-                       'cell': f'{band}:{direction}',
-                       'finra': row})
-            if cand:
-                cands.append(cand)
-    return cands
-
-
-def proof_coil_charge_candidates(coils, name_by_sym, now, regime_tag):
-    """Shadow candidates grading Coil Charge itself (display-only,
-    sealed, psych ledger): each coil LONG at fixed levels, 24h+7d,
-    band by charge tier. Grading answers days-to-break (won) vs
-    fake-out (lost) vs still coiled (expired flag) per tier — the
-    honest lane: coils predict timing, not size. Never a BUY input
-    until >= 30 graded per tier prove calibration."""
-    cands = []
-    for co in coils or []:
-        charge = co.get('coil_charge') or {}
-        score = charge.get('score')
-        if score is None:
-            continue
-        try:
-            entry = float(co.get('price') or 0)
-        except (TypeError, ValueError):
-            entry = 0
-        if not entry or entry <= 0:
-            continue
-        tier = ('charge75+' if score >= 75 else
-                'charge50-74' if score >= 50 else 'charge<50')
-        sym = (co.get('asset') or '').upper()
-        for horizon_h in PSYCH_HORIZONS_H:
-            label = '24h' if horizon_h == 24 else '7d'
-            cand = _proof_candidate(
-                'coil_charge', sym,
-                (name_by_sym or {}).get(sym) or co.get('name') or sym,
-                'LONG', _proof_pattern_plan(entry, 'LONG'),
-                now, horizon_h,
-                tags={'band': tier, 'regime': regime_tag},
-                gate_src={'tradable': co.get('tradable')},
-                extra={'horizon': label, 'cell': f'{tier}:LONG',
-                       'coil_charge': charge,
-                       'balance_score': co.get('balance_score')})
-            if cand:
-                cands.append(cand)
-    return cands
-
-
-def proof_coil_timing_candidates(coils, name_by_sym, now, regime_tag):
-    """Paired sealed horizon variants (Dec 12 timing fix): same
-    coil, same fixed +4.2/-2.1 levels, 24h vs 72h vs 7d rows in
-    the psych ledger. Days-to-break stamps at grading. Best
-    horizon picked by proof (>=30 decisive + positive paper),
-    never by opinion. Shadow only — never a BUY input."""
-    cands = []
-    if coil_timing is None:
-        return cands
-    for co in coils or []:
-        charge = co.get('coil_charge') or {}
-        try:
-            entry = float(co.get('price') or 0)
-        except (TypeError, ValueError):
-            entry = 0
-        if not entry or entry <= 0:
-            continue
-        tier = coil_timing.charge_tier(charge.get('score'))
-        sym = (co.get('asset') or '').upper()
-        for horizon_h in coil_timing.VARIANTS_H:
-            label = coil_timing.VARIANT_LABELS[horizon_h]
-            cand = _proof_candidate(
-                'coil_timing', sym,
-                (name_by_sym or {}).get(sym) or co.get('name') or sym,
-                'LONG', _proof_pattern_plan(entry, 'LONG'),
-                now, horizon_h,
-                tags={'band': tier, 'regime': regime_tag},
-                gate_src={'tradable': co.get('tradable')},
-                extra={'horizon': label, 'cell': f'{tier}:LONG',
-                       'coil_charge': charge,
-                       'balance_score': co.get('balance_score')})
-            if cand:
-                cands.append(cand)
-    return cands
-
-
-def proof_playbook_candidates(items, name_by_sym, now, regime_tag):
-    """Shadow-grade the Crowd Cup playbook vs raw chasing (sealed,
-    psych ledger, display-only, never a BUY input). Paired rows per
-    setup: 'playbook_trap' enters at the trap trigger (coil edge,
-    wait for price) with the plan's own levels; 'raw_chase' enters
-    at spot now (middle of the range) with the same % target/stop.
-    Same asset, same run, same horizon (24h) — the only difference
-    is trap discipline vs chasing. Fixed-level grading applies;
-    >= 30 graded pairs before any gate influence is proposed."""
-    cands = []
-    for it in items or []:
-        plan = (it or {}).get('plan') or {}
-        pb = plan.get('playbook') or {}
-        sym = ((it or {}).get('asset') or '').upper()
-        try:
-            spot = float(it.get('price') or 0)
-            trap = float(pb.get('trap_trigger') or plan.get('entry') or 0)
-            tp = float(plan.get('take_profit') or 0)
-            sl = float(plan.get('stop_loss') or 0)
-        except (TypeError, ValueError):
-            continue
-        if not (sym and spot > 0 and trap > 0 and tp > trap > sl > 0):
-            continue
-        # Only grade where trap vs spot actually differ (>0.3%):
-        # identical entries teach nothing.
-        if abs(trap - spot) / spot < 0.003:
-            continue
-        tp_pct = (tp - trap) / trap
-        sl_pct = (trap - sl) / trap
-        rows = (
-            ('playbook_trap', trap, tp, sl, 'trap'),
-            ('raw_chase', spot, spot * (1 + tp_pct),
-             spot * (1 - sl_pct), 'chase'),
-        )
-        for kind, entry, r_tp, r_sl, band in rows:
-            cand = _proof_candidate(
-                kind, sym,
-                (name_by_sym or {}).get(sym) or it.get('name') or sym,
-                'LONG',
-                {'entry': entry, 'take_profit': r_tp,
-                 'stop_loss': r_sl,
-                 'runner_target': pb.get('runner_target'),
-                 'trail_gap_pct': pb.get('trail_gap_pct'),
-                 'take_profit_pct': 50},
-                now, 24,
-                tags={'band': band, 'regime': regime_tag},
-                gate_src={'tradable': it.get('tradable')},
-                extra={'horizon': '24h', 'cell': f'{band}:LONG',
-                       'playbook': pb if kind == 'playbook_trap'
-                       else None,
-                       'spot_at_call': spot})
-            if cand:
-                cands.append(cand)
-    return cands
-
-
-def proof_mover_gate_candidates(movers, name_by_sym, now, regime_tag):
-    """Sealed shadow for movers (Dec 12 fix-movers): movers NEVER
-    alert BUY directly. Paired grading per mover in universe
-    (plan+tradable+24h>=15, pullback 1h may be down):
-      'mover_chase'  — enter at live/plan levels now (the old way,
-                       29% wins); graded 24h on plan levels.
-      'mover_retest' — ONLY when pullback retest holds coil
-                       edge/support + fresh price + playbook trap
-                       levels (mover_gate.retest_verdict); graded
-                       24h on trap levels.
-      'mover_fakeout'— fresh recheck failed / support broken; graded
-                       lost at live drift (PONS case), no chase row.
-    Same asset/run/horizon pairs teach retest vs chase honestly.
-    Display/shadow only, never a BUY input; promotion needs 30+
-    decisive retests beating chase + Nic approval."""
-    cands = []
-    for m in movers or []:
-        gate = (m or {}).get('mover_gate') or {}
-        if not (gate.get('in_universe') or gate.get('would_be_buy')):
-            continue
-        if gate.get('alert'):
-            continue  # movers never alert; guard against regressions
-        plan = m.get('plan') or {}
-        sym = (m.get('asset') or '').upper()
-        name = (name_by_sym or {}).get(sym) or m.get('name') or sym
-        gate_src = {'tradable': m.get('tradable'),
-                    'chg_1h': m.get('chg_1h'), 'chg_24h': m.get('chg_24h')}
-        if gate.get('fake_out'):
-            cand = _proof_candidate(
-                'mover_fakeout', sym, name, 'LONG', plan, now, 24,
-                tags={'band': 'fakeout', 'regime': regime_tag},
-                gate_src=gate_src,
-                extra={'horizon': '24h', 'cell': 'fakeout:LONG',
-                       'mover_gate': gate,
-                       'live_price': gate.get('live_price')})
-            if not cand:
-                continue
-            live, entry = gate.get('live_price'), cand['entry']
-            result = round((live - entry) / entry * 100, 2) if live else \
-                -cand['max_loss_pct']
-            cand.update(status='lost', result_pct=result,
-                        paper_pnl=round(result * PAPER_USD / 100, 2),
-                        ts_closed=now.isoformat(), last_price=live or entry,
-                        fake_out=True)
-            cands.append(cand)
-            continue
-        chase = _proof_candidate(
-            'mover_chase', sym, name, 'LONG', plan, now, 24,
-            tags={'band': 'chase', 'regime': regime_tag},
-            gate_src=gate_src,
-            extra={'horizon': '24h', 'cell': 'chase:LONG',
-                   'mover_gate': gate,
-                   'live_price': gate.get('live_price')})
-        if chase:
-            cands.append(chase)
-        if gate.get('retest_candidate') and gate.get('retest_plan'):
-            retest = _proof_candidate(
-                'mover_retest', sym, name, 'LONG',
-                gate['retest_plan'], now, 24,
-                tags={'band': 'retest', 'regime': regime_tag},
-                gate_src=gate_src,
-                extra={'horizon': '24h', 'cell': 'retest:LONG',
-                       'mover_gate': gate,
-                       'live_price': gate.get('live_price'),
-                       'support': gate.get('support')})
-            if retest:
-                cands.append(retest)
-    return cands
-
-def proof_signal_gate_candidates(signals, psych_snapshot, hl_map,
-                                 calibration, name_by_sym, now,
-                                 regime_tag):
-    """Sealed shadow grading confirmed vs raw signals (Dec 12 fix):
-    every top signal grades as 'signal_raw'; the coil +
-    psychology/positioning-confirmed subset ALSO grades as
-    'signal_confirmed' (same thesis levels, +2h horizon). A signal
-    only COUNTS when calibration bucket actual >= 60% over >= 30
-    decisive (signal_gate) — until then counts=False on every row.
-    Stamps each signal's signal_gate verdict in place. Shadow only,
-    never a BUY input, never an alert."""
-    cands = []
-    if signal_gate is None:
-        return cands
-    for s in signals or []:
-        sym = ((s or {}).get('asset') or '').upper()
-        if not sym:
-            continue
-        pos_dir = pos_band = None
-        if positioning_feed is not None:
-            pos_dir, pos_band = positioning_feed.hl_shadow_signal(
-                (hl_map or {}).get(sym))
-        verdict = signal_gate.evaluate(
-            s, psych=psych_snapshot, pos_direction=pos_dir,
-            pos_band=pos_band, calibration=calibration)
-        s['signal_gate'] = verdict
-        kinds = [('signal_raw', 'raw')]
-        if verdict['confirmed']:
-            kinds.append(('signal_confirmed', 'confirmed'))
-        for kind, band in kinds:
-            cand = _proof_candidate(
-                kind, sym, (name_by_sym or {}).get(sym) or s.get('name'),
-                s.get('direction'), s.get('thesis'), now, 2,
-                tags={'band': band, 'regime': regime_tag},
-                gate_src={'confidence': s.get('confidence'),
-                          'tradable': s.get('tradable'),
-                          'news_flag': s.get('news_flag')},
-                extra={'horizon': '2h',
-                       'cell': f"{band}:{s.get('direction') or 'LONG'}",
-                       'signal_gate': verdict,
-                       'counts': verdict['counts'],
-                       'balance_score': s.get('balance_score'),
-                       'coiled': s.get('coiled')})
-            if cand:
-                cands.append(cand)
-    return cands
-
-
-def psych_cell_key(e):
-    """(kind, band, direction, horizon) for a psych ledger entry."""
-    return (e.get('kind') or '?', e.get('band') or 'na',
-            e.get('direction') or 'LONG', e.get('horizon') or '?')
-
-
-def psych_scoreboard(record, cumulative=None):
-    """Per-cell psych scoreboard (same reporting shape as the CMI
-    scoreboard, minus CMI exits): graded, wins, losses, expired,
-    win rate, Wilson 95% lower bound, expectancy $ per $1,000
-    paper. Reported — never gated. The >= 30 graded calibration
-    bar is shown as a fact (meets_calibration_n30)."""
-    cells = {}
-
-    def bucket(key):
-        return cells.setdefault(key, {'graded': 0, 'wins': 0,
-                                      'losses': 0, 'expired': 0,
-                                      'paper_pnl_total': 0.0})
-    for e in record or []:
-        if e.get('kind') not in PSYCH_KINDS:
-            continue
-        if e.get('status') not in ('won', 'lost', 'expired'):
-            continue
-        b = bucket(psych_cell_key(e))
-        b['graded'] += 1
-        if e.get('status') == 'won':
-            b['wins'] += 1
-        elif e.get('status') == 'lost':
-            b['losses'] += 1
-        if e.get('psych_expired'):
-            b['expired'] += 1
-        b['paper_pnl_total'] += e.get('paper_pnl') or 0
-    for key_str, c in (cumulative or {}).items():
-        parts = key_str.split('|')
-        if len(parts) != 4:
-            continue
-        b = bucket(tuple(parts))
-        for f in ('graded', 'wins', 'losses', 'expired'):
-            b[f] += c.get(f, 0)
-        b['paper_pnl_total'] += c.get('paper_pnl_total', 0)
-    rows = []
-    for (kind, band, direction, horizon), b in sorted(cells.items()):
-        wl = b['wins'] + b['losses']
-        lo = wilson_lower(b['wins'], wl)
-        rows.append({
-            'kind': kind, 'band': band, 'direction': direction,
-            'horizon': horizon,
-            'graded': b['graded'], 'wins': b['wins'],
-            'losses': b['losses'], 'expired': b['expired'],
-            'win_rate': round(b['wins'] / wl * 100, 1) if wl else None,
-            'wilson_lower_95': (round(lo * 100, 1)
-                                if lo is not None else None),
-            'expectancy_per_1000': (
-                round(b['paper_pnl_total'] / b['graded'], 2)
-                if b['graded'] else None),
-            'paper_pnl_total': round(b['paper_pnl_total'], 2),
-            'meets_calibration_n30': b['graded'] >= 30,
-        })
-    return rows
-
-
-def proof_roll_psych_cumulative(cumulative, dropped):
-    """Fold closed psych entries rolling off the capped ledger into
-    persistent per-cell counters (same shape as
-    proof_roll_cmi_cumulative). Open entries are never rolled."""
-    out = {k: dict(v) for k, v in (cumulative or {}).items()}
-    for e in dropped:
-        if e.get('kind') not in PSYCH_KINDS:
-            continue
-        st = e.get('status')
-        if st not in ('won', 'lost', 'expired'):
-            continue
-        key = '|'.join(psych_cell_key(e))
-        c = out.setdefault(key, {'graded': 0, 'wins': 0, 'losses': 0,
-                                 'expired': 0, 'paper_pnl_total': 0.0})
-        c['graded'] += 1
-        c['wins' if st == 'won' else 'losses' if st == 'lost'
-          else 'expired'] += 1
-        if e.get('psych_expired'):
-            c['expired'] += 1
-        c['paper_pnl_total'] = round(c['paper_pnl_total'] +
-                                     (e.get('paper_pnl') or 0), 2)
-    return out
-
-
 def proof_grade(record, mkt_by_sym, charts_by_sym, now,
                 cmi_by_sym=None):
     """Grade every open ledger entry against fresh market data.
@@ -3616,52 +2758,6 @@ def proof_grade(record, mkt_by_sym, charts_by_sym, now,
                 e['status'] = m_status
                 e['result_pct'] = round(m_result, 2)
                 e['paper_pnl'] = round(m_result * PAPER_USD / 100, 2)
-                e['ts_closed'] = now.isoformat()
-            continue
-        if e.get('kind') in ('mover_retest', 'mover_chase') \
-                and mover_gate is not None:
-            # Retest vs chase grade on their OWN levels (trap vs
-            # plan), first touch — not fixed psych levels.
-            from datetime import timedelta as _td
-            _pts = [pr for ts, pr in (charts_by_sym.get(sym) or [])
-                    if opened and ts >= opened.timestamp() * 1000]
-            if cur:
-                _pts.append(cur)
-            _exit = _iso_parse(e.get('exit_by') or '')
-            _over = bool(_exit and now > _exit + _td(hours=2))
-            m_status, m_result = mover_gate.grade_levels(
-                e.get('entry'), e.get('take_profit'),
-                e.get('stop_loss'), _pts, window_over=_over)
-            if m_status:
-                e['status'] = m_status
-                e['result_pct'] = round(m_result, 2)
-                e['paper_pnl'] = round(m_result * PAPER_USD / 100, 2)
-                e['ts_closed'] = now.isoformat()
-                if m_status == 'expired':
-                    e['psych_expired'] = True
-            continue
-        if e.get('kind') in PSYCH_KINDS:
-            # Psych entries grade on the fixed levels, not the plain
-            # since-entry path — see _proof_grade_psych.
-            y_status, y_result = _proof_grade_psych(
-                e, charts_by_sym, now, opened, cur)
-            if y_status and e.get('kind') in ('coil_charge',
-                                              'coil_timing') \
-                    and coil_gate is not None:
-                _pts = [(ts, pr) for ts, pr in
-                        (charts_by_sym.get(sym) or [])
-                        if opened and ts >= opened.timestamp() * 1000]
-                if cur:
-                    _pts.append((int(now.timestamp() * 1000), cur))
-                e['coil_timing'] = coil_gate.grade_coil_timing(
-                    e.get('entry'), e.get('take_profit'),
-                    e.get('stop_loss'), _pts,
-                    horizon_days={'7d': 7, '72h': 3}.get(
-                        e.get('horizon'), 1))
-            if y_status:
-                e['status'] = y_status
-                e['result_pct'] = round(y_result, 2)
-                e['paper_pnl'] = round(y_result * PAPER_USD / 100, 2)
                 e['ts_closed'] = now.isoformat()
             continue
         if e.get('kind') == 'setup':
@@ -4057,7 +3153,6 @@ def proof_stats(record, cumulative=None):
     stats['pattern_scoreboard'] = None  # filled by main() (needs cumulative)
     stats['cycle_scoreboard'] = None  # filled by main() (needs cumulative)
     stats['cmi_scoreboard'] = None  # filled by main() (needs cumulative)
-    stats['calibration'] = proof_calibration(record, cumulative)
     stats['post_exit'] = _proof_post_exit_stats(record)
     stats['codeword_gate'] = _proof_gate_stats(record, agg)
     return stats
@@ -4739,28 +3834,6 @@ def main():
                 (_prior.get('proof') or {}).get('commodity_cumulative') or {}
     except Exception:
         pass
-    # Psychology track, Phase 1: the separate psych ledger +
-    # cumulative counters, the day-cache for the slow legs (F&G,
-    # put/call, VIX, ETF flows), and the Scare Score history store.
-    prior_psych_record = []
-    prior_psych_cumulative = {}
-    prior_psych_cache = {}
-    prior_psych_history = []
-    prior_grants_cache = {}
-    prior_finra_cache = {}
-    try:
-        with open(os.path.join(DATA_DIR, 'intraday.json')) as f:
-            _prior = json.load(f) or {}
-            prior_psych_record = \
-                (_prior.get('proof') or {}).get('psych_record') or []
-            prior_psych_cumulative = \
-                (_prior.get('proof') or {}).get('psych_cumulative') or {}
-            prior_psych_cache = _prior.get('psych_cache') or {}
-            prior_psych_history = _prior.get('psych_history') or []
-            prior_grants_cache = _prior.get('grants_cache') or {}
-            prior_finra_cache = _prior.get('finra_cache') or {}
-    except Exception:
-        pass
     # Coins not tradable on major US exchanges (delisted / regulatory)
     BLOCKED = {'XMR',  # Monero — delisted from Coinbase
                # Stablecoins are cash, not trades — never pick or alert them (USDT incident 2026-10-23)
@@ -5254,8 +4327,6 @@ def main():
                              if c.get('price_change_percentage_24h_in_currency') is not None
                              else (c.get('price_change_percentage_24h') or 0), 2),
             'market_cap': c.get('market_cap') or 0,
-            'high_24h': c.get('high_24h'),
-            'low_24h': c.get('low_24h'),
             'direction': direction,
             'tradable': tradable_on((c['symbol'] or '').upper()),
             'venues': venues_on((c['symbol'] or '').upper()),
@@ -5389,7 +4460,6 @@ def main():
                                      oi_score=(oflow or {}).get('score'),
                                      oi_chg_1h_pct=(oflow or {}).get('oi_chg_1h_pct'),
                                      asset=m.get('asset'))
-        m['live_price'] = _pp
         if m['plan'] is not None:
             m['plan']['price_source'] = _ps
         if fentry:
@@ -5405,12 +4475,6 @@ def main():
                 m['plan_note'] = 'Plan unavailable — price feed hiccup.'
     for m in movers:
         attach_plan(m)
-    # Mover BUY gate (Dec 12 PONS): fresh-price recheck + coil/trap
-    # context stamped on every mover; JS + notifier read mover_gate.
-    # No coil = shadow-only, failed recheck = fake-out (sealed below).
-    for m in movers:
-        if mover_gate is not None:
-            m['mover_gate'] = mover_gate.evaluate_mover(m)
     for w in watch[:3]:
         attach_plan(w)
     for w in watch[3:]:
@@ -5496,13 +4560,10 @@ def main():
         co = mover_fields(c, 'UP')
         co.pop('direction', None)  # a coil has no direction call yet
         co['coil'] = True
-        # Charge first: it sets the plan window (Dec 12 timing fix).
-        co['coil_charge'] = coil_charge(_spark7)
         _pp, _ps = resolve_plan_price(co.get('asset'), co['price'], cb_prices)
         co['plan'] = build_coil_plan(
             _pp, vol_by_id.get(c.get('id')) or median_vol,
-            asset=co.get('asset'),
-            charge_score=(co['coil_charge'] or {}).get('score'))
+            asset=co.get('asset'))
         if co['plan'] is not None:
             co['plan']['price_source'] = _ps
         if co['plan'] is None:
@@ -5514,30 +4575,15 @@ def main():
     # watch/accum items, the Proof Book) reads the same capped list.
     coils.sort(key=lambda co: -(co.get('balance_score') or 0))
     coils = coils[:5]
-    # Coil Charge (display-only): how loaded, computed only for the
-    # capped list from each coin's 7d sparkline.
-    _spark_by_sym = {}
-    for c in scanned:
-        _spark_by_sym[(c['symbol'] or '').upper()] = [
-            p for p in ((c.get('sparkline_in_7d') or {}).get('price')
-                        or []) if p is not None]
-    for co in coils:
-        if not co.get('coil_charge'):
-            co['coil_charge'] = coil_charge(
-                _spark_by_sym.get(co['asset']))
     # Attach the coil plan to the same asset wherever it already appears
     # in watch/accum (additive — the breakout trigger plan in `plan`
     # stays as-is; the coil plan rides in `coil_plan`).
     _coil_by_sym = {co['asset']: co['plan'] for co in coils}
-    _charge_by_sym = {co['asset']: co.get('coil_charge')
-                      for co in coils}
     for _coll in (watch, accum):
         for _it in _coll:
             _cp = _coil_by_sym.get((_it or {}).get('asset'))
             if _cp:
                 _it['coil_plan'] = _cp
-                _it['coil_charge'] = _charge_by_sym.get(
-                    (_it or {}).get('asset'))
     print(f'  Coil scan: {len(coils)} coiling with a plan')
 
     # --- Price-action pattern track, Phase 1 (display-only research) ---
@@ -5765,123 +4811,6 @@ def main():
                 prior_fred_cache, dict) else {})
             print(f'  [warn] FRED feed failed (fail-open): {e}')
 
-    # --- Psychology track, Phase 1 (display-only research) ---
-    # Scare Score: fear headline (GDELT tone/volume, hourly) ->
-    # panic (F&G / Cboe put/call / VIX, day-cached) -> accumulation
-    # (BTC ETF net flows $, day-cached) -> relief (tone recovering).
-    # Fail-open throughout: no data -> stage unconfirmed, never a
-    # guess, never an exception — and this block NEVER records a
-    # gate event (diagnostic-only; it must never trip the breaker).
-    psych_snapshot = {}
-    psych_cache = (prior_psych_cache
-                   if isinstance(prior_psych_cache, dict) else {})
-    psych_history = prior_psych_history
-    psych_diag = {'daily_cached': False, 'error': None}
-    if psych_feed is not None:
-        try:
-            _today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
-            if psych_cache.get('date') != _today:
-                _daily = psych_feed.fetch_daily(fetch_json, fetch_text)
-                psych_cache = {'date': _today, 'daily': _daily}
-            else:
-                psych_diag['daily_cached'] = True
-            # GDELT 429s in Dec 2026 tests and fetch_json's bounded
-            # retry would stall each of the 4 queries ~40s; a
-            # single-attempt text fetch bounds the leg and fails
-            # open to "stage unconfirmed" instead.
-            def _gdelt_json(url):
-                try:
-                    return json.loads(fetch_text(url, timeout=12)
-                                      or 'null')
-                except Exception:
-                    return None
-            _headline = psych_feed.fetch_headlines(
-                _gdelt_json, run_ts)
-            psych_snapshot = psych_feed.build_snapshot(
-                _headline, psych_cache.get('daily') or {},
-                datetime.now(timezone.utc).isoformat())
-            psych_history = psych_feed.update_history(
-                prior_psych_history, psych_snapshot, run_ts)
-            print(f"  {psych_feed.pulse_line(psych_snapshot)}")
-        except Exception as e:
-            psych_diag['error'] = str(e)[:200]
-            psych_snapshot = {}
-            psych_cache = (prior_psych_cache
-                           if isinstance(prior_psych_cache, dict)
-                           else {})
-            psych_history = prior_psych_history
-            print(f'  [warn] Psych feed failed (fail-open): {e}')
-
-    # --- Grants radar (display-only, day-cached) ---
-    # Official Grants.gov search2, keyless. Grants move on days:
-    # one fetch set per UTC day, cached in grants_cache. Fail-open,
-    # never a gate event, never files anything.
-    grants_snapshot = {}
-    grants_cache = (prior_grants_cache
-                    if isinstance(prior_grants_cache, dict) else {})
-    grants_diag = {'cached': False, 'error': None}
-    if grants_feed is not None:
-        try:
-            _today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
-            if grants_cache.get('date') != _today:
-                grants_snapshot = grants_feed.fetch_radar()
-                grants_cache = {'date': _today,
-                                'snapshot': grants_snapshot}
-            else:
-                grants_diag['cached'] = True
-                grants_snapshot = grants_cache.get('snapshot') or {}
-            print(f"  {grants_feed.pulse_line(grants_snapshot.get('rows') or [], grants_snapshot.get('hit_counts'))}")
-        except Exception as e:
-            grants_diag['error'] = str(e)[:200]
-            grants_snapshot = (grants_cache.get('snapshot') or {})
-            print(f'  [warn] Grants feed failed (fail-open): {e}')
-
-    # --- Positioning legs: Hyperliquid + FINRA (shadow only) ---
-    # HL: one keyless POST per run for the whole perp universe;
-    # annotates coils. FINRA: official daily short-volume file,
-    # day-cached, only scanned stock symbols stored. Neither leg
-    # gates, alerts, or moves confidence — sealed shadow grading
-    # only (proof_positioning_candidates below).
-    hl_map = {}
-    finra_cache = (prior_finra_cache
-                   if isinstance(prior_finra_cache, dict) else {})
-    finra_snapshot = {'date': finra_cache.get('file_date'),
-                      'rows': finra_cache.get('rows') or {}}
-    positioning_diag = {'hl_coins': 0, 'finra_symbols': 0,
-                        'finra_cached': False, 'error': None}
-    if positioning_feed is not None:
-        try:
-            hl_map = positioning_feed.fetch_hyperliquid()
-            positioning_diag['hl_coins'] = len(hl_map)
-            for _co in coils:
-                _row = hl_map.get((_co.get('asset') or '').upper())
-                if _row:
-                    _co['hyperliquid'] = _row
-            _stock_syms = sorted({
-                (it.get('asset') or '').upper()
-                for it in (stock_longs + stock_shorts)
-                if it.get('asset')})
-            _today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
-            if _stock_syms and finra_cache.get('date') != _today:
-                finra_snapshot = positioning_feed.fetch_finra(
-                    fetch_text, _stock_syms)
-                finra_cache = {'date': _today,
-                               'file_date': finra_snapshot.get('date'),
-                               'rows': finra_snapshot.get('rows') or {}}
-            else:
-                positioning_diag['finra_cached'] = True
-            positioning_diag['finra_symbols'] = len(
-                finra_snapshot.get('rows') or {})
-            for _it in (stock_longs + stock_shorts):
-                _row = (finra_snapshot.get('rows') or {}).get(
-                    (_it.get('asset') or '').upper())
-                if _row:
-                    _it['finra_short_volume'] = _row
-            print(f"  {positioning_feed.pulse_line(hl_map, finra_snapshot)}")
-        except Exception as e:
-            positioning_diag['error'] = str(e)[:200]
-            print(f'  [warn] Positioning feed failed (fail-open): {e}')
-
     # --- Cycle research track, Phase 1 (display-only research) ---
     # Today's cycle state: BTC daily closes via Kraken public OHLC
     # (interval=1440, forming day dropped), dominance via CoinGecko
@@ -5975,7 +4904,6 @@ def main():
     shadow_record = list(prior_shadow_record)
     stock_record = list(prior_stock_record)
     commodity_record = list(prior_commodity_record)
-    psych_record = list(prior_psych_record)
     # Pattern-flood fix (Nic 2026-12-08): pattern entries that rode
     # in the main record before the split move to the pattern ledger
     # — history is preserved and grading continues there; the main
@@ -6039,14 +4967,6 @@ def main():
         _need = 8 if e.get('horizon') == '7d' else 2
         cycle_days_by_sym[_sym] = max(cycle_days_by_sym.get(_sym, 0),
                                       _need)
-    # Psych entries grade over 24h/7d — same chart spans as CMI.
-    for e in list(psych_record):
-        if e.get('status') != 'open':
-            continue
-        _sym = e['asset']
-        _need = 8 if e.get('horizon') == '7d' else 2
-        cycle_days_by_sym[_sym] = max(cycle_days_by_sym.get(_sym, 0),
-                                      _need)
     for _sym, _days in sorted(cycle_days_by_sym.items()):
         if _sym not in id_by_sym:
             continue
@@ -6102,8 +5022,6 @@ def main():
             cmi_series_by_sym = {}
     proof_grade(cmi_record, mkt_by_sym, charts_by_sym, proof_now,
                 cmi_by_sym=cmi_series_by_sym)
-    # Psychology track: grade the psych ledger on the fixed levels.
-    proof_grade(psych_record, mkt_by_sym, charts_by_sym, proof_now)
     # Shadow universe, Phase 1: grade the shadow ledger the same way
     # as live signals (default since-entry path — 'signal_shadow' is
     # not a pattern/cycle/CMI kind, so it grades exactly like 'signal').
@@ -6115,8 +5033,7 @@ def main():
     # above, this fetch covers open entries whose symbols were not
     # scanned (market closed, failed fetch).
     if stock_feed is not None:
-        for e in list(stock_record) + [x for x in psych_record
-                                       if x.get('kind') == 'finra_squeeze']:
+        for e in list(stock_record):
             if e.get('status') != 'open' and \
                     not _proof_post_exit_active(e, proof_now):
                 continue
@@ -6183,8 +5100,7 @@ def main():
         # scenario. No plan -> no candidate (never invented numbers).
         proof_cands.append(_proof_candidate(
             'setup', a['asset'], a.get('name'), 'LONG',
-            a.get('plan'), proof_now,
-            (a.get('plan') or {}).get('horizon_h') or 72,
+            a.get('plan'), proof_now, 3,
             tags={'band': 'na', 'regime': regime_tag},
             gate_src={'tradable': a.get('tradable'),
                       'news_flag': a.get('news_flag')}))
@@ -6199,15 +5115,13 @@ def main():
         # exits at +6h, so the book window matches it.
         proof_cands.append(_proof_candidate(
             'setup', co['asset'], co.get('name'), 'LONG',
-            co.get('plan'), proof_now,
-            (co.get('plan') or {}).get('horizon_h') or 72,
+            co.get('plan'), proof_now, 6,
             tags={'band': 'na', 'regime': regime_tag},
             gate_src={'tradable': co.get('tradable'),
                       'news_flag': co.get('news_flag'),
                       'chg_1h': co.get('chg_1h'),
                       'chg_24h': co.get('chg_24h')},
-            extra={'variable': 'coil',
-                   'coil_charge': co.get('coil_charge')}))
+            extra={'variable': 'coil'}))
     # Pattern track, Phase 2 (shadow grading only): every firing
     # becomes 6h + 24h paper candidates. No gate, no alert, no
     # confidence input. Pattern-flood fix (Nic 2026-12-08): they
@@ -6278,66 +5192,6 @@ def main():
                                          cap=CMI_RECORD_CAP)
     cmi_cumulative = proof_roll_cmi_cumulative(
         prior_cmi_cumulative, cmi_dropped)
-    # Psychology track, Phase 1 (shadow grading only): Scare Score
-    # >= 3 stages records one LONG BTC row per horizon (24h + 7d).
-    # proof_record_cmi is the generic 24h-dedup recorder (same
-    # asset+kind+cell+horizon never re-recorded within 24h; no
-    # open-block, so overlapping 7d windows are intended). No gate,
-    # no alert, no confidence input — the book just gains rows.
-    n_psych_cands = 0
-    if psych_snapshot:
-        _ycands = proof_psych_candidates(
-            psych_snapshot, mkt_by_sym, name_by_sym, proof_now,
-            regime_tag)
-        n_psych_cands = len(_ycands)
-        proof_record_cmi(psych_record, _ycands, proof_now)
-    # Positioning legs (shadow only): HL coil confirmation +
-    # FINRA squeeze fuel, sealed, own cells, never a BUY input.
-    _pcands = proof_positioning_candidates(
-        coils, hl_map, stock_longs + stock_shorts,
-        finra_snapshot.get('rows') or {}, name_by_sym, proof_now,
-        regime_tag)
-    n_psych_cands += len(_pcands)
-    if _pcands:
-        proof_record_cmi(psych_record, _pcands, proof_now)
-    _ccands2 = proof_coil_charge_candidates(
-        coils, name_by_sym, proof_now, regime_tag)
-    n_psych_cands += len(_ccands2)
-    if _ccands2:
-        proof_record_cmi(psych_record, _ccands2, proof_now)
-    # Coil timing horizon variants (Dec 12): paired 24h/72h/7d
-    # sealed shadow rows; best horizon by proof.
-    _tcands = proof_coil_timing_candidates(
-        coils, name_by_sym, proof_now, regime_tag)
-    if _tcands:
-        proof_record_cmi(psych_record, _tcands, proof_now)
-    # Crowd Cup playbook vs raw chase (shadow only, sealed pairs).
-    _pbcands = proof_playbook_candidates(
-        coils + accum, name_by_sym, proof_now, regime_tag)
-    n_psych_cands += len(_pbcands)
-    if _pbcands:
-        proof_record_cmi(psych_record, _pbcands, proof_now)
-    # Mover gate shadow (Dec 12 PONS): fake-outs graded lost + no-coil
-    # chases graded on plan levels, sealed, never alerted.
-    _mgcands = proof_mover_gate_candidates(
-        movers, name_by_sym, proof_now, regime_tag)
-    n_psych_cands += len(_mgcands)
-    if _mgcands:
-        proof_record_cmi(psych_record, _mgcands, proof_now)
-    # Signal confirmation shadow (Dec 12 fix): raw vs coil+psych/
-    # positioning-confirmed, sealed; counts only when calibration
-    # bucket actual>=60 over 30+ decisive. Never alerts.
-    _sgcands = proof_signal_gate_candidates(
-        longs + shorts, psych_snapshot, hl_map,
-        proof_calibration(proof, prior_cumulative),
-        name_by_sym, proof_now, regime_tag)
-    n_psych_cands += len(_sgcands)
-    if _sgcands:
-        proof_record_cmi(psych_record, _sgcands, proof_now)
-    psych_record, psych_dropped = _proof_trim(
-        psych_record, cap=PSYCH_RECORD_CAP)
-    psych_cumulative = proof_roll_psych_cumulative(
-        prior_psych_cumulative, psych_dropped)
     n_added = proof_record_new(proof, proof_cands, proof_now)
     proof, dropped = _proof_trim(proof)
     cumulative = proof_roll_cumulative(prior_cumulative, dropped)
@@ -6432,8 +5286,6 @@ def main():
         cycle_record, cycle_cumulative)
     pstats['cmi_scoreboard'] = cmi_scoreboard(
         cmi_record, cmi_cumulative)
-    pstats['psych_scoreboard'] = psych_scoreboard(
-        psych_record, psych_cumulative)
     pstats['shadow_scoreboard'] = proof_cells(
         shadow_record, shadow_cumulative)
     pstats['shadow_flagged_cells'] = proof_flagged_cells(
@@ -6446,46 +5298,9 @@ def main():
         commodity_record, commodity_cumulative)
     pstats['commodity_flagged_cells'] = proof_flagged_cells(
         pstats['commodity_scoreboard'])
-    # Coil vs mover calibration (Dec 12 coil-first rebuild): the
-    # numbers that justify movers/signals shadow-only.
-    if coil_gate is not None:
-        pstats['coil_calibration'] = coil_gate.calibration_report(
-            proof, cumulative, psych_record)
-    # Confirmed vs raw signals (Dec 12 fix): does coil+psych/
-    # positioning confirmation lift the 40% signal lane?
-    if signal_gate is not None:
-        pstats['signal_lanes'] = signal_gate.lane_report(
-            psych_record, psych_cumulative)
-    # Mover retest vs chase calibration (Dec 12 fix-movers).
-    if mover_gate is not None:
-        pstats['mover_calibration'] = mover_gate.calibration_report(
-            psych_record)
-    # Coil timing (Dec 12 fix): expired diagnosis + horizon proof.
-    if coil_timing is not None:
-        pstats['coil_timing'] = {
-            'expired_analysis': coil_timing.expired_analysis(
-                proof, cumulative),
-            'horizons': coil_timing.variant_report(
-                psych_record, psych_cumulative)}
-    # Tamper-evident seal: backfill legacy seals onto any pre-seal
-    # entries still riding in the ledgers (one-time per entry, labeled
-    # legacy), then publish the verify summary with the payload so
-    # the page can show the counts without trusting this run.
-    _all_ledgers = [proof, pattern_record, cycle_record, cmi_record,
-                    shadow_record, stock_record, commodity_record,
-                    psych_record]
-    _n_legacy_sealed = proof_seal_legacy(_all_ledgers, proof_now)
-    if _n_legacy_sealed:
-        print(f'  Proof book: legacy-sealed {_n_legacy_sealed} '
-              f'pre-seal entries')
-    seal_summary = proof_seal_summary(_all_ledgers)
-    if seal_summary['mismatch']:
-        print(f"  [warn] Proof book: {seal_summary['mismatch']} "
-              f"seal MISMATCHES — record altered after sealing")
     print(f"  Proof book: +{n_added} new calls "
           f"({n_cycle_cands} cycle, "
-          f"{n_cmi_cands} CMI, {n_psych_cands} psych, "
-          f"{n_shadow_added} shadow, "
+          f"{n_cmi_cands} CMI, {n_shadow_added} shadow, "
           f"{n_stock_added} stock, {n_commodity_added} commodity), "
           f"+{n_pattern_added} pattern (separate ledger), "
           f"{pstats['open']} open, "
@@ -6562,18 +5377,6 @@ def main():
           f'${options[0]["dollar_upside_250"]:.2f})' if options
           else '  Options view: no plan-bearing signals this run')
 
-    # Coil-first stamps (Dec 12): every candidate carries its
-    # coil_gate verdict; JS/notifier alert BUY only on alert=True.
-    # Movers/signals stamp shadow-only always.
-    if coil_gate is not None:
-        for _src, _lst in (('signal', longs), ('signal', shorts),
-                           ('mover', movers), ('watch', watch),
-                           ('accum', accum), ('coil', coils),
-                           ('stock', stock_longs),
-                           ('commodity', commodity_longs)):
-            for _it in _lst:
-                if isinstance(_it, dict):
-                    _it['coil_gate'] = coil_gate.evaluate(_it, _src)
     pub_now = datetime.now(timezone.utc).isoformat()
     out = {
         'generated': pub_now,
@@ -6641,28 +5444,6 @@ def main():
         'cmi': cmi,
         'cmi_pulse': cmi_pulse,
         'cmi_diag': cmi_diag,
-        # Psychology track, Phase 1 (display-only research): Scare
-        # Score + stages + plain-English line, headline tone/volume
-        # per theme, F&G / put/call / VIX, BTC ETF flows, the
-        # day-cache, the score history store, and a diagnostic.
-        'psych': psych_snapshot,
-        'psych_diag': psych_diag,
-        'psych_cache': psych_cache,
-        'psych_history': psych_history,
-        # Grants radar (display-only): ranked open grants in our
-        # eligibility lanes + day-cache + diagnostic.
-        'grants': grants_snapshot,
-        'grants_diag': grants_diag,
-        'grants_cache': grants_cache,
-        # Positioning legs (shadow only): HL perp map for coil
-        # assets + FINRA short-volume rows for scanned stocks.
-        'hyperliquid': {(_co.get('asset') or '').upper():
-                        hl_map[(_co.get('asset') or '').upper()]
-                        for _co in coils
-                        if (_co.get('asset') or '').upper() in hl_map},
-        'finra_short_volume': finra_snapshot,
-        'finra_cache': finra_cache,
-        'positioning_diag': positioning_diag,
         'proof': {'record': proof, 'stats': pstats, 'cumulative': cumulative,
                   'pattern_record': pattern_record,
                   'pattern_cumulative': pattern_cumulative,
@@ -6675,10 +5456,7 @@ def main():
                   'stock_record': stock_record,
                   'stock_cumulative': stock_cumulative,
                   'commodity_record': commodity_record,
-                  'commodity_cumulative': commodity_cumulative,
-                  'psych_record': psych_record,
-                  'psych_cumulative': psych_cumulative,
-                  'seal_summary': seal_summary},
+                  'commodity_cumulative': commodity_cumulative},
         'coins_scanned': len(mkts),
         # Shadow universe expansion, Phase 1 (display-only): top shadow
         # longs/shorts and how many shadow coins actually got charts.
@@ -6734,7 +5512,12 @@ def main():
               f"{gc['systemic_60min']} systemic failures in 60m "
               f"({', '.join(gc['reasons_60min']) or 'unknown'}). "
               f"Buy-card publishing suppressed until the gate recovers.")
-    write_intraday_feed(out, os.path.join(DATA_DIR, 'intraday.json'))
+    os.makedirs(DATA_DIR, exist_ok=True)
+    # Compact separators, no indent: this file is ~17 MB pretty-printed
+    # vs ~10 MB compact (2026-12-18) and the site fetches it on phones —
+    # every reader JSON-parses it, none reads it line-based.
+    with open(os.path.join(DATA_DIR, 'intraday.json'), 'w') as f:
+        json.dump(out, f, separators=(',', ':'))
     print(f'  Intraday complete: {len(longs)} longs, {len(shorts)} shorts from {len(mkts)} coins'
           f' (+{len(shadow_longs)} shadow longs, {len(shadow_shorts)} shadow shorts'
           f' from {shadow_coins_scanned} shadow coins'

@@ -2974,10 +2974,12 @@ def publish(data, signals, history, data_pulled_at=None):
         'alerts': signals.get('alerts', []),
         'long_term': signals.get('long_term', {}),
     }
+    # Compact separators, no indent: history.json is ~3.8 MB pretty vs
+    # ~1.9 MB compact (2026-12-18); all readers JSON-parse these files.
     with open(os.path.join(DATA_DIR, 'latest.json'), 'w') as f:
-        json.dump(latest, f, indent=2)
+        json.dump(latest, f, separators=(',', ':'))
     with open(os.path.join(DATA_DIR, 'history.json'), 'w') as f:
-        json.dump(history, f, indent=2)
+        json.dump(history, f, separators=(',', ':'))
     print(f'PUBLISH: data/latest.json written ({len(signals["longs"])}L/{len(signals["shorts"])}S)')
 
 def main():
@@ -2995,7 +2997,7 @@ def main():
         history = load_history()
         reset_calibration_tables(history, _args.reset_calibration)
         with open(os.path.join(DATA_DIR, 'history.json'), 'w') as f:
-            json.dump(history, f, indent=2)
+            json.dump(history, f, separators=(',', ':'))
         print(f"CALIBRATION RESET: regime break recorded ({_args.reset_calibration}); tables cleared.")
         return
     if CHECK_MODE:
