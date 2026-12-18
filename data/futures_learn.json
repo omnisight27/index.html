@@ -1,28 +1,28 @@
 {
- "generated": "2026-12-18T01:18:04.724226+00:00",
+ "generated": "2026-12-18T07:20:46.693774+00:00",
  "week_ending": "2026-12-18",
  "note": "Shadow/paper only. Adjustments tune shadow thresholds only; never a buy gate. Promotion needs >=30 graded calls and Nic's explicit approval.",
  "all_time": {
-  "graded": 16,
-  "decisive": 16,
+  "graded": 19,
+  "decisive": 19,
   "wins": 5,
-  "losses": 11,
+  "losses": 14,
   "expired": 0,
-  "win_rate_pct": 31.2,
-  "avg_r": 2.845,
-  "total_r": 42.681,
-  "avg_days_held": 0.273
+  "win_rate_pct": 26.3,
+  "avg_r": 2.102,
+  "total_r": 37.828,
+  "avg_days_held": 0.269
  },
  "last_7_days": {
-  "graded": 16,
-  "decisive": 16,
+  "graded": 19,
+  "decisive": 19,
   "wins": 5,
-  "losses": 11,
+  "losses": 14,
   "expired": 0,
-  "win_rate_pct": 31.2,
-  "avg_r": 2.845,
-  "total_r": 42.681,
-  "avg_days_held": 0.273
+  "win_rate_pct": 26.3,
+  "avg_r": 2.102,
+  "total_r": 37.828,
+  "avg_days_held": 0.269
  },
  "calibration_by_coil": {
   "<0.70": {
@@ -38,16 +38,16 @@
    "too_few": true
   },
   "0.70-0.79": {
-   "graded": 8,
-   "decisive": 8,
+   "graded": 11,
+   "decisive": 11,
    "wins": 2,
-   "losses": 6,
+   "losses": 9,
    "expired": 0,
-   "win_rate_pct": 25.0,
-   "avg_r": 1.382,
-   "total_r": 9.675,
-   "avg_days_held": 0.264,
-   "too_few": true
+   "win_rate_pct": 18.2,
+   "avg_r": 0.482,
+   "total_r": 4.822,
+   "avg_days_held": 0.261,
+   "too_few": false
   },
   "0.80-0.89": {
    "graded": 7,
@@ -74,10 +74,10 @@
    "too_few": true
   }
  },
- "what_worked": [
-  "Not enough graded calls yet to judge (need 10+ decisive per coil bucket) \u2014 collecting proof, changing nothing"
+ "what_worked": [],
+ "what_failed": [
+  "Coil 0.70-0.79: 18.2% wins (2/11), avg 0.482R"
  ],
- "what_failed": [],
  "adjustments_applied_shadow_only": [],
  "shadow_params": {
   "coiled_threshold": 0.7,
@@ -85,7 +85,7 @@
   "last_adjusted": "2026-12-16T16:13:56.164235+00:00"
  },
  "promotion": {
-  "graded": 16,
+  "graded": 19,
   "min_graded": 30,
   "ready_for_nic_review": false,
   "buy_gate": false
