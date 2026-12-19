@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19T21:14:03.252093+00:00",
+ "generated": "2026-12-19T22:51:33.858518+00:00",
  "sources": [
   "CFTC COT legacy (publicreporting.cftc.gov, keyless, weekly lagged)",
   "BLS public API v2 (keyless): CPI, unemployment",
@@ -8,71 +8,7 @@
   "USGS earthquakes M5+ (keyless): supply-shock watch"
  ],
  "guardrail": "shadow/display only \u2014 deep_macro brain component is bounded, missing scores 0, never gates a BUY or alerts; promotion needs 30+ decisive graded brain calls + Nic approval",
- "cot": {
-  "ES": {
-   "report_date": "2026-12-16",
-   "open_interest": 2648405.0,
-   "noncomm_long": 328480.0,
-   "noncomm_short": 374714.0,
-   "net": -46234.0,
-   "net_pct_oi": -1.75,
-   "market": "E-MINI S&P 500"
-  },
-  "NQ": {
-   "report_date": "2026-12-16",
-   "open_interest": 327560.0,
-   "noncomm_long": 77702.0,
-   "noncomm_short": 55359.0,
-   "net": 22343.0,
-   "net_pct_oi": 6.82,
-   "market": "NASDAQ MINI"
-  },
-  "GC": {
-   "report_date": "2026-12-16",
-   "open_interest": 365321.0,
-   "noncomm_long": 217323.0,
-   "noncomm_short": 48766.0,
-   "net": 168557.0,
-   "net_pct_oi": 46.14,
-   "market": "GOLD"
-  },
-  "CL": {
-   "report_date": "2026-12-16",
-   "open_interest": 698727.0,
-   "noncomm_long": 58472.0,
-   "noncomm_short": 70907.0,
-   "net": -12435.0,
-   "net_pct_oi": -1.78,
-   "market": "CRUDE OIL, LIGHT SWEET-WTI"
-  },
-  "BTC": {
-   "report_date": "2026-12-16",
-   "open_interest": 20669.0,
-   "noncomm_long": 13552.0,
-   "noncomm_short": 14627.0,
-   "net": -1075.0,
-   "net_pct_oi": -5.2,
-   "market": "BITCOIN"
-  },
-  "MES": {
-   "report_date": "2026-12-16",
-   "open_interest": 2648405.0,
-   "noncomm_long": 328480.0,
-   "noncomm_short": 374714.0,
-   "net": -46234.0,
-   "net_pct_oi": -1.75,
-   "market": "E-MINI S&P 500"
-  },
-  "MNQ": {
-   "report_date": "2026-12-16",
-   "open_interest": 327560.0,
-   "noncomm_long": 77702.0,
-   "noncomm_short": 55359.0,
-   "net": 22343.0,
-   "net_pct_oi": 6.82,
-   "market": "NASDAQ MINI"
-  }
- },
+ "cot": {},
  "macro": {
   "bls": {
    "cpi": {
@@ -106,10 +42,12 @@
   "count_m5_7d": 50,
   "max_mag": 7.1
  },
- "errors": {},
+ "errors": {
+  "cot": "HTTPError: HTTP Error 503: Service Temporarily Unavailable"
+ },
  "seal": {
   "v": 1,
   "algo": "sha256",
-  "hash": "e05f343a976bbb43b52f8616789c6cd0c472c4f3abd469a94cd26b5a231f16f7"
+  "hash": "1568fb1b8f265f0b1aa7e30790f8521f3be8ff95db425f2eb8344ebc95591a4b"
  }
 }
