@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T00:11:43.290200+00:00",
+ "generated": "2026-12-20T01:41:29.483123+00:00",
  "sources": [
   "CFTC COT legacy (publicreporting.cftc.gov, keyless, weekly lagged)",
   "BLS public API v2 (keyless): CPI, unemployment",
@@ -8,7 +8,71 @@
   "USGS earthquakes M5+ (keyless): supply-shock watch"
  ],
  "guardrail": "shadow/display only \u2014 deep_macro brain component is bounded, missing scores 0, never gates a BUY or alerts; promotion needs 30+ decisive graded brain calls + Nic approval",
- "cot": {},
+ "cot": {
+  "ES": {
+   "report_date": "2026-12-16",
+   "open_interest": 2648405.0,
+   "noncomm_long": 328480.0,
+   "noncomm_short": 374714.0,
+   "net": -46234.0,
+   "net_pct_oi": -1.75,
+   "market": "E-MINI S&P 500"
+  },
+  "NQ": {
+   "report_date": "2026-12-16",
+   "open_interest": 327560.0,
+   "noncomm_long": 77702.0,
+   "noncomm_short": 55359.0,
+   "net": 22343.0,
+   "net_pct_oi": 6.82,
+   "market": "NASDAQ MINI"
+  },
+  "GC": {
+   "report_date": "2026-12-16",
+   "open_interest": 365321.0,
+   "noncomm_long": 217323.0,
+   "noncomm_short": 48766.0,
+   "net": 168557.0,
+   "net_pct_oi": 46.14,
+   "market": "GOLD"
+  },
+  "CL": {
+   "report_date": "2026-12-16",
+   "open_interest": 698727.0,
+   "noncomm_long": 58472.0,
+   "noncomm_short": 70907.0,
+   "net": -12435.0,
+   "net_pct_oi": -1.78,
+   "market": "CRUDE OIL, LIGHT SWEET-WTI"
+  },
+  "BTC": {
+   "report_date": "2026-12-16",
+   "open_interest": 20669.0,
+   "noncomm_long": 13552.0,
+   "noncomm_short": 14627.0,
+   "net": -1075.0,
+   "net_pct_oi": -5.2,
+   "market": "BITCOIN"
+  },
+  "MES": {
+   "report_date": "2026-12-16",
+   "open_interest": 2648405.0,
+   "noncomm_long": 328480.0,
+   "noncomm_short": 374714.0,
+   "net": -46234.0,
+   "net_pct_oi": -1.75,
+   "market": "E-MINI S&P 500"
+  },
+  "MNQ": {
+   "report_date": "2026-12-16",
+   "open_interest": 327560.0,
+   "noncomm_long": 77702.0,
+   "noncomm_short": 55359.0,
+   "net": 22343.0,
+   "net_pct_oi": 6.82,
+   "market": "NASDAQ MINI"
+  }
+ },
  "macro": {
   "bls": {
    "cpi": {
@@ -30,7 +94,7 @@
   "houston_energy": {
    "temp_min_f": 51.0,
    "temp_max_f": 73.0,
-   "next": "Sunny"
+   "next": "Mostly Cloudy"
   },
   "chicago_heating": {
    "temp_min_f": 32.0,
@@ -42,12 +106,10 @@
   "count_m5_7d": 50,
   "max_mag": 7.1
  },
- "errors": {
-  "cot": "HTTPError: HTTP Error 503: Service Temporarily Unavailable"
- },
+ "errors": {},
  "seal": {
   "v": 1,
   "algo": "sha256",
-  "hash": "c33873bdda102737a37bacda20926b5137ed82e23c5f7b95b997e79bc250a624"
+  "hash": "35f773afc6e3204bcfac799dbd7d2fc2435b769ba47172d4fa5468011f2bf367"
  }
 }
