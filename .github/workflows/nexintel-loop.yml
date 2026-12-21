@@ -17,6 +17,12 @@ on:
 permissions:
   contents: write
 
+# Both NexIntel workflows commit generated data/*.json. Serialize them so a
+# long intraday run cannot rebase-conflict against a newer data commit.
+concurrency:
+  group: nexintel-data-writers
+  cancel-in-progress: false
+
 jobs:
   nexintel:
     runs-on: ubuntu-latest
@@ -41,5 +47,9 @@ jobs:
           git config user.email "nexintel@omnisight.local"
           git add data/
           git diff --cached --quiet || git commit -m "NexIntel loop $(date -u +%Y-%m-%dT%H:%M)"
-          git pull --rebase 
+          if ! git pull --rebase --autostash; then
+            git rebase --abort || true
+            echo "::warning::Newer data landed during this run; skipping stale NexIntel commit. Next run regenerates fresh."
+            exit 0
+          fi
           git push
