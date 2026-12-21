@@ -1,28 +1,28 @@
 {
- "generated": "2026-12-21T00:10:32.543176+00:00",
+ "generated": "2026-12-21T01:59:35.274575+00:00",
  "week_ending": "2026-12-21",
  "note": "Shadow/paper only. Adjustments tune shadow thresholds only; never a buy gate. Promotion needs >=30 graded calls and Nic's explicit approval.",
  "all_time": {
-  "graded": 20,
-  "decisive": 20,
+  "graded": 22,
+  "decisive": 22,
   "wins": 5,
-  "losses": 15,
+  "losses": 17,
   "expired": 0,
-  "win_rate_pct": 25.0,
-  "avg_r": 1.938,
-  "total_r": 36.828,
-  "avg_days_held": 0.28
+  "win_rate_pct": 22.7,
+  "avg_r": 1.442,
+  "total_r": 30.28,
+  "avg_days_held": 0.262
  },
  "last_7_days": {
-  "graded": 20,
-  "decisive": 20,
+  "graded": 22,
+  "decisive": 22,
   "wins": 5,
-  "losses": 15,
+  "losses": 17,
   "expired": 0,
-  "win_rate_pct": 25.0,
-  "avg_r": 1.938,
-  "total_r": 36.828,
-  "avg_days_held": 0.28
+  "win_rate_pct": 22.7,
+  "avg_r": 1.442,
+  "total_r": 30.28,
+  "avg_days_held": 0.262
  },
  "calibration_by_coil": {
   "<0.70": {
@@ -50,16 +50,16 @@
    "too_few": false
   },
   "0.80-0.89": {
-   "graded": 8,
-   "decisive": 8,
+   "graded": 10,
+   "decisive": 10,
    "wins": 3,
-   "losses": 5,
+   "losses": 7,
    "expired": 0,
-   "win_rate_pct": 37.5,
-   "avg_r": 5.5,
-   "total_r": 43.998,
-   "avg_days_held": 0.327,
-   "too_few": true
+   "win_rate_pct": 30.0,
+   "avg_r": 3.745,
+   "total_r": 37.45,
+   "avg_days_held": 0.277,
+   "too_few": false
   },
   "0.90+": {
    "graded": 1,
@@ -76,7 +76,8 @@
  },
  "what_worked": [],
  "what_failed": [
-  "Coil 0.70-0.79: 18.2% wins (2/11), avg 0.482R"
+  "Coil 0.70-0.79: 18.2% wins (2/11), avg 0.482R",
+  "Coil 0.80-0.89: 30.0% wins (3/10), avg 3.745R"
  ],
  "adjustments_applied_shadow_only": [],
  "shadow_params": {
@@ -85,7 +86,7 @@
   "last_adjusted": "2026-12-16T16:13:56.164235+00:00"
  },
  "promotion": {
-  "graded": 20,
+  "graded": 22,
   "min_graded": 30,
   "ready_for_nic_review": false,
   "buy_gate": false
