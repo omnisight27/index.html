@@ -1,40 +1,40 @@
 {
- "generated": "2026-12-21T15:08:09.076253+00:00",
+ "generated": "2026-12-21T17:34:07.288210+00:00",
  "source": "Yahoo v8 chart (keyless, may lag ~10-15m)",
  "note": "Sim/paper planning levels only. Display+shadow; never a buy gate.",
  "futures": [
   {
    "asset": "ES",
    "name": "E-mini S&P 500 (MES micro = same level)",
-   "last": 7394.25,
-   "chg_1h_pct": -0.216,
-   "chg_24h_pct": 2.078,
+   "last": 7389.25,
+   "chg_1h_pct": -0.243,
+   "chg_24h_pct": 0.514,
    "bias": "LONG",
-   "balance_score": 0.885,
+   "balance_score": 0.842,
    "balance_parts": {
-    "compression": 0.862,
-    "efficiency": 0.919
+    "compression": 0.821,
+    "efficiency": 0.874
    },
    "coiled": true,
    "stale_market_closed": false,
    "bars_5m": {
-    "count": 943,
-    "last_ts": "2026-12-21T14:58:09+00:00",
+    "count": 973,
+    "last_ts": "2026-12-21T17:24:05+00:00",
     "high_5d": 7434.5,
     "low_5d": 6948.75
    },
    "bars_1m": {
-    "count": 596,
-    "last_close": 7394.25
+    "count": 746,
+    "last_close": 7389.25
    },
    "plan": {
     "entry_trigger": 7434.5,
-    "stop": 7412.36,
-    "target": 7478.78,
+    "stop": 7418.96,
+    "target": 7465.58,
     "range_high": 7434.5,
-    "range_low": 7391.75,
-    "atr_5m": 8.857,
-    "watch_for": "Wait for price to break above 7434.5 (range high) and hold \u2014 that's the trap. Stop 7412.36 sits below normal wiggle. Bank half at 7478.78, trail the rest. Paper only."
+    "range_low": 7383.0,
+    "atr_5m": 6.214,
+    "watch_for": "Wait for price to break above 7434.5 (range high) and hold \u2014 that's the trap. Stop 7418.96 sits below normal wiggle. Bank half at 7465.58, trail the rest. Paper only."
    },
    "coil_gate": {
     "alert": false,
@@ -47,35 +47,35 @@
   {
    "asset": "NQ",
    "name": "E-mini Nasdaq-100 (MNQ micro = same level)",
-   "last": 28041.25,
-   "chg_1h_pct": -0.678,
-   "chg_24h_pct": 1.977,
+   "last": 28039.0,
+   "chg_1h_pct": -0.048,
+   "chg_24h_pct": 0.368,
    "bias": "LONG",
-   "balance_score": 0.726,
+   "balance_score": 0.778,
    "balance_parts": {
-    "compression": 0.749,
-    "efficiency": 0.692
+    "compression": 0.759,
+    "efficiency": 0.807
    },
    "coiled": true,
    "stale_market_closed": false,
    "bars_5m": {
-    "count": 943,
-    "last_ts": "2026-12-21T14:58:07+00:00",
+    "count": 973,
+    "last_ts": "2026-12-21T17:24:05+00:00",
     "high_5d": 28342.25,
     "low_5d": 26062.0
    },
    "bars_1m": {
-    "count": 596,
-    "last_close": 28034.25
+    "count": 746,
+    "last_close": 28039.0
    },
    "plan": {
     "entry_trigger": 28332.5,
-    "stop": 28193.21,
-    "target": 28611.08,
+    "stop": 28252.1,
+    "target": 28493.3,
     "range_high": 28332.5,
-    "range_low": 28008.25,
-    "atr_5m": 55.714,
-    "watch_for": "Wait for price to break above 28332.5 (range high) and hold \u2014 that's the trap. Stop 28193.21 sits below normal wiggle. Bank half at 28611.08, trail the rest. Paper only."
+    "range_low": 27972.5,
+    "atr_5m": 32.161,
+    "watch_for": "Wait for price to break above 28332.5 (range high) and hold \u2014 that's the trap. Stop 28252.1 sits below normal wiggle. Bank half at 28493.3, trail the rest. Paper only."
    },
    "coil_gate": {
     "alert": false,
@@ -88,82 +88,82 @@
   {
    "asset": "GC",
    "name": "Gold",
-   "last": 3642.4,
-   "chg_1h_pct": -0.044,
-   "chg_24h_pct": -0.448,
+   "last": 3640.2,
+   "chg_1h_pct": -0.145,
+   "chg_24h_pct": -0.603,
    "bias": "SHORT",
-   "balance_score": 0.598,
+   "balance_score": 0.718,
    "balance_parts": {
-    "compression": 0.467,
-    "efficiency": 0.793
+    "compression": 0.619,
+    "efficiency": 0.867
    },
-   "coiled": false,
+   "coiled": true,
    "stale_market_closed": false,
    "bars_5m": {
-    "count": 946,
-    "last_ts": "2026-12-21T14:58:08+00:00",
+    "count": 976,
+    "last_ts": "2026-12-21T17:23:42+00:00",
     "high_5d": 3739.1,
     "low_5d": 3629.4
    },
    "bars_1m": {
-    "count": 596,
-    "last_close": 3642.4
+    "count": 745,
+    "last_close": 3640.2
    },
    "plan": {
     "entry_trigger": 3629.4,
-    "stop": 3646.06,
-    "target": 3596.08,
-    "range_high": 3666.0,
+    "stop": 3635.02,
+    "target": 3618.16,
+    "range_high": 3659.2,
     "range_low": 3629.4,
-    "atr_5m": 6.664,
-    "watch_for": "Wait for price to break below 3629.4 (range low) and hold \u2014 that's the trap. Stop 3646.06 sits above normal wiggle. Bank half at 3596.08, trail the rest. Paper only."
+    "atr_5m": 2.25,
+    "watch_for": "Wait for price to break below 3629.4 (range low) and hold \u2014 that's the trap. Stop 3635.02 sits above normal wiggle. Bank half at 3618.16, trail the rest. Paper only."
    },
    "coil_gate": {
     "alert": false,
     "shadow_only": true,
     "source": "futures",
-    "coil": false,
+    "coil": true,
     "reason": "shadow-only \u2014 futures unpromoted (30+ graded + Nic approval first)"
    }
   },
   {
    "asset": "CL",
    "name": "WTI Crude Oil",
-   "last": 81.65,
-   "chg_1h_pct": -0.171,
-   "chg_24h_pct": 1.127,
+   "last": 81.14,
+   "chg_1h_pct": -0.111,
+   "chg_24h_pct": 0.025,
    "bias": "LONG",
-   "balance_score": 0.666,
+   "balance_score": 0.797,
    "balance_parts": {
-    "compression": 0.614,
-    "efficiency": 0.744
+    "compression": 0.693,
+    "efficiency": 0.954
    },
-   "coiled": false,
+   "coiled": true,
    "stale_market_closed": false,
    "bars_5m": {
-    "count": 947,
-    "last_ts": "2026-12-21T14:58:07+00:00",
-    "high_5d": 81.93,
+    "count": 976,
+    "last_ts": "2026-12-21T17:24:01+00:00",
+    "high_5d": 81.97,
     "low_5d": 76.07
    },
    "bars_1m": {
-    "count": 596,
-    "last_close": 81.65
+    "count": 746,
+    "last_close": 81.14
    },
    "plan": {
-    "entry_trigger": 81.93,
-    "stop": 81.57,
-    "target": 82.65,
-    "range_high": 81.93,
-    "range_low": 80.7,
-    "atr_5m": 0.144,
-    "watch_for": "Wait for price to break above 81.93 (range high) and hold \u2014 that's the trap. Stop 81.57 sits below normal wiggle. Bank half at 82.65, trail the rest. Paper only."
+    "entry_trigger": 81.97,
+    "stop": 81.56,
+    "target": 82.79,
+    "range_high": 81.97,
+    "range_low": 80.91,
+    "atr_5m": 0.164,
+    "watch_for": "Wait for price to break above 81.97 (range high) and hold \u2014 that's the trap. Stop 81.56 sits below normal wiggle. Bank half at 82.79, trail the rest. Paper only."
    },
    "coil_gate": {
     "alert": false,
     "shadow_only": true,
     "source": "futures",
-    "coil": false,
+    "coil": true,
     "reason": "shadow-only \u2014 futures unpromoted (30+ graded + Nic approval first)"
    }
   }
