@@ -1,28 +1,28 @@
 {
- "generated": "2026-12-22T00:09:30.954982+00:00",
+ "generated": "2026-12-22T03:11:26.196547+00:00",
  "week_ending": "2026-12-22",
  "note": "Shadow/paper only. Adjustments tune shadow thresholds only; never a buy gate. Promotion needs >=30 graded calls and Nic's explicit approval.",
  "all_time": {
-  "graded": 24,
-  "decisive": 24,
+  "graded": 26,
+  "decisive": 26,
   "wins": 6,
-  "losses": 18,
+  "losses": 20,
   "expired": 0,
-  "win_rate_pct": 25.0,
-  "avg_r": 1.737,
-  "total_r": 39.949,
-  "avg_days_held": 0.266
+  "win_rate_pct": 23.1,
+  "avg_r": 1.156,
+  "total_r": 28.898,
+  "avg_days_held": 0.255
  },
  "last_7_days": {
-  "graded": 20,
-  "decisive": 20,
+  "graded": 22,
+  "decisive": 22,
   "wins": 5,
-  "losses": 15,
+  "losses": 17,
   "expired": 0,
-  "win_rate_pct": 25.0,
-  "avg_r": 2.512,
-  "total_r": 47.732,
-  "avg_days_held": 0.263
+  "win_rate_pct": 22.7,
+  "avg_r": 1.747,
+  "total_r": 36.681,
+  "avg_days_held": 0.25
  },
  "calibration_by_coil": {
   "<0.70": {
@@ -38,27 +38,27 @@
    "too_few": true
   },
   "0.70-0.79": {
+   "graded": 13,
+   "decisive": 13,
+   "wins": 3,
+   "losses": 10,
+   "expired": 0,
+   "win_rate_pct": 23.1,
+   "avg_r": 1.306,
+   "total_r": 15.668,
+   "avg_days_held": 0.253,
+   "too_few": false
+  },
+  "0.80-0.89": {
    "graded": 12,
    "decisive": 12,
    "wins": 3,
    "losses": 9,
    "expired": 0,
    "win_rate_pct": 25.0,
-   "avg_r": 1.671,
-   "total_r": 18.386,
-   "avg_days_held": 0.264,
-   "too_few": false
-  },
-  "0.80-0.89": {
-   "graded": 11,
-   "decisive": 11,
-   "wins": 3,
-   "losses": 8,
-   "expired": 0,
-   "win_rate_pct": 27.3,
-   "avg_r": 3.05,
-   "total_r": 33.555,
-   "avg_days_held": 0.281,
+   "avg_r": 2.102,
+   "total_r": 25.222,
+   "avg_days_held": 0.268,
    "too_few": false
   },
   "0.90+": {
@@ -76,8 +76,8 @@
  },
  "what_worked": [],
  "what_failed": [
-  "Coil 0.70-0.79: 25.0% wins (3/12), avg 1.671R",
-  "Coil 0.80-0.89: 27.3% wins (3/11), avg 3.05R"
+  "Coil 0.70-0.79: 23.1% wins (3/13), avg 1.306R",
+  "Coil 0.80-0.89: 25.0% wins (3/12), avg 2.102R"
  ],
  "adjustments_applied_shadow_only": [],
  "shadow_params": {
@@ -86,7 +86,7 @@
   "last_adjusted": "2026-12-16T16:13:56.164235+00:00"
  },
  "promotion": {
-  "graded": 24,
+  "graded": 26,
   "min_graded": 30,
   "ready_for_nic_review": false,
   "buy_gate": false
