@@ -1911,3 +1911,16 @@ def test_fetch_json_no_retry_on_404_or_persistent_429():
                                _opener=opener_429,
                                _sleep=lambda s: None) is None
     assert len(calls) == 3  # initial + 2 retries, then fail-open None
+
+
+def test_stage_timer_records_stage_split():
+    # 2026-12-19: remote intraday runs take ~47 min against an hourly
+    # cron; run_diag must show where the time goes (diagnostic only).
+    ticks = iter([100.0, 130.04, 190.0, 195.55])
+    timer = intraday._StageTimer(_clock=lambda: next(ticks))
+    timer.mark('markets_pull')
+    timer.mark('proof_book')
+    summary = timer.summary()
+    assert summary['stage_seconds'] == {'markets_pull': 30.0,
+                                        'proof_book': 60.0}
+    assert summary['total_seconds'] == 95.6

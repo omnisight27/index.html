@@ -131,6 +131,31 @@ def _retry_delay(status, headers, attempt):
     return (2.0, 6.0)[attempt]
 
 
+class _StageTimer:
+    """Per-stage wall-clock for one intraday run (2026-12-19 review).
+
+    Remote runs take ~47 min (data_pulled_at -> generated) against an
+    hourly cron, so commits land every ~2-3.5h instead of hourly — but
+    nothing recorded WHERE the time goes. mark() at each stage boundary
+    and ship the split as run_diag in the output: diagnostic only, no
+    verdict/threshold/feed behavior changes.
+    """
+
+    def __init__(self, _clock=None):
+        self._clock = _clock or time.monotonic
+        self._start = self._last = self._clock()
+        self.stages = {}
+
+    def mark(self, name):
+        now = self._clock()
+        self.stages[name] = round(now - self._last, 1)
+        self._last = now
+
+    def summary(self):
+        return {'stage_seconds': dict(self.stages),
+                'total_seconds': round(self._clock() - self._start, 1)}
+
+
 def fetch_json(url, timeout=30, _opener=None, _sleep=None):
     # Bounded retry on 429/503 (2026-12-11 review): CoinGecko free-tier
     # throttling returned None on the first 429, which silently emptied
@@ -3626,6 +3651,7 @@ def main():
         DATA_DIR = tempfile.mkdtemp(prefix='intraday-check-')
         print(f'=== CHECK MODE: no writes to the repo data dir (using {DATA_DIR}) ===')
     print('INTRADAY: hourly signals...')
+    _timer = _StageTimer()
     # Fresh event list per run (main() may be called twice in-process in
     # tests).
     _GATE_EVENTS = []
@@ -3882,6 +3908,7 @@ def main():
     # Core market data for this run is in hand — stamp the pull time so the
     # frontend can show "Data pulled … ET" for cross-referencing.
     data_pulled_at = datetime.now(timezone.utc).isoformat()
+    _timer.mark('markets_pull')
     # Hourly volatility per coin from the sparklines embedded in the
     # markets payload — zero extra calls. Mover/watch plans read vol from
     # this map (median fallback included); per-coin chart fetches are NOT
@@ -4111,6 +4138,7 @@ def main():
           f'min mcap admitted '
           f'${tail_diag["min_mcap_admitted"] or 0:,.0f}')
 
+    _timer.mark('signal_and_shadow')
     # --- Stocks research track, Phase 1 (display-only + shadow
     # grading): 30 liquid US large-caps, Yahoo Finance v8 chart API
     # (keyless, verified). Phase 2 (2026-11-11, Nic): the universe
@@ -4238,6 +4266,7 @@ def main():
         if _sp is not None:
             _s['plan'] = _sp
 
+    _timer.mark('stock_scan')
     # --- Commodities track (Nic 2026-12-06): gold, silver, oil, gas,
     # copper, platinum, wheat, corn via Yahoo Finance v8 chart futures
     # tickers (keyless, same verified pattern as stock_feed). Futures
@@ -4306,6 +4335,7 @@ def main():
             commodity_diag['skipped'] = f'error: {_e}'
             print(f'  Commodity scan: failed ({_e})')
 
+    _timer.mark('commodity_scan')
     # --- Movers scan (two tiers) over the full top-1,000 universe ---
     # 🚀 MOVER: already moving — |1h| >= 5% or |24h| >= 10%, mcap >= $100M.
     # 👀 WATCH: early signs — |1h| >= 3% AND (volume surge OR fresh inflection).
@@ -4586,6 +4616,7 @@ def main():
                 _it['coil_plan'] = _cp
     print(f'  Coil scan: {len(coils)} coiling with a plan')
 
+    _timer.mark('movers_accum_coils')
     # --- Price-action pattern track, Phase 1 (display-only research) ---
     # Kraken public OHLC (keyless, interval=60) for the bounded
     # universe: assets with active plans + movers + watch + setting-up,
@@ -4895,6 +4926,7 @@ def main():
             cmi_pulse = None
             print(f'  [warn] CMI feed failed (fail-open): {e}')
 
+    _timer.mark('patterns_and_feeds')
     # --- 📒 Proof Book: grade yesterday's calls before recording today's
     # (a call is never graded in the same run that creates it, so the
     # trailing-24h windows can't credit a pre-entry move) ---
@@ -5306,6 +5338,7 @@ def main():
           f"{pstats['open']} open, "
           f"{pstats['graded']} graded, paper P&L ${pstats['paper_pnl_total']:+.2f}")
 
+    _timer.mark('proof_book')
     # --- Options view (Nic 2026-12-06): every plan-bearing signal,
     # ranked by dollar upside on a $250 max position, so Nic can SEE
     # his investment options and decide. VIEW ONLY — nothing here moves
@@ -5458,6 +5491,9 @@ def main():
                   'commodity_record': commodity_record,
                   'commodity_cumulative': commodity_cumulative},
         'coins_scanned': len(mkts),
+        # Stage wall-clock split (2026-12-19): where the ~47 min
+        # remote runtime goes — diagnostic only.
+        'run_diag': _timer.summary(),
         # Shadow universe expansion, Phase 1 (display-only): top shadow
         # longs/shorts and how many shadow coins actually got charts.
         'shadow_longs': shadow_longs,
