@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T09:25:39.759874+00:00",
+ "generated": "2026-12-23T17:12:50.523489+00:00",
  "week_ending": "2026-12-23",
  "note": "Shadow/paper only. Adjustments tune shadow thresholds only; never a buy gate. Promotion needs >=30 graded calls and Nic's explicit approval.",
  "all_time": {
@@ -14,15 +14,15 @@
   "avg_days_held": 0.26
  },
  "last_7_days": {
-  "graded": 24,
-  "decisive": 24,
-  "wins": 6,
-  "losses": 18,
+  "graded": 22,
+  "decisive": 22,
+  "wins": 5,
+  "losses": 17,
   "expired": 0,
-  "win_rate_pct": 25.0,
-  "avg_r": 2.213,
-  "total_r": 50.909,
-  "avg_days_held": 0.279
+  "win_rate_pct": 22.7,
+  "avg_r": 2.28,
+  "total_r": 47.875,
+  "avg_days_held": 0.26
  },
  "calibration_by_coil": {
   "<0.70": {
@@ -79,11 +79,13 @@
   "Coil 0.70-0.79: 20.0% wins (3/15), avg 0.856R",
   "Coil 0.80-0.89: 25.0% wins (4/16), avg 1.906R"
  ],
- "adjustments_applied_shadow_only": [],
+ "adjustments_applied_shadow_only": [
+  "Shadow coil threshold 0.7 -> 0.75: 0.70-0.79 bucket only 20.0% wins"
+ ],
  "shadow_params": {
-  "coiled_threshold": 0.7,
+  "coiled_threshold": 0.75,
   "stop_atr_mult": 2.5,
-  "last_adjusted": "2026-12-16T16:13:56.164235+00:00"
+  "last_adjusted": "2026-12-23T17:12:50.523489+00:00"
  },
  "promotion": {
   "graded": 32,
