@@ -6,7 +6,7 @@ Runs separately from the swing engine (nexintel.py).
 Strategy: hourly momentum + mean-reversion on top 50 coins by market cap.
 Horizon: 1-4 hours. Tighter stops than swing (0.8x hourly vol).
 """
-import json, os, math, sys, tempfile, time, urllib.error, urllib.request, subprocess
+import json, os, math, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, subprocess
 from datetime import datetime, timezone
 
 try:
@@ -156,6 +156,33 @@ class _StageTimer:
                 'total_seconds': round(self._clock() - self._start, 1)}
 
 
+# Fetch telemetry (2026-12-24 review): run_diag stage split (Dec 19/22)
+# showed signal_and_shadow and proof_book each taking ~1,250-1,400s on
+# GitHub Actions vs ~130s locally — consistent with per-coin CoinGecko
+# chart fetches each eating 429 retry sleeps, but not proven. Count
+# calls/attempts/throttles/retry-sleep/failures per host and ship them
+# in run_diag so the bottleneck fix is chosen from evidence.
+# Diagnostic only: fetch behavior, retries and fail-open are unchanged.
+_FETCH_STATS = {}
+
+
+def _fetch_stats_reset():
+    _FETCH_STATS.clear()
+
+
+def _fetch_stats_snapshot():
+    return {host: dict(row) for host, row in sorted(_FETCH_STATS.items())}
+
+
+def _fetch_stat(url, field, amount=1):
+    host = urllib.parse.urlparse(url).hostname or 'unknown'
+    row = _FETCH_STATS.setdefault(host, {
+        'calls': 0, 'attempts': 0, 'throttled': 0,
+        'retry_sleep_s': 0.0, 'failed': 0})
+    row[field] = round(row[field] + amount, 1) \
+        if field == 'retry_sleep_s' else row[field] + amount
+
+
 def fetch_json(url, timeout=30, _opener=None, _sleep=None):
     # Bounded retry on 429/503 (2026-12-11 review): CoinGecko free-tier
     # throttling returned None on the first 429, which silently emptied
@@ -164,23 +191,31 @@ def fetch_json(url, timeout=30, _opener=None, _sleep=None):
     # still failing returns None exactly as before (fail-open).
     opener = _opener or urllib.request.urlopen
     sleep = _sleep or time.sleep
+    _fetch_stat(url, 'calls')
     for attempt in range(3):
         req = urllib.request.Request(
             url, headers={'User-Agent': 'NexIntel-Intraday/1.0'})
+        _fetch_stat(url, 'attempts')
         try:
             with opener(req, timeout=timeout) as r:
                 return json.loads(r.read().decode())
         except urllib.error.HTTPError as e:
+            if e.code in (429, 503):
+                _fetch_stat(url, 'throttled')
             delay = _retry_delay(e.code, e.headers, attempt)
             if delay is None:
+                _fetch_stat(url, 'failed')
                 print(f'  [warn] {url[:70]}... failed: {e}')
                 return None
             print(f'  [warn] {url[:70]}... HTTP {e.code}, '
                   f'retry {attempt + 1}/2 in {delay:.0f}s')
+            _fetch_stat(url, 'retry_sleep_s', delay)
             sleep(delay)
         except Exception as e:
+            _fetch_stat(url, 'failed')
             print(f'  [warn] {url[:70]}... failed: {e}')
             return None
+    _fetch_stat(url, 'failed')
     return None
 
 def fetch_text(url, timeout=30):
@@ -3652,6 +3687,7 @@ def main():
         print(f'=== CHECK MODE: no writes to the repo data dir (using {DATA_DIR}) ===')
     print('INTRADAY: hourly signals...')
     _timer = _StageTimer()
+    _fetch_stats_reset()
     # Fresh event list per run (main() may be called twice in-process in
     # tests).
     _GATE_EVENTS = []
@@ -5492,8 +5528,10 @@ def main():
                   'commodity_cumulative': commodity_cumulative},
         'coins_scanned': len(mkts),
         # Stage wall-clock split (2026-12-19): where the ~47 min
-        # remote runtime goes — diagnostic only.
-        'run_diag': _timer.summary(),
+        # remote runtime goes — diagnostic only. Fetch telemetry
+        # (2026-12-24) rides along: per-host calls/throttles/sleep.
+        'run_diag': {**_timer.summary(),
+                     'fetch': _fetch_stats_snapshot()},
         # Shadow universe expansion, Phase 1 (display-only): top shadow
         # longs/shorts and how many shadow coins actually got charts.
         'shadow_longs': shadow_longs,

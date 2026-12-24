@@ -1924,3 +1924,34 @@ def test_stage_timer_records_stage_split():
     assert summary['stage_seconds'] == {'markets_pull': 30.0,
                                         'proof_book': 60.0}
     assert summary['total_seconds'] == 95.6
+
+
+def test_fetch_stats_count_throttles_and_failures():
+    # 2026-12-24: run_diag fetch telemetry must prove (or refute) that
+    # 429 retry sleep is the Actions runtime bottleneck — counts only,
+    # fetch behavior unchanged.
+    intraday._fetch_stats_reset()
+    calls = []
+
+    def opener(req, timeout=None):
+        calls.append(1)
+        if len(calls) < 3:
+            raise _http_error(429)
+        return _FakeResponse({'ok': True})
+
+    assert intraday.fetch_json('https://api.coingecko.com/x',
+                               _opener=opener,
+                               _sleep=lambda s: None) == {'ok': True}
+
+    def opener_404(req, timeout=None):
+        raise _http_error(404)
+
+    assert intraday.fetch_json('https://api.coingecko.com/y',
+                               _opener=opener_404,
+                               _sleep=lambda s: None) is None
+    snap = intraday._fetch_stats_snapshot()
+    assert snap == {'api.coingecko.com': {
+        'calls': 2, 'attempts': 4, 'throttled': 2,
+        'retry_sleep_s': 8.0, 'failed': 1}}
+    intraday._fetch_stats_reset()
+    assert intraday._fetch_stats_snapshot() == {}
