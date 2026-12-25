@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25T03:13:40.053798+00:00",
+ "generated": "2026-12-25T11:01:37.927405+00:00",
  "source": "Yahoo v8 chart (keyless, may lag ~10-15m)",
  "note": "Sim/paper planning levels only. Display+shadow; never a buy gate.",
  "futures": [
@@ -13,7 +13,7 @@
    "balance_score": 0.541,
    "balance_parts": {
     "compression": 0.421,
-    "efficiency": 0.721
+    "efficiency": 0.72
    },
    "coiled": false,
    "stale_market_closed": true,
@@ -25,7 +25,7 @@
    },
    "bars_1m": {
     "count": 211,
-    "last_close": 7495.0
+    "last_close": 7495.25
    },
    "plan": {
     "entry_trigger": 7499.75,
@@ -49,12 +49,12 @@
    "name": "E-mini Nasdaq-100 (MNQ micro = same level)",
    "last": 28272.5,
    "chg_1h_pct": -0.302,
-   "chg_24h_pct": 1.579,
+   "chg_24h_pct": 1.574,
    "bias": "LONG",
    "balance_score": 0.593,
    "balance_parts": {
-    "compression": 0.417,
-    "efficiency": 0.855
+    "compression": 0.418,
+    "efficiency": 0.854
    },
    "coiled": false,
    "stale_market_closed": true,
@@ -95,7 +95,7 @@
    "balance_score": 0.779,
    "balance_parts": {
     "compression": 0.683,
-    "efficiency": 0.921
+    "efficiency": 0.922
    },
    "coiled": false,
    "stale_market_closed": true,
@@ -806,8 +806,14 @@
    "stop": 81.25,
    "balance_score": 0.888,
    "ts_open": "2026-12-24T03:15:10.539730+00:00",
-   "status": "open",
-   "seal": "29e39219b366ce155d2468de4fb2dafd935f066f5d3364ee2656efee88488d9b"
+   "status": "expired",
+   "seal": "29e39219b366ce155d2468de4fb2dafd935f066f5d3364ee2656efee88488d9b",
+   "outcome": "expire",
+   "exit_price": 80.93,
+   "result_pct": 0.111,
+   "r_multiple": 0.391,
+   "days_held": 1.324,
+   "ts_close": "2026-12-25T11:01:37.927405+00:00"
   },
   {
    "id": "fut-GC-2026-12-24-LONG",
@@ -836,18 +842,18 @@
  },
  "learn_summary": {
   "all_time": {
-   "graded": 34,
+   "graded": 35,
    "decisive": 34,
    "wins": 8,
    "losses": 26,
-   "expired": 0,
+   "expired": 1,
    "win_rate_pct": 23.5,
-   "avg_r": 1.096,
-   "total_r": 36.156,
-   "avg_days_held": 0.268
+   "avg_r": 1.075,
+   "total_r": 36.547,
+   "avg_days_held": 0.298
   },
   "promotion": {
-   "graded": 34,
+   "graded": 35,
    "min_graded": 30,
    "ready_for_nic_review": true,
    "buy_gate": false
