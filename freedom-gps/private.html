@@ -56,6 +56,7 @@ input{width:100%;padding:12px;margin:0 0 10px;background:var(--bg);border:1px so
 .status{min-height:22px;color:var(--gold);font-weight:600}
 ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8px}
 .masked .amt{filter:blur(7px);user-select:none}
+.lines{margin:14px 0 0}.lines h3{margin:18px 0 8px;color:var(--gold);font-size:17px}.line{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px}.line b{font-size:16px}.line span{color:var(--muted);text-align:right;overflow-wrap:anywhere}.emptyline{color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
@@ -134,6 +135,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
           </div>
           <div class="status" id="data-status" role="status"></div>
         </div>
+      <div class="card"><div class="lines" data-lines="dashboard"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
       <section data-panel="route" hidden>
@@ -146,6 +148,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
           </div>
           <p>Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.</p>
         </div>
+      <div class="card"><div class="lines" data-lines="route"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
       <section data-panel="forecast" hidden>
@@ -157,6 +160,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
             <div class="tile"><b>Recorded</b><span data-field="created_at">—</span></div>
           </div>
         </div>
+      <div class="card"><div class="lines" data-lines="forecast"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
       <section data-panel="accounts" hidden>
@@ -168,6 +172,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
             <div class="tile"><b>Current balance</b><span class="amt" data-field="current_balance">—</span></div>
           </div>
         </div>
+      <div class="card"><div class="lines" data-lines="accounts"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
       <section data-panel="moneyin" hidden>
@@ -178,6 +183,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
             <div class="tile"><b>Money out / month</b><span class="amt" data-field="monthly_out">—</span></div>
           </div>
         </div>
+      <div class="card"><div class="lines" data-lines="moneyin"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
       <section data-panel="bills" hidden>
@@ -189,6 +195,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
             <li>Take one next move third, in bottom-line dollars.</li>
           </ul>
         </div>
+      <div class="card"><div class="lines" data-lines="bills"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
       <section data-panel="bigpicture" hidden>
@@ -200,6 +207,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
             <div class="tile"><b>Credit score</b><span data-field="credit_score">—</span></div>
           </div>
         </div>
+      <div class="card"><div class="lines" data-lines="bigpicture"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
       <section data-panel="upload" hidden>
@@ -209,6 +217,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
           <input type="file" id="upload-file" />
           <div class="status" id="upload-status" role="status"></div>
         </div>
+      <div class="card"><div class="lines" data-lines="upload"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
       <section data-panel="credit" hidden>
@@ -219,6 +228,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
             <div class="tile"><b>Next move</b><span data-field="next_move">—</span></div>
           </div>
         </div>
+      <div class="card"><div class="lines" data-lines="credit"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
       <section data-panel="omnisight" hidden>
@@ -226,6 +236,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
           <p>OmniSight reads every wealth door for you: land, grants, trading, stocks, ETFs, bonds, funds, crypto, cash yields, real estate, business, and franchises, then brings one next move in bottom-line dollars.</p>
           <p><a href="../index.html">Open OmniSight home</a> for markets, picks, land, grants, and every wealth door.</p>
         </div>
+      <div class="card"><div class="lines" data-lines="omnisight"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
       <section data-panel="privacy" hidden>
@@ -237,6 +248,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
           </div>
           <p id="signed-in"></p>
         </div>
+      <div class="card"><div class="lines" data-lines="privacy"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
       <section data-panel="hide" hidden>
@@ -244,6 +256,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
           <p>Your amounts are hidden on this screen. Tap Show amounts when you are ready to see them again.</p>
           <button class="btn primary" id="show-amounts" type="button">Show amounts</button>
         </div>
+      <div class="card"><div class="lines" data-lines="hide"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
     </div>
 
@@ -385,6 +398,93 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     btn.addEventListener('click', function () { livSay(btn.getAttribute('data-liv')); });
   });
 
+
+  // Line-by-line renderer: every signed-in record becomes a visible line. No blank panels.
+  function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function findArrays(obj,key,out,seen){
+    out=out||[]; seen=seen||[];
+    if(!obj||typeof obj!=='object'||seen.indexOf(obj)>=0)return out; seen.push(obj);
+    Object.keys(obj).forEach(function(k){
+      var v=obj[k];
+      if(Array.isArray(v)&&k.toLowerCase().indexOf(key)>=0&&v.length&&typeof v[0]==='object')out.push(v);
+      else if(v&&typeof v==='object')findArrays(v,key,out,seen);
+    }); return out;
+  }
+  function firstArray(d,keys){for(var i=0;i<keys.length;i++){var a=findArrays(d,keys[i]);if(a.length)return a.sort(function(x,y){return y.length-x.length;})[0];}return [];}
+  function fmtVal(k,v){
+    if(v===null||v===undefined||v==='')return null;
+    if(typeof v==='boolean')return v?'Yes':'No';
+    if(typeof v==='number'){
+      if(/balance|amount|owed|debt|income|payment|minimum|limit|value|equity|spend|budget|cost|price|total|leftover|surplus|extra|principal/i.test(k))return money(v);
+      if(/rate|apr|apy|percent/i.test(k))return v+'%';
+      return v.toLocaleString('en-US');
+    }
+    if(typeof v==='object')return null;
+    return String(v);
+  }
+  var SKIP=/^(id|owner|owner_id|user_id|plaid|created_at|updated_at|source_id|account_id|asset_id)$/i;
+  function lineHtml(item,idx){
+    if(!item||typeof item!=='object')return '<div class="line"><b>'+esc(item)+'</b></div>';
+    var name=item.name||item.title||item.service||item.label||item.category||item.person||item.institution||('Line '+(idx+1));
+    var parts=[];
+    Object.keys(item).forEach(function(k){
+      if(SKIP.test(k)||['name','title','service','label'].indexOf(k)>=0)return;
+      var v=fmtVal(k,item[k]); if(v!==null)parts.push(k.replace(/_/g,' ')+': '+v);
+    });
+    return '<div class="line"><b>'+esc(name)+'</b><span class="amt">'+esc(parts.join(' · ')||'Recorded')+'</span></div>';
+  }
+  function sectionHtml(title,arr){
+    if(!arr||!arr.length)return '<h3>'+esc(title)+'</h3><p class="emptyline">No signed-in '+esc(title.toLowerCase())+' lines yet. Liv will show each one here as soon as it connects.</p>';
+    return '<h3>'+esc(title)+' ('+arr.length+')</h3>'+arr.map(lineHtml).join('');
+  }
+  function scalarLines(d){
+    var out=[];
+    (function walk(o,prefix,depth){
+      if(!o||typeof o!=='object'||depth>2)return;
+      Object.keys(o).forEach(function(k){
+        var v=o[k];
+        if(Array.isArray(v)){out.push({name:(prefix?prefix+' ':'')+k.replace(/_/g,' '),detail:v.length+' lines'});}
+        else if(v&&typeof v==='object')walk(v,(prefix?prefix+' ':'')+k.replace(/_/g,' '),depth+1);
+        else {var f=fmtVal(k,v); if(f!==null&&!SKIP.test(k))out.push({name:(prefix?prefix+' ':'')+k.replace(/_/g,' '),detail:f});}
+      });
+    })(d,'',0);
+    return out.slice(0,80);
+  }
+  function renderDashboard(d){
+    if(!d)return;
+    var accounts=firstArray(d,['account']);
+    var assets=firstArray(d,['asset']);
+    var bills=firstArray(d,['bill']);
+    var subs=firstArray(d,['subscription']);
+    var spending=firstArray(d,['spending']);
+    var income=firstArray(d,['income']);
+    var cliffs=firstArray(d,['cliff']);
+    var deadlines=firstArray(d,['deadline']);
+    var route=firstArray(d,['route','payoff','plan']);
+    var forecast=firstArray(d,['forecast','scenario','cycle','leftover']);
+    var debts=accounts.filter(function(a){return /card|loan|mortgage|debt|medical/i.test(JSON.stringify(a).slice(0,300))||Number(a.balance||a.owed||0)>0;});
+    var credit=accounts.filter(function(a){return /card|credit|apr|limit|promo/i.test(JSON.stringify(a).slice(0,400));});
+    var map={
+      dashboard: sectionHtml('Your signed-in summary',scalarLines(d))+sectionHtml('Accounts',accounts),
+      route: sectionHtml('Payoff route debts',debts.length?debts:accounts)+sectionHtml('Rate cliffs',cliffs)+sectionHtml('Deadlines',deadlines)+sectionHtml('Route plan',route),
+      forecast: sectionHtml('Forecast lines',forecast)+sectionHtml('Deadlines',deadlines)+sectionHtml('Your signed-in summary',scalarLines(d)),
+      accounts: sectionHtml('Accounts',accounts)+sectionHtml('Assets',assets),
+      moneyin: sectionHtml('Money in',income)+sectionHtml('Spending',spending),
+      bills: sectionHtml('Bills',bills)+sectionHtml('Subscriptions',subs),
+      bigpicture: sectionHtml('Assets',assets)+sectionHtml('Accounts',accounts)+sectionHtml('Spending',spending),
+      upload: sectionHtml('Records ready to update',scalarLines(d).slice(0,20)),
+      credit: sectionHtml('Credit accounts',credit.length?credit:accounts)+sectionHtml('Rate cliffs',cliffs),
+      omnisight: sectionHtml('Wealth doors from your numbers',assets)+sectionHtml('Accounts',accounts),
+      privacy: '<h3>Your private records</h3><p class="emptyline">Only records owned by your signed-in account load here, line by line, and nothing private is printed in this page itself.</p>'+sectionHtml('Record counts',scalarLines(d).filter(function(x){return /lines$/.test(x.detail);})),
+      hide: '<h3>Amounts hidden</h3><p class="emptyline">Your lines stay here with amounts hidden until you tap Show amounts.</p>'
+    };
+    Object.keys(map).forEach(function(name){
+      var el=document.querySelector('[data-lines="'+name+'"]'); if(el)el.innerHTML=map[name];
+    });
+    state.counts={accounts:accounts.length,assets:assets.length,bills:bills.length,subscriptions:subs.length,spending:spending.length,income:income.length};
+    say(dataStatus,'Liv loaded your signed-in lines: '+accounts.length+' accounts, '+assets.length+' assets, '+bills.length+' bills, '+subs.length+' subscriptions. Only records owned by your account can load here.');
+  }
+
   // Row Level Security returns only rows owned by the signed-in account.
   function loadOwnRecords() {
     say(dataStatus, 'Liv is checking for your private records…');
@@ -403,7 +503,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
           .then(function (dr) {
             try {
               var payload = dr.data && dr.data[0] ? JSON.parse(dr.data[0].content) : null;
-              if (payload && payload.tiles) { state.snapshot = Object.assign({}, state.snapshot || {}, payload.tiles); state.dashboard = payload.dashboard; }
+              if (payload) { if(payload.tiles)state.snapshot = Object.assign({}, state.snapshot || {}, payload.tiles); state.dashboard = payload.dashboard||payload; renderDashboard(state.dashboard); }
             } catch (e) {}
             fillFields(); livSay('today');
           });
