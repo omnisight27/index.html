@@ -166,13 +166,13 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
         </div>
         <div class="dashcard nextmonth">
           <button class="expand" type="button" data-expand="nextmonth-detail">Open ▾</button>
-          <h2>Next Month — What To Do</h2>
+          <h2 id="nextmonth-title">Next Month — January 2027 — What To Do</h2>
           <p class="summary" id="nextmonth-summary">Next month in plain words: what to pay, in order, and what renews on its own.</p>
           <div id="nextmonth-detail" hidden><div class="lines" data-lines="nextmonth"><p class="emptyline">Liv loads next month here, payment by payment.</p></div></div>
         </div>
         <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="growing-detail">Open ▾</button><h2>Your Money, Growing</h2><p class="summary" id="growing-summary">Today to next December — on the avalanche plan. Your net worth and debt load here from your signed-in records.</p><div id="growing-detail" hidden><div class="lines" data-lines="growing"></div></div></div>
         <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="charts-detail">Open ▾</button><h2>Charts</h2><p class="summary" id="charts-summary">Debt by type, and your debts highest to lowest.</p><div id="charts-detail" hidden><div class="lines" data-lines="charts"></div></div></div>
-        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="inorder-detail">Open ▾</button><h2 id="inorder-title">This Month — In The Order It's Paid</h2><p class="summary" id="inorder-summary">What goes out this month, what is still to go, and what is paid.</p><div id="inorder-detail" hidden><div class="lines" data-lines="inorder"></div></div></div>
+        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="inorder-detail">Open ▾</button><h2 id="inorder-title">January 2027 — In The Order It's Paid</h2><p class="summary" id="inorder-summary">What goes out this month, what is still to go, and what is paid.</p><div id="inorder-detail" hidden><div class="lines" data-lines="inorder"></div></div></div>
         <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="today-detail">Open ▾</button><h2>Today — savings &amp; due before payday</h2><p class="summary" id="today-summary">Your savings and what is due before month end load here.</p><div id="today-detail" hidden><div class="lines" data-lines="today"></div></div></div>
         <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="leftover-detail">Open ▾</button><h2>This month's leftover</h2><p class="summary" id="leftover-summary">What is left over this month after the route payment.</p><div id="leftover-detail" hidden><div class="lines" data-lines="leftover"></div></div></div>
 <div class="dashcard nextmonth"><h2>Account by amount</h2><p class="summary">This month account payments, by amount.</p></div>
@@ -199,7 +199,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
 <div class="dashcard darkcard"><button class="circle" type="button" data-expand-card aria-label="Expand today">▾</button><h2>TODAY</h2><p class="summary">the numbers that move — update them right here</p><div hidden><div class="lines" data-lines="moneytoday"></div></div></div>
 <div class="dashcard grad">
  <div class="monthnav"><button type="button" id="month-prev" aria-label="Previous month">‹</button><button type="button" id="month-next" aria-label="Next month">›</button></div>
- <h2><span id="money-month-title">THIS MONTH</span> <button class="help" type="button" data-help="Actually landed is real after-tax pay that posted. Money out is what left by card and cash. Left over is landed pay minus money out.">?</button></h2>
+ <h2><span id="money-month-title">JANUARY 2027</span> <button class="help" type="button" data-help="Actually landed is real after-tax pay that posted. Money out is what left by card and cash. Left over is landed pay minus money out.">?</button></h2>
  <div class="statgrid">
   <div class="stat"><b>Actually landed</b><span class="amt" id="mi-landed">—</span><small>real after-tax pay that posted</small></div>
   <div class="stat"><b>Money out</b><span class="amt" id="mi-out">—</span><small id="mi-out-note">by card · cash</small></div>
@@ -215,7 +215,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
 </section>
 
       <section data-panel="bills" hidden>
-<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Pay schedule</h2><p class="summary">Still due, paid, and all, in due order.</p><div hidden><div class="lines" data-lines="payschedule"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Bills</h2><p class="summary">Every bill, due day by due day.</p><div hidden><div class="lines" data-lines="billsonly"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Subscriptions</h2><p class="summary">What renews on its own, and what card it hits.</p><div hidden><div class="lines" data-lines="subsonly"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Money in &amp; out — last 3 months</h2><p class="summary">Where each month's money went.</p><div hidden><div class="lines" data-lines="inout3"></div></div></div>
+<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Pay schedule — January 2027</h2><p class="summary" id="payschedule-summary">Bills due in January 2027, in due order.</p><div hidden><div class="lines" data-lines="payschedule"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Bills due in January 2027</h2><p class="summary" id="bills-summary">Every bill due in January 2027, due day by due day.</p><div hidden><div class="lines" data-lines="billsonly"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Subscriptions renewing in January 2027</h2><p class="summary" id="subs-summary">What renews on its own in January 2027, and what card it hits.</p><div hidden><div class="lines" data-lines="subsonly"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Money in &amp; out — last 3 months</h2><p class="summary">Where each month's money went.</p><div hidden><div class="lines" data-lines="inout3"></div></div></div>
 </section>
 
       <section data-panel="bigpicture" hidden>
@@ -264,6 +264,13 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
   $('today-line').textContent = today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   var hour = today.getHours();
   $('greeting').textContent = hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
+  // Moving into the new month: in the last week of a month the operating
+  // month rolls forward, so on Dec 29 the cards already plan January 2027.
+  var planDate = today.getDate() >= 25
+    ? new Date(today.getFullYear(), today.getMonth() + 1, 1)
+    : new Date(today.getFullYear(), today.getMonth(), 1);
+  var planLabel = planDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  var planKey = planDate.getFullYear() + '-' + String(planDate.getMonth() + 1).padStart(2, '0');
 
   // Tabs: every tab opens its own panel, nothing dead-ends.
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-tab]'));
@@ -340,7 +347,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
   }
   function prettyDate(v) {
     if (!v) return null;
-    var d = new Date(v);
+    var d = /^\d{4}-\d{2}-\d{2}/.test(String(v)) ? new Date(String(v).slice(0, 10) + 'T12:00:00') : new Date(v);
     return isNaN(d) ? String(v) : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   }
   var MONEY_FIELDS = ['net_worth','total_debt','debt','interest_saved','liquidity','current_balance','monthly_income','monthly_out','assets','monthly_surplus'];
@@ -386,6 +393,13 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       if (money(snap.net_worth)) parts.push('Your signed-in net worth is ' + money(snap.net_worth) + '.');
       if (prettyDate(snap.debt_free_date)) parts.push('Your current debt-free date is ' + prettyDate(snap.debt_free_date) + '.');
       if (money(snap.interest_saved)) parts.push('Your route is showing ' + money(snap.interest_saved) + ' of interest saved.');
+      var plan = state.planSummary;
+      if (plan) {
+        parts.push('Moving into ' + plan.label + ', you have ' + plan.billsCount + ' bills due totaling ' + money(plan.billsTotal) + ' and ' + plan.subsCount + ' subscriptions renewing totaling ' + money(plan.subsTotal) + ', with ' + money(plan.goingOut) + ' going out in all across ' + plan.payCount + ' payments.');
+        plan.cliffs.forEach(function (c) {
+          parts.push(c.name + ' 0% ends ' + c.when + ', so we decide by ' + c.decide + ' — a new 0% transfer, emergency headroom after understanding, or finishing monthly.');
+        });
+      }
       setLivDaily(parts.join(' '),
         snap.next_move ? 'Your one next move is ' + snap.next_move + ', and I will keep watching your floors and cliffs with you.'
         : 'Your one next move is to review the next payment due and the next rate cliff, and I will keep watching your floors with you.');
@@ -486,15 +500,28 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     if(monthYear(snap.debt_free_date))reduceBits.push('Debt-free '+monthYear(snap.debt_free_date));
     if(monthlyPay!==null)reduceBits.push('Monthly payments '+money(monthlyPay));
     if(reduceBits.length)$('reduce-summary').textContent=reduceBits.join(' · ');
+    function cliffWhen(c){return c.promoEnd||c.promoEnds||c.deadline||c.date||c.endDate;}
+    cliffs=cliffs.slice().sort(function(a,b){return String(cliffWhen(a)||'').localeCompare(String(cliffWhen(b)||''));});
+    function decideBy(when){
+      if(!when)return null;
+      var d=new Date(String(when).slice(0,10)+'T12:00:00');
+      if(isNaN(d))return null;
+      d.setMonth(d.getMonth()-2);
+      return prettyDate(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
+    }
     if(cliffs.length){
       $('promo-summary').textContent=cliffs.map(function(c){
         var nm=c.name||c.title||c.label||'0% card';
-        var when=c.promoEnd||c.promoEnds||c.deadline||c.date||c.endDate;
-        return nm+(when?' by '+prettyDate(when):'');
+        var when=cliffWhen(c);
+        return nm+(when?' by '+prettyDate(when)+' (decide by '+decideBy(when)+')':'');
       }).join(' · ')+' — Emergency is the backstop.';
     }
-    var nextDate=new Date(today.getFullYear(),today.getMonth()+1,1);
-    var nextLabel=nextDate.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    var nextLabel=planLabel;
+    var janBills=bills.slice().sort(function(a,b){return (Number(a.dueDay||99))-(Number(b.dueDay||99));});
+    var janSubs=subs.slice().sort(function(a,b){return (Number(a.renewalDay||a.dueDay||99))-(Number(b.renewalDay||b.dueDay||99));});
+    function amtOf(x){return Number(x.amount||x.monthlyAmount||x.value||0)||0;}
+    var billsTotal=janBills.reduce(function(t,x){return t+amtOf(x);},0);
+    var subsTotal=janSubs.reduce(function(t,x){return t+amtOf(x);},0);
     var goingOut=findNumber(d,['nextMonthTotal','goingOut','totalGoingOut']);
     if(goingOut===null){
       goingOut=0;
@@ -503,13 +530,20 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       if(!goingOut)goingOut=null;
     }
     var payCount=bills.length+debts.length;
+    $('nextmonth-title').textContent='Next Month — '+nextLabel+' — What To Do';
     $('nextmonth-summary').textContent=nextLabel+' — in plain words: what to pay, in order, and what renews on its own.'
-      +(goingOut!==null?' '+money(goingOut)+' going out · '+payCount+' payments to make · '+subs.length+' subscriptions renew on their own.':'');
+      +(goingOut!==null?' '+money(goingOut)+' going out · '+payCount+' payments to make · '+subs.length+' subscriptions renew on their own.':'')
+      +' Bills due in '+nextLabel+' total '+money(billsTotal)+', and subscriptions renewing total '+money(subsTotal)+'.';
+    $('payschedule-summary').textContent='Bills due in '+nextLabel+', in due order: '+janBills.length+' bills totaling '+money(billsTotal)+', plus '+janSubs.length+' subscriptions renewing totaling '+money(subsTotal)+'.';
+    $('bills-summary').textContent='Every bill due in '+nextLabel+', due day by due day: '+janBills.length+' bills totaling '+money(billsTotal)+'.';
+    $('subs-summary').textContent='What renews on its own in '+nextLabel+': '+janSubs.length+' subscriptions totaling '+money(subsTotal)+'.';
+    state.planSummary={label:nextLabel,billsCount:janBills.length,billsTotal:billsTotal,subsCount:janSubs.length,subsTotal:subsTotal,goingOut:goingOut,payCount:payCount,
+      cliffs:cliffs.map(function(c){return {name:c.name||c.title||c.label||'0% card',when:prettyDate(cliffWhen(c)),decide:decideBy(cliffWhen(c))};}).filter(function(c){return c.when&&c.decide;})};
 
     var yr=today.getFullYear()+1;
     $('growing-summary').textContent='Today to Dec '+yr+' — on the avalanche plan'+(money(snap.net_worth)?'. Net worth '+money(snap.net_worth):'')+(money(snap.total_debt||snap.debt)?' · Debt '+money(snap.total_debt||snap.debt):'')+'.';
-    $('charts-summary').textContent=today.toLocaleDateString('en-US',{month:'long',year:'numeric'})+' — Debt By Type, And Your Debts Highest To Lowest'+(money(snap.total_debt||snap.debt)?'. Total debt '+money(snap.total_debt||snap.debt)+' across your debts.':'.');
-    $('inorder-title').textContent=today.toLocaleDateString('en-US',{month:'long',year:'numeric'})+" — In The Order It's Paid";
+    $('charts-summary').textContent=planLabel+' — Debt By Type, And Your Debts Highest To Lowest'+(money(snap.total_debt||snap.debt)?'. Total debt '+money(snap.total_debt||snap.debt)+' across your debts.':'.');
+    $('inorder-title').textContent=planLabel+" — In The Order It's Paid";
     if(goingOut!==null)$('inorder-summary').textContent=money(goingOut)+' going out · '+payCount+' payments to make · '+subs.length+' subscriptions renew on their own.';
     var savings=findNumber(d,['savings','emergency','emergencyFund']);
     $('today-summary').textContent=(savings!==null?'Savings '+money(savings)+' · ':'')+(goingOut!==null?money(goingOut)+' due before month end.':'What is due before month end loads here.');
@@ -519,11 +553,11 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       dashboard: sectionHtml('Accounts',accounts)+sectionHtml('Assets',assets),
       growing: sectionHtml('Assets',assets)+sectionHtml('Accounts',accounts),
       charts: sectionHtml('Your debts, highest to lowest',debts.slice().sort(function(a,b){return (Number(b.balance||b.owed||0))-(Number(a.balance||a.owed||0));})),
-      inorder: sectionHtml('Bills to pay',bills)+sectionHtml('Subscriptions that renew',subs)+sectionHtml('Debt payments',debts),
+      inorder: sectionHtml('Bills due in '+planLabel,janBills)+sectionHtml('Subscriptions renewing in '+planLabel,janSubs)+sectionHtml('Debt payments due in '+planLabel,debts),
       today: sectionHtml('Assets',assets)+sectionHtml('Bills due',bills),
       leftover: sectionHtml('Money in',income)+sectionHtml('Spending',spending),
       promo: sectionHtml('0% deadlines',cliffs),
-      nextmonth: sectionHtml('Bills to pay',bills)+sectionHtml('Subscriptions that renew',subs),
+      nextmonth: sectionHtml('Bills due in '+planLabel,janBills)+sectionHtml('Subscriptions renewing in '+planLabel,janSubs)+sectionHtml('Debt payments due in '+planLabel,debts),
       route: sectionHtml('Debts in the payoff route',debts.length?debts:accounts)+sectionHtml('0% deadlines',cliffs)+sectionHtml('Deadlines',deadlines)+sectionHtml('Route plan',route),
       forecast: sectionHtml('Deadlines',deadlines)+sectionHtml('0% deadlines',cliffs),
       accounts: sectionHtml('Accounts',accounts)+sectionHtml('Assets',assets),
@@ -542,13 +576,42 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     var monthKeys=Object.keys(months).sort(); var curMonth=monthKeys[monthKeys.length-1]||'';
     var miIncome=curMonth?income.filter(function(x){return monthOf(x)===curMonth;}):income;
     var miSpend=curMonth?spending.filter(function(x){return monthOf(x)===curMonth;}):spending;
-    var landed=findNumber(d,['actuallyLanded','actualLanded','landedTotal']); if(landed===null)landed=sumAmt(miIncome);
-    var outAmt=sumAmt(miSpend); var leftAmt=landed-outAmt;
-    if(curMonth)$('money-month-title').textContent=new Date(curMonth+'-02T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}).toUpperCase();
-    $('mi-landed').textContent=money(landed)||'—'; $('mi-out').textContent=money(outAmt)||'—'; $('mi-left').textContent=money(leftAmt)||'—';
-    $('mi-landed-note').textContent=money(sumAmt(miIncome))+' actually landed'+(curMonth?' in '+new Date(curMonth+'-02T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}):'')+' so far.';
     var avg=findNumber(d,['monthlyAverage','averageMonthly','monthlyIncomeAverage']); if(avg===null&&income.length)avg=sumAmt(income)/Math.max(1,monthKeys.length||1);
     $('mi-average-note').textContent=(avg!==null?money(avg)+'/mo — on file.':'Your monthly average on file loads here.');
+    var janIncome=income.filter(function(x){return monthOf(x)===planKey;});
+    var janSpend=spending.filter(function(x){return monthOf(x)===planKey;});
+    var janLanded=janIncome.length?sumAmt(janIncome):null;
+    var janOut=janSpend.length?sumAmt(janSpend):goingOut;
+    var views={
+      plan:{title:planLabel.toUpperCase(),landed:janLanded,out:janOut,
+        left:(janLanded!==null?janLanded:avg)!==null&&janOut!==null?(janLanded!==null?janLanded:avg)-janOut:null,
+        note:janIncome.length?money(janLanded)+' actually landed in '+planLabel+' so far.'
+          :'Nothing has landed in '+planLabel+' yet, so Liv plans from your on-file monthly average'+(avg!==null?' of '+money(avg):'')+' and the '+money(janOut)+' scheduled to go out.',
+        income:janIncome,spend:janSpend.length?janSpend:janBills.concat(janSubs),
+        spendTitle:janSpend.length?'Spending':'Scheduled out in '+planLabel},
+      actual:{title:curMonth?new Date(curMonth+'-02T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}).toUpperCase():'THIS MONTH',
+        landed:sumAmt(miIncome),out:sumAmt(miSpend),left:sumAmt(miIncome)-sumAmt(miSpend),
+        note:money(sumAmt(miIncome))+' actually landed'+(curMonth?' in '+new Date(curMonth+'-02T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}):'')+' so far.',
+        income:miIncome,spend:miSpend,spendTitle:'Spending'}
+    };
+    function setMoneyView(name){
+      var v=views[name]; if(!v)return; state.moneyView=name;
+      $('money-month-title').textContent=v.title;
+      $('mi-landed').textContent=v.landed===null?'—':(money(v.landed)||'—');
+      $('mi-out').textContent=v.out===null?'—':(money(v.out)||'—');
+      $('mi-left').textContent=v.left===null?'—':(money(v.left)||'—');
+      $('mi-landed-note').textContent=v.note;
+      var landedEl=document.querySelector('[data-lines="moneylanded"]');
+      if(landedEl)landedEl.innerHTML=sectionHtml('What actually landed',v.income);
+      var spendEl=document.querySelector('[data-lines="moneyspending"]');
+      if(spendEl)spendEl.innerHTML=sectionHtml(v.spendTitle,v.spend);
+      var todayEl=document.querySelector('[data-lines="moneytoday"]');
+      if(todayEl)todayEl.innerHTML=sectionHtml('Money in',v.income)+sectionHtml(v.spendTitle,v.spend);
+    }
+    state.setMoneyView=setMoneyView;
+    var mp=$('month-prev'),mn=$('month-next');
+    if(mp&&!mp.dataset.bound){mp.dataset.bound='1';mp.addEventListener('click',function(){if(state.setMoneyView)state.setMoneyView('actual');});}
+    if(mn&&!mn.dataset.bound){mn.dataset.bound='1';mn.addEventListener('click',function(){if(state.setMoneyView)state.setMoneyView('plan');});}
     var people={}; income.forEach(function(x){var k=x.person||x.name||'Household';people[k]=(people[k]||0)+(Number(x.amount||0)||0);});
     var personLines=Object.keys(people).map(function(k){return {name:k,amount:people[k]};});
     var sortedDebts=debts.slice().sort(function(a,b){return (Number(b.balance||b.owed||0))-(Number(a.balance||a.owed||0));});
@@ -569,8 +632,8 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       forecastchange:sectionHtml('0% deadlines',cliffs),
       cardspending:sectionHtml('Spending by category',spending), assets2:sectionHtml('Assets',assets),
       payments:sectionHtml('Payments logged',firstArray(d,['payment'])), addways:sectionHtml('Your records',countLines(counts)),
-      payschedule:sectionHtml('Pay schedule, in due order',paySched), billsonly:sectionHtml('Bills',bills),
-      subsonly:sectionHtml('Subscriptions',subs), inout3:sectionHtml('Money in',income)+sectionHtml('Spending',spending),
+      payschedule:sectionHtml('Pay schedule for '+planLabel+', in due order',paySched), billsonly:sectionHtml('Bills due in '+planLabel,janBills),
+      subsonly:sectionHtml('Subscriptions renewing in '+planLabel,janSubs), inout3:sectionHtml('Money in',income)+sectionHtml('Spending',spending),
       wherestand:sectionHtml('Assets',assets)+sectionHtml('Accounts',accounts),
       longfunction:sectionHtml('Money in',income)+sectionHtml('Spending',spending),
       fullcycle:sectionHtml('Credit accounts',credit)+sectionHtml('Assets',assets),
@@ -585,6 +648,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     Object.keys(map).forEach(function(name){
       var el=document.querySelector('[data-lines="'+name+'"]'); if(el)el.innerHTML=map[name];
     });
+    setMoneyView('plan');
     say(dataStatus,'Liv loaded your signed-in lines: '+accounts.length+' accounts, '+assets.length+' assets, '+bills.length+' bills, '+subs.length+' subscriptions. Only records owned by your account can load here.');
   }
 
@@ -647,6 +711,6 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
   });
 })();
 </script>
-<script src="../liv.js?v=20261229-one-liv"></script>
+<script src="../liv.js?v=20261229-jan2027"></script>
 </body>
 </html>
