@@ -4,35 +4,58 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="color-scheme" content="light dark" />
 <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=omnisight-tree-eye-20261229" />
 <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-<title>My Freedom GP$ — Private Login | Long Solutions, LLC</title>
-<meta name="description" content="Private Freedom GP$ login. Your numbers stay blank until you sign in." />
+<title>Freedom GP$ — My Money | Long Solutions, LLC</title>
+<meta name="description" content="Freedom GP$ private dashboard. Your numbers stay blank until you sign in." />
 <style>
-:root{--bg:#0c141c;--surface:#14222f;--surface2:#1a2c3d;--ink:#eef4f6;--muted:#9db0bd;--line:#263b4d;--navy:#0a1e33;--teal:#0e7c6b;--gold:#c9a227;--radius:14px}
-@media (prefers-color-scheme: light){:root{--bg:#f4f6f7;--surface:#fff;--surface2:#eef2f2;--ink:#10202e;--muted:#5b6d7a;--line:#dce4e6;--navy:#0f2a44}}
+:root{--bg:#050807;--panel:#0b1512;--panel2:#101d18;--line:#1e332a;--ink:#f2f5f3;--muted:#a7b8b0;--gold:#e8b93c;--gold2:#c9a227;--teal:#07332e;--green:#2ee66b;--green-d:#14532d;--radius:18px}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
 a{color:var(--gold)}
-.topbar{background:var(--navy);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-weight:800;letter-spacing:.04em}.brand span{color:var(--gold)}
-.nav{display:flex;gap:16px;flex-wrap:wrap}.nav a{color:#fff;text-decoration:none;font-weight:600}
-.wrap{max-width:860px;margin:0 auto;padding:28px 20px 48px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:0 0 18px}
-h1{margin:0 0 8px;font-size:clamp(28px,5vw,42px);line-height:1.1}
-h2{margin:0 0 8px;font-size:22px}
-p{margin:0 0 12px;color:var(--muted)}
-input{width:100%;padding:12px;margin:0 0 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit}
-button{font:inherit;cursor:pointer;min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:10px 18px;font-weight:700;width:100%;margin:0 0 10px}
-button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px}
+.brand{font-weight:800;letter-spacing:.05em}.brand span{color:var(--gold)}
+.nav{display:flex;gap:18px;flex-wrap:wrap}.nav a{color:#fff;text-decoration:none;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:6px 18px 56px}
+.hero{background:linear-gradient(135deg,#0a3d36,#06231f 70%);border:1px solid #14524a;border-radius:22px;padding:26px 28px;margin:0 0 16px}
+.hero .date{color:#cfe3dc;font-size:14px;margin:0 0 10px}
+.hero-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{width:84px;height:84px;border-radius:50%;background:#0a1e33;border:3px solid var(--gold2);object-fit:cover;flex:0 0 auto}
+h1{margin:0;font-size:clamp(40px,7vw,68px);line-height:1;color:var(--gold);letter-spacing:-.01em}
+.tagline{font-size:clamp(19px,3vw,27px);font-weight:800;margin:14px 0 6px}
+.kicker{color:var(--gold);letter-spacing:.14em;font-weight:700;font-size:13px;text-transform:uppercase;margin:0}
+.syncrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.livepill{border:1px solid var(--green-d);color:var(--green);border-radius:999px;padding:6px 14px;font-size:14px;background:#0a1f14}
+.btn{font:inherit;cursor:pointer;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:10px 18px;font-weight:700}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#191204}
+.btn.green{background:var(--green);border-color:var(--green);color:#04150a;border-radius:999px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;background:#0a1a13;border:1px solid var(--line);border-radius:999px;padding:6px;margin:0 0 18px}
+.tab{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--ink);font-weight:600;font-size:14px;padding:9px 13px;border-radius:999px;text-align:center;line-height:1.2}
+.tab[aria-selected="true"]{background:var(--green);color:#04150a;font-weight:800}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:24px}
+.card p{color:var(--muted);margin:0 0 12px}
+.greet{background:linear-gradient(100deg,#1565a8,#1d9e75 65%,#57c84b);border:0;color:#fff}
+.greet h2{font-size:30px;margin:0 0 4px}.greet p{color:#eaf6ef;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tile b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.tile span{font-size:24px;font-weight:800;overflow-wrap:anywhere}
+.tile small{display:block;color:var(--muted);margin-top:4px}
+.liv{position:sticky;top:14px;border-left:4px solid var(--gold)}
+@media(max-width:900px){.liv{position:static}}
+.liv-head{display:flex;gap:14px;align-items:center;margin:0 0 12px}
+.liv-avatar{width:56px;height:56px;border-radius:50%;background:var(--gold);color:#191204;display:grid;place-items:center;font-weight:900;font-size:24px;flex:0 0 auto}
+.liv-role{color:var(--gold);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.liv h2{margin:0}
+.liv .btn{width:100%;margin:0 0 10px;text-align:left}
+input{width:100%;padding:12px;margin:0 0 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit}
 .status{min-height:22px;color:var(--gold);font-weight:600}
-.liv{border-left:4px solid var(--gold)}
-.liv-head{display:flex;gap:14px;align-items:center;margin:0 0 12px}.liv-avatar{width:52px;height:52px;border-radius:50%;background:var(--gold);color:#10202e;display:grid;place-items:center;font-weight:900;font-size:22px;flex:0 0 auto}.liv-role{color:var(--gold);font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:12px}.liv-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.liv-actions button{margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.tile{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:16px}
-.tile b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.tile span{font-size:20px;font-weight:800}
+ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8px}
+.masked .amt{filter:blur(7px);user-select:none}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
@@ -46,24 +69,185 @@ button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
 </header>
 
 <main class="wrap">
-  <section class="card">
-    <h1>My Freedom GP$</h1>
-    <p>This is your private Freedom GP$ page outside Muse. Your numbers stay blank on this page until you sign in, and nothing private is printed in the page itself.</p>
-    <p>Understand first. Then decide.</p>
+  <section class="hero">
+    <p class="date" id="today-line">Freedom GP$</p>
+    <div class="hero-row">
+      <img class="logo" src="../favicon.svg?v=omnisight-tree-eye-20261229" alt="OmniSight mark" />
+      <h1>Freedom GP$</h1>
+    </div>
+    <p class="tagline">Fastest route out of debt and to building wealth.</p>
+    <p class="kicker">My Money by Long Solutions, LLC</p>
   </section>
 
+  <div class="syncrow">
+    <span class="livepill" id="sync-pill">Private · sign in to load your numbers</span>
+    <div class="btnrow">
+      <button class="btn primary" id="sync" type="button">Sync now</button>
+      <button class="btn" id="hide-amounts" type="button" aria-pressed="false">Hide amounts</button>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Freedom GP$ sections" id="tabs">
+    <button class="tab" role="tab" data-tab="dashboard" aria-selected="true" type="button">Dashboard</button>
+    <button class="tab" role="tab" data-tab="route" aria-selected="false" type="button">Route</button>
+    <button class="tab" role="tab" data-tab="forecast" aria-selected="false" type="button">Forecast</button>
+    <button class="tab" role="tab" data-tab="accounts" aria-selected="false" type="button">Accounts</button>
+    <button class="tab" role="tab" data-tab="moneyin" aria-selected="false" type="button">Money In</button>
+    <button class="tab" role="tab" data-tab="bills" aria-selected="false" type="button">Bills<br>Subscriptions</button>
+    <button class="tab" role="tab" data-tab="bigpicture" aria-selected="false" type="button">Big Picture</button>
+    <button class="tab" role="tab" data-tab="upload" aria-selected="false" type="button">Add<br>Upload</button>
+    <button class="tab" role="tab" data-tab="credit" aria-selected="false" type="button">Credit</button>
+    <button class="tab" role="tab" data-tab="omnisight" aria-selected="false" type="button">OmniSight</button>
+    <button class="tab" role="tab" data-tab="privacy" aria-selected="false" type="button">Privacy<br>settings</button>
+    <button class="tab" role="tab" data-tab="hide" aria-selected="false" type="button">Hide</button>
+  </nav>
+
   <section class="card" id="login-card">
-    <h2>Sign in</h2>
-    <p>Use the same email you use for OmniSight. We email you a sign-in link, so there is no password to remember here.</p>
+    <h2>Sign in to your Freedom GP$</h2>
+    <p>This is your private dashboard outside Muse, the same Freedom GP$ every client gets behind their own login. Your numbers stay blank until you sign in, and nothing private is printed in this page itself.</p>
     <label for="email">Email address</label>
     <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
-    <button class="primary" id="magic" type="button">Email me a sign-in link</button>
-    <button id="google" type="button">Continue with Google</button>
+    <div class="btnrow">
+      <button class="btn primary" id="magic" type="button">Email me a sign-in link</button>
+      <button class="btn" id="google" type="button">Continue with Google</button>
+    </div>
     <div class="status" id="status" role="status"></div>
   </section>
 
-  <section id="private-area" hidden>
-    <section class="card liv" aria-label="Liv, your side agent">
+  <div class="layout" id="private-area" hidden>
+    <div>
+      <section data-panel="dashboard">
+        <div class="card greet">
+          <h2 id="greeting">Good day</h2>
+          <p id="greet-line">Sign in and Liv loads your working numbers here, privately.</p>
+        </div>
+        <div class="card">
+          <h2>Reduce Your Debt</h2>
+          <p>Every debt in the payoff route added together, the mortgage included. This is the total the route works down to zero.</p>
+          <div class="grid">
+            <div class="tile"><b>Net worth</b><span class="amt" data-field="net_worth">—</span></div>
+            <div class="tile"><b>Debt in the route</b><span class="amt" data-field="total_debt">—</span></div>
+            <div class="tile"><b>Debt-free date</b><span data-field="debt_free_date">—</span></div>
+            <div class="tile"><b>Next move</b><span data-field="next_move">—</span></div>
+            <div class="tile"><b>Interest saved</b><span class="amt" data-field="interest_saved">—</span></div>
+            <div class="tile"><b>Records found</b><span data-field="records">—</span></div>
+          </div>
+          <div class="status" id="data-status" role="status"></div>
+        </div>
+      </section>
+
+      <section data-panel="route" hidden>
+        <div class="card"><h2>Route</h2>
+          <p>Your payoff route, one next payment at a time. Liv keeps the route pointed at the debt that costs you the most first, and the date moves when better numbers come in.</p>
+          <div class="grid">
+            <div class="tile"><b>Debt-free date</b><span data-field="debt_free_date">—</span></div>
+            <div class="tile"><b>Next move</b><span data-field="next_move">—</span></div>
+            <div class="tile"><b>Interest saved</b><span class="amt" data-field="interest_saved">—</span></div>
+          </div>
+          <p>Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.</p>
+        </div>
+      </section>
+
+      <section data-panel="forecast" hidden>
+        <div class="card"><h2>Forecast</h2>
+          <p>Where the route lands if you hold the payment steady, and what changes it. No crystal ball, just your numbers carried forward honestly.</p>
+          <div class="grid">
+            <div class="tile"><b>Debt-free date</b><span data-field="debt_free_date">—</span></div>
+            <div class="tile"><b>Net worth</b><span class="amt" data-field="net_worth">—</span></div>
+            <div class="tile"><b>Recorded</b><span data-field="created_at">—</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-panel="accounts" hidden>
+        <div class="card"><h2>Accounts</h2>
+          <p>Only records owned by your signed-in account can load here. Balances stay blank until your records connect, and Liv never invents a number.</p>
+          <div class="grid">
+            <div class="tile"><b>Net worth</b><span class="amt" data-field="net_worth">—</span></div>
+            <div class="tile"><b>Cash liquidity</b><span class="amt" data-field="liquidity">—</span></div>
+            <div class="tile"><b>Current balance</b><span class="amt" data-field="current_balance">—</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-panel="moneyin" hidden>
+        <div class="card"><h2>Money In</h2>
+          <p>What comes in each month is the fuel for the route. When income changes, tell Liv and the next move updates with it.</p>
+          <div class="grid">
+            <div class="tile"><b>Money in / month</b><span class="amt" data-field="monthly_income">—</span></div>
+            <div class="tile"><b>Money out / month</b><span class="amt" data-field="monthly_out">—</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-panel="bills" hidden>
+        <div class="card"><h2>Bills &amp; Subscriptions</h2>
+          <p>Every bill and subscription in one place, with due dates and rate cliffs watched before they surprise you.</p>
+          <ul class="plain">
+            <li>Protect your floors first, because floors are guardrails and never trading capital.</li>
+            <li>Review the next payment due and the next rate cliff second.</li>
+            <li>Take one next move third, in bottom-line dollars.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section data-panel="bigpicture" hidden>
+        <div class="card"><h2>Big Picture</h2>
+          <p>Debt down, wealth up, floors protected. This is the whole board in one look.</p>
+          <div class="grid">
+            <div class="tile"><b>Net worth</b><span class="amt" data-field="net_worth">—</span></div>
+            <div class="tile"><b>Debt-free date</b><span data-field="debt_free_date">—</span></div>
+            <div class="tile"><b>Credit score</b><span data-field="credit_score">—</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-panel="upload" hidden>
+        <div class="card"><h2>Add / Upload</h2>
+          <p>Add a statement or a bill so Liv works from more accurate information. Files you pick here stay on this device in this step, and nothing is sent anywhere from this page.</p>
+          <label for="upload-file">Choose a file</label>
+          <input type="file" id="upload-file" />
+          <div class="status" id="upload-status" role="status"></div>
+        </div>
+      </section>
+
+      <section data-panel="credit" hidden>
+        <div class="card"><h2>Credit</h2>
+          <p>Your credit is protected while the route runs. Pay in full where you can, watch every 0% cliff before it ends, and never put the plan itself on a credit card.</p>
+          <div class="grid">
+            <div class="tile"><b>Credit score</b><span data-field="credit_score">—</span></div>
+            <div class="tile"><b>Next move</b><span data-field="next_move">—</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-panel="omnisight" hidden>
+        <div class="card"><h2>OmniSight</h2>
+          <p>OmniSight reads every wealth door for you: land, grants, trading, stocks, ETFs, bonds, funds, crypto, cash yields, real estate, business, and franchises, then brings one next move in bottom-line dollars.</p>
+          <p><a href="../index.html">Open OmniSight home</a> for markets, picks, land, grants, and every wealth door.</p>
+        </div>
+      </section>
+
+      <section data-panel="privacy" hidden>
+        <div class="card"><h2>Privacy settings</h2>
+          <p>Your numbers load only behind your login, only records owned by your account can load here, and no account numbers or passwords are collected on this page.</p>
+          <div class="btnrow">
+            <button class="btn" id="privacy-hide" type="button">Hide amounts</button>
+            <button class="btn" id="signout" type="button">Sign out</button>
+          </div>
+          <p id="signed-in"></p>
+        </div>
+      </section>
+
+      <section data-panel="hide" hidden>
+        <div class="card"><h2>Amounts hidden</h2>
+          <p>Your amounts are hidden on this screen. Tap Show amounts when you are ready to see them again.</p>
+          <button class="btn primary" id="show-amounts" type="button">Show amounts</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="card liv" aria-label="Liv, your side agent">
       <div class="liv-head">
         <div class="liv-avatar" aria-hidden="true">L</div>
         <div>
@@ -71,35 +255,14 @@ button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
           <h2>Your daily statement</h2>
         </div>
       </div>
-      <p id="liv-daily">Hi, I am Liv, and I am here with you. I am checking your signed-in records now, and I will walk you through today in plain complete sentences.</p>
-      <p id="liv-next">While I check, protect your floors first, look at your next payment or rate cliff second, and take only one next move third.</p>
-      <div class="liv-actions" aria-label="Ask Liv">
-        <button type="button" data-liv="today">Liv, what is today?</button>
-        <button type="button" data-liv="next">Liv, what is my next move?</button>
-        <button type="button" data-liv="protect">Liv, what do I protect?</button>
-      </div>
-      <p id="signed-in"></p>
-      <button id="signout" type="button">Sign out</button>
-    </section>
-
-    <section class="card">
-      <h2>Your money at a glance</h2>
-      <p>These tiles stay blank until your signed-in records load. Only records owned by your account can load here.</p>
-      <div class="grid">
-        <div class="tile"><b>Net worth</b><span id="tile-networth">—</span></div>
-        <div class="tile"><b>Debt-free date</b><span id="tile-debtfree">—</span></div>
-        <div class="tile"><b>Next move</b><span id="tile-nextmove">—</span></div>
-        <div class="tile"><b>Records found</b><span id="tile-records">—</span></div>
-      </div>
-      <div class="status" id="data-status" role="status"></div>
-    </section>
-
-    <section class="card">
-      <h2>Where to go next</h2>
-      <p><a href="../index.html">Back to OmniSight home</a> for markets, picks, land, grants, and every wealth door.</p>
-      <p>Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.</p>
-    </section>
-  </section>
+      <p id="liv-daily">Hi, I am Liv, and I am here with you. Sign in and I will walk you through today in plain complete sentences.</p>
+      <p id="liv-next">Protect your floors first, look at your next payment or rate cliff second, and take only one next move third.</p>
+      <button class="btn" type="button" data-liv="today">Liv, what is today?</button>
+      <button class="btn" type="button" data-liv="next">Liv, what is my next move?</button>
+      <button class="btn" type="button" data-liv="protect">Liv, what do I protect?</button>
+      <p>Stuck? Call or text Nic at <a href="tel:+15615238403">561-523-8403</a> and a real human takes it from there.</p>
+    </aside>
+  </div>
 </main>
 
 <script src="../config.js"></script>
@@ -107,144 +270,164 @@ button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
 <script>
 (function () {
   'use strict';
-  var statusEl = document.getElementById('status');
-  var dataStatus = document.getElementById('data-status');
+  var $ = function (id) { return document.getElementById(id); };
+  var statusEl = $('status'), dataStatus = $('data-status');
   function say(el, msg) { if (el) el.textContent = msg; }
+  var today = new Date();
+  $('today-line').textContent = today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  var hour = today.getHours();
+  $('greeting').textContent = hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
+
+  // Tabs: every tab opens its own panel, nothing dead-ends.
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function openTab(name) {
+    tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false'); });
+    document.querySelectorAll('[data-panel]').forEach(function (p) {
+      p.hidden = p.getAttribute('data-panel') !== name;
+    });
+    if (name === 'hide') setMasked(true);
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { openTab(t.getAttribute('data-tab')); }); });
+
+  function setMasked(on) {
+    document.body.classList.toggle('masked', on);
+    $('hide-amounts').textContent = on ? 'Show amounts' : 'Hide amounts';
+    $('hide-amounts').setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  $('hide-amounts').addEventListener('click', function () { setMasked(!document.body.classList.contains('masked')); });
+  $('privacy-hide').addEventListener('click', function () { setMasked(true); openTab('hide'); });
+  $('show-amounts').addEventListener('click', function () { setMasked(false); openTab('dashboard'); });
+  $('upload-file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    say($('upload-status'), f ? ('Got it: ' + f.name + '. It stays on this device in this step, and Liv will use the more accurate information with you.') : '');
+  });
 
   if (!window.OMNISIGHT_CONFIGURED || !window.supabase) {
     say(statusEl, 'Sign-in is not configured on this page yet. Nothing private can load.');
     return;
   }
-  var client = window.supabase.createClient(
-    window.OMNISIGHT_CONFIG.SUPABASE_URL,
-    window.OMNISIGHT_CONFIG.SUPABASE_ANON_KEY
-  );
+  var client = window.supabase.createClient(window.OMNISIGHT_CONFIG.SUPABASE_URL, window.OMNISIGHT_CONFIG.SUPABASE_ANON_KEY);
 
-  document.getElementById('magic').addEventListener('click', function () {
-    var email = document.getElementById('email').value.trim();
+  $('magic').addEventListener('click', function () {
+    var email = $('email').value.trim();
     if (!email) { say(statusEl, 'Type your email first.'); return; }
     say(statusEl, 'Sending your sign-in link…');
-    client.auth.signInWithOtp({
-      email: email,
-      options: { emailRedirectTo: window.location.origin + window.location.pathname }
-    }).then(function (r) {
-      say(statusEl, r.error ? ('Error: ' + r.error.message)
-                            : 'Check your email and tap the link to finish signing in.');
-    });
+    client.auth.signInWithOtp({ email: email, options: { emailRedirectTo: window.location.origin + window.location.pathname } })
+      .then(function (r) { say(statusEl, r.error ? ('Error: ' + r.error.message) : 'Check your email and tap the link to finish signing in.'); });
   });
-
-  document.getElementById('google').addEventListener('click', function () {
-    client.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin + window.location.pathname }
-    });
+  $('google').addEventListener('click', function () {
+    client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname } });
   });
-
-  document.getElementById('signout').addEventListener('click', function () {
-    client.auth.signOut();
-  });
-
-  function showPrivate(user) {
-    document.getElementById('login-card').hidden = true;
-    document.getElementById('private-area').hidden = false;
-    document.getElementById('signed-in').textContent =
-      'You are signed in as ' + (user.email || 'your account') + '.';
+  $('signout').addEventListener('click', function () { client.auth.signOut(); });
+  $('sync').addEventListener('click', function () {
+    if ($('private-area').hidden) { say(statusEl, 'Sign in first, then Sync loads your numbers.'); return; }
     loadOwnRecords();
-  }
-  function showLogin() {
-    document.getElementById('login-card').hidden = false;
-    document.getElementById('private-area').hidden = true;
-    ['tile-networth','tile-debtfree','tile-nextmove','tile-records'].forEach(function (id) {
-      document.getElementById(id).textContent = '—';
-    });
-  }
+  });
 
-  // Row Level Security returns only rows owned by the signed-in account.
-  // Liv reads the newest signed-in snapshot and turns it into today's
-  // statement. No private values are printed in this page itself.
-  var livState = { snapshot: null, count: null };
+  var state = { snapshot: null, count: null, user: null };
   function money(v) {
     var n = Number(v);
-    return isFinite(n) ? n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }) : null;
+    return (v === null || v === undefined || v === '' || !isFinite(n)) ? null
+      : n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   }
   function prettyDate(v) {
     if (!v) return null;
     var d = new Date(v);
     return isNaN(d) ? String(v) : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   }
+  var MONEY_FIELDS = ['net_worth','total_debt','interest_saved','liquidity','current_balance','monthly_income','monthly_out'];
+  function fillFields() {
+    var snap = state.snapshot || {};
+    document.querySelectorAll('[data-field]').forEach(function (el) {
+      var f = el.getAttribute('data-field'), val = null;
+      if (f === 'records') val = state.count === null ? null : String(state.count);
+      else if (MONEY_FIELDS.indexOf(f) >= 0) val = money(snap[f]);
+      else if (f === 'debt_free_date' || f === 'created_at') val = prettyDate(snap[f]);
+      else if (snap[f] !== null && snap[f] !== undefined && snap[f] !== '') val = String(snap[f]);
+      el.textContent = val || '—';
+    });
+    var bits = [];
+    if (money(snap.liquidity)) bits.push('Spendable (cash) liquidity ' + money(snap.liquidity));
+    if (money(snap.current_balance)) bits.push('Current balance ' + money(snap.current_balance));
+    if (money(snap.net_worth)) bits.push('Net worth ' + money(snap.net_worth));
+    $('greet-line').textContent = bits.length
+      ? today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' · ' + bits.join(' · ')
+      : 'Liv is with you, and your tiles fill in as your signed-in records connect.';
+  }
   function livSay(topic) {
-    var snap = livState.snapshot;
-    var today = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-    var daily = document.getElementById('liv-daily');
-    var next = document.getElementById('liv-next');
+    var snap = state.snapshot, daily = $('liv-daily'), next = $('liv-next');
+    var dateLine = today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     if (topic === 'protect') {
       daily.textContent = 'Protect your floors first, because floors are guardrails and never trading capital.';
       next.textContent = 'After the floors are safe, we look at the next payment or rate cliff, and then we choose one next move in bottom-line dollars.';
       return;
     }
     if (topic === 'next') {
-      daily.textContent = snap && snap.next_move
-        ? 'Your one next move is ' + snap.next_move + '.'
+      daily.textContent = snap && snap.next_move ? 'Your one next move is ' + snap.next_move + '.'
         : 'Your one next move is to review the next payment due and the next rate cliff before moving any money.';
       next.textContent = 'We take one move at a time, we check the floor after the move, and we update the date when more accurate information comes in.';
       return;
     }
     if (snap) {
-      var parts = ['Hi, I am Liv, and this is your statement for ' + today + '.'];
+      var parts = ['Hi, I am Liv, and this is your statement for ' + dateLine + '.'];
       if (money(snap.net_worth)) parts.push('Your signed-in net worth is ' + money(snap.net_worth) + '.');
       if (prettyDate(snap.debt_free_date)) parts.push('Your current debt-free date is ' + prettyDate(snap.debt_free_date) + '.');
       if (money(snap.interest_saved)) parts.push('Your route is showing ' + money(snap.interest_saved) + ' of interest saved.');
       daily.textContent = parts.join(' ');
-      next.textContent = snap.next_move
-        ? 'Your one next move is ' + snap.next_move + ', and I will keep watching your floors and cliffs with you.'
+      next.textContent = snap.next_move ? 'Your one next move is ' + snap.next_move + ', and I will keep watching your floors and cliffs with you.'
         : 'Your one next move is to review the next payment due and the next rate cliff, and I will keep watching your floors with you.';
     } else {
-      daily.textContent = 'Hi, I am Liv, and this is your statement for ' + today + '. I am signed in with you, but I do not see a private money record connected to this account yet, so I will not invent numbers.';
+      daily.textContent = 'Hi, I am Liv, and this is your statement for ' + dateLine + '. I am signed in with you, but I do not see a private money record connected to this account yet, so I will not invent numbers.';
       next.textContent = 'Today we protect your floors first, review the next payment or rate cliff second, and connect your records third so your working numbers load here privately.';
     }
   }
   document.querySelectorAll('[data-liv]').forEach(function (btn) {
     btn.addEventListener('click', function () { livSay(btn.getAttribute('data-liv')); });
   });
+
+  // Row Level Security returns only rows owned by the signed-in account.
   function loadOwnRecords() {
     say(dataStatus, 'Liv is checking for your private records…');
-    client.from('financial_snapshots')
-      .select('*', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .limit(1)
+    client.from('financial_snapshots').select('*', { count: 'exact' })
+      .order('created_at', { ascending: false }).limit(1)
       .then(function (r) {
         if (r.error) {
-          livState.snapshot = null; livState.count = null; livSay('today');
+          state.snapshot = null; state.count = null; fillFields(); livSay('today');
           say(dataStatus, 'Your records could not load yet: ' + r.error.message);
           return;
         }
-        var snap = (r.data && r.data[0]) || null;
-        livState.snapshot = snap;
-        livState.count = (typeof r.count === 'number') ? r.count : (r.data ? r.data.length : null);
-        document.getElementById('tile-records').textContent =
-          (livState.count === null) ? '—' : String(livState.count);
-        document.getElementById('tile-networth').textContent =
-          snap && money(snap.net_worth) ? money(snap.net_worth) : '—';
-        document.getElementById('tile-debtfree').textContent =
-          snap && prettyDate(snap.debt_free_date) ? prettyDate(snap.debt_free_date) : '—';
-        document.getElementById('tile-nextmove').textContent =
-          snap && snap.next_move ? String(snap.next_move) : 'Review next payment';
-        livSay('today');
-        say(dataStatus, snap
+        state.snapshot = (r.data && r.data[0]) || null;
+        state.count = typeof r.count === 'number' ? r.count : (r.data ? r.data.length : null);
+        fillFields(); livSay('today');
+        $('sync-pill').textContent = 'Live · synced ' + new Date().toLocaleString('en-US');
+        say(dataStatus, state.snapshot
           ? 'Liv loaded your newest signed-in record, and only records owned by your account can load here.'
           : 'No private records are connected to this account yet, so Liv is guiding you without inventing numbers.');
       })
       .catch(function () {
-        livState.snapshot = null; livSay('today');
+        state.snapshot = null; fillFields(); livSay('today');
         say(dataStatus, 'Your records could not load yet. Try signing in again.');
       });
   }
-
+  function showPrivate(user) {
+    state.user = user;
+    $('login-card').hidden = true;
+    $('private-area').hidden = false;
+    $('signed-in').textContent = 'You are signed in as ' + (user.email || 'your account') + '.';
+    loadOwnRecords();
+  }
+  function showLogin() {
+    state.user = null; state.snapshot = null; state.count = null;
+    $('login-card').hidden = false;
+    $('private-area').hidden = true;
+    $('sync-pill').textContent = 'Private · sign in to load your numbers';
+    fillFields();
+  }
   client.auth.getSession().then(function (r) {
-    var session = r.data && r.data.session;
-    if (session && session.user) showPrivate(session.user); else showLogin();
+    var s = r.data && r.data.session;
+    if (s && s.user) showPrivate(s.user); else showLogin();
   });
-  client.auth.onAuthStateChange(function (_event, session) {
+  client.auth.onAuthStateChange(function (_e, session) {
     if (session && session.user) showPrivate(session.user); else showLogin();
   });
 })();
