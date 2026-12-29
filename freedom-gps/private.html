@@ -74,6 +74,22 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
 .circle{float:right;width:44px;height:44px;border-radius:50%;border:2px solid #2ee66b;background:transparent;color:#2ee66b;font-size:18px;cursor:pointer;margin-left:8px}
 .help{float:right;width:34px;height:34px;border-radius:50%;border:2px solid #7ee787;background:transparent;color:#7ee787;cursor:pointer}
 .monthnav{float:right;display:flex;gap:8px}.monthnav button{width:52px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:22px;cursor:pointer}
+.layered{max-width:760px;margin:0 auto}
+.layer-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.layer-progress{color:var(--muted);font-weight:700}
+.layer-dots{display:flex;gap:8px}
+.layer-dot{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);color:var(--muted);font:inherit;font-weight:800;cursor:pointer}
+.layer-dot[aria-current="true"]{background:var(--gold);border-color:var(--gold);color:#191204}
+.layer-dot.done{border-color:var(--green);color:var(--green)}
+.layer-bar{height:10px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin:0 0 16px}
+.layer-bar i{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .3s}
+.layer-card{min-height:46vh}
+.layer-card h2{font-size:clamp(28px,5vw,40px)}
+.layer-why{font-size:17px}
+.layer-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+.layer-nav .btn{min-width:104px;min-height:52px;font-size:16px}
+.layer-nav .btn:disabled{opacity:.4;cursor:default}
+@media(max-width:560px){.layer-nav .btn{flex:1;min-width:0;padding:10px 8px}}
 .bar{height:14px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#2ee66b;border-radius:999px}
 </style>
 </head>
@@ -104,7 +120,11 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     </div>
   </div>
 
-  <nav class="tabs" role="tablist" aria-label="Freedom GP$ sections" id="tabs">
+  <div class="layer-top" id="view-toggle" hidden>
+    <span class="layer-progress" id="view-label">Simple layered view — one layer at a time</span>
+    <button class="btn" id="view-switch" type="button">See everything</button>
+  </div>
+  <nav class="tabs" hidden role="tablist" aria-label="Freedom GP$ sections" id="tabs">
     <button class="tab" role="tab" data-tab="dashboard" aria-selected="true" type="button">Dashboard</button>
     <button class="tab" role="tab" data-tab="route" aria-selected="false" type="button">Route</button>
     <button class="tab" role="tab" data-tab="forecast" aria-selected="false" type="button">Forecast</button>
@@ -131,7 +151,26 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
   </section>
 
   <div class="layout" id="private-area" hidden>
-    <div>
+    <section class="layered" id="layered-view" aria-label="Simple layered view">
+      <div class="layer-top">
+        <span class="layer-progress" id="layer-progress">Layer 1 of 5 — Today</span>
+        <div class="layer-dots" id="layer-dots" role="navigation" aria-label="Layers"></div>
+      </div>
+      <div class="layer-bar" aria-hidden="true"><i id="layer-bar-fill" style="width:20%"></i></div>
+      <div class="dashcard grad layer-card" id="layer-card">
+        <p class="kicker" id="layer-kicker">Start simple</p>
+        <h2 id="layer-title">Today</h2>
+        <p class="summary layer-why" id="layer-why"></p>
+        <div id="layer-body"></div>
+      </div>
+      <div class="layer-nav">
+        <button class="btn" id="layer-back" type="button">← Back</button>
+        <button class="btn" id="layer-skip" type="button">Skip</button>
+        <button class="btn primary" id="layer-next" type="button">Next →</button>
+      </div>
+      <p class="summary" style="color:var(--muted);margin:14px 0 0">Simple first: one layer at a time, and each layer adds a little more. Skip anything that does not fit today — nothing is lost, and See everything always opens the full dashboard.</p>
+    </section>
+    <div id="full-dashboard" hidden>
       <section data-panel="dashboard">
         <div class="dashcard customize">
           <h2>Make this dashboard yours</h2>
@@ -283,7 +322,122 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       p.hidden = p.getAttribute('data-panel') !== name;
     });
   }
-  tabs.forEach(function (t) { t.addEventListener('click', function () { openTab(t.getAttribute('data-tab')); }); });
+  tabs.forEach(function (t) { t.addEventListener('click', function () { setView('full'); openTab(t.getAttribute('data-tab')); }); });
+  // Layered simple view is the default after sign-in: one layer at a time,
+  // Back / Skip / Next, complexity added layer by layer. The full tabbed
+  // dashboard stays one tap away behind See everything.
+  var viewMode = 'layered';
+  try { if (localStorage.getItem('freedom-view') === 'full') viewMode = 'full'; } catch (e) {}
+  if (new URLSearchParams(window.location.search).get('tab')) viewMode = 'full';
+  function setView(mode) {
+    viewMode = mode;
+    try { localStorage.setItem('freedom-view', mode); } catch (e) {}
+    var signedIn = !$('private-area').hidden;
+    $('layered-view').hidden = !(signedIn && mode === 'layered');
+    $('full-dashboard').hidden = !(signedIn && mode === 'full');
+    $('tabs').hidden = !(signedIn && mode === 'full');
+    $('view-toggle').hidden = !signedIn;
+    $('view-label').textContent = mode === 'layered'
+      ? 'Simple layered view — one layer at a time'
+      : 'Full dashboard — every tab and card';
+    $('view-switch').textContent = mode === 'layered' ? 'See everything' : 'Back to simple layers';
+    if (mode === 'layered') renderLayer();
+  }
+  $('view-switch').addEventListener('click', function () { setView(viewMode === 'layered' ? 'full' : 'layered'); });
+  var LAYERS = [
+    { name: 'Today', kicker: 'Layer 1 · Start simple',
+      why: 'Just today, in plain words: where you stand and the one move that stands out. Nothing else is asked of you on this layer.' },
+    { name: 'Money in & out', kicker: 'Layer 2 · A little more',
+      why: 'What actually landed, what went out, and what is left over. If a line is missing, that is fine — Liv works from what you have and we add accuracy together.' },
+    { name: 'Debts & route', kicker: 'Layer 3 · The route',
+      why: 'Your debts in payoff order and the 0% deadlines Liv is watching with you. Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.' },
+    { name: 'Accounts & bills', kicker: 'Layer 4 · The details',
+      why: 'Account by account and bill by bill, in due order, so nothing sneaks up quietly.' },
+    { name: 'Big picture & wealth', kicker: 'Layer 5 · The whole picture',
+      why: 'Where you stand overall, and OmniSight for the wider wealth picture when you are ready for it. This layer is extra — the first four already carry your month.' }
+  ];
+  var layerIdx = 0, layerSeen = {};
+  function txt(id) { var el = $(id); return el ? el.textContent.trim() : ''; }
+  function topLines(name, n) {
+    var box = document.querySelector('[data-lines="' + name + '"]');
+    if (!box) return '';
+    var lines = box.querySelectorAll('.line');
+    if (!lines.length) {
+      var empty = box.querySelector('.emptyline');
+      return empty ? '<p class="emptyline">' + esc(empty.textContent) + '</p>' : '';
+    }
+    var out = '<div class="lines">';
+    for (var i = 0; i < Math.min(n, lines.length); i++) out += lines[i].outerHTML;
+    if (lines.length > n) out += '<p class="summary">…and ' + (lines.length - n) + ' more in See everything.</p>';
+    return out + '</div>';
+  }
+  function statTiles(items) {
+    return '<div class="statgrid">' + items.map(function (it) {
+      return '<div class="stat"><b>' + esc(it[0]) + '</b><span class="amt">' + esc(it[1] || '—') + '</span><small>' + esc(it[2] || '') + '</small></div>';
+    }).join('') + '</div>';
+  }
+  function layerBody(i) {
+    var snap = state.snapshot || {};
+    if (i === 0) {
+      var bits = [];
+      if (snap.next_move) bits.push('<p class="summary">The move that stands out: <b>' + esc(snap.next_move) + '</b>. Liv explains why before anything happens, and the choice is always yours.</p>');
+      bits.push('<p class="summary">' + esc(txt('greet-line')) + '</p>');
+      bits.push('<p class="summary">' + esc(txt('nextmonth-summary')) + '</p>');
+      if (!state.snapshot) bits.push('<div class="btnrow"><button class="btn green" type="button" data-layer-goto="upload">Add my numbers with Liv</button></div>');
+      return bits.join('');
+    }
+    if (i === 1) {
+      return statTiles([
+        ['Actually landed', txt('mi-landed'), 'real pay that posted'],
+        ['Money out', txt('mi-out'), 'scheduled / spent'],
+        ['Left over', txt('mi-left'), 'landed minus out']
+      ]) + '<p class="summary">' + esc(txt('mi-landed-note')) + '</p>' + topLines('moneylanded', 4);
+    }
+    if (i === 2) {
+      return '<p class="summary">' + esc(txt('reduce-summary')) + '</p>'
+        + '<p class="summary">' + esc(txt('promo-summary')) + '</p>' + topLines('payoff', 5);
+    }
+    if (i === 3) {
+      return '<p class="summary">' + esc(txt('payschedule-summary')) + '</p>'
+        + topLines('billsonly', 5) + topLines('accounts', 5);
+    }
+    return '<p class="summary">' + esc(txt('growing-summary')) + '</p>' + topLines('wherestand', 5)
+      + '<div class="btnrow"><a class="btn primary" href="../index.html" style="text-decoration:none">Open OmniSight for wealth</a>'
+      + '<button class="btn" type="button" data-layer-goto="bigpicture">Big Picture tab</button></div>';
+  }
+  function renderLayer() {
+    var L = LAYERS[layerIdx];
+    layerSeen[layerIdx] = true;
+    $('layer-progress').textContent = 'Layer ' + (layerIdx + 1) + ' of ' + LAYERS.length + ' — ' + L.name;
+    $('layer-bar-fill').style.width = ((layerIdx + 1) / LAYERS.length * 100) + '%';
+    $('layer-kicker').textContent = L.kicker;
+    $('layer-title').textContent = L.name;
+    $('layer-why').textContent = L.why;
+    $('layer-body').innerHTML = layerBody(layerIdx);
+    $('layer-back').disabled = layerIdx === 0;
+    $('layer-skip').textContent = layerIdx === LAYERS.length - 1 ? 'Skip to everything' : 'Skip';
+    $('layer-next').textContent = layerIdx === LAYERS.length - 1 ? 'See everything →' : 'Next →';
+    var dots = $('layer-dots'); dots.innerHTML = '';
+    LAYERS.forEach(function (l, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'layer-dot' + (layerSeen[i] && i !== layerIdx ? ' done' : '');
+      b.textContent = String(i + 1); b.title = l.name;
+      b.setAttribute('aria-label', 'Layer ' + (i + 1) + ': ' + l.name);
+      if (i === layerIdx) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', function () { layerIdx = i; renderLayer(); });
+      dots.appendChild(b);
+    });
+    document.querySelectorAll('[data-layer-goto]').forEach(function (b) {
+      b.addEventListener('click', function () { setView('full'); openTab(b.getAttribute('data-layer-goto')); });
+    });
+  }
+  $('layer-back').addEventListener('click', function () { if (layerIdx > 0) { layerIdx--; renderLayer(); } });
+  $('layer-skip').addEventListener('click', function () {
+    if (layerIdx < LAYERS.length - 1) { layerIdx++; renderLayer(); } else setView('full');
+  });
+  $('layer-next').addEventListener('click', function () {
+    if (layerIdx < LAYERS.length - 1) { layerIdx++; renderLayer(); } else setView('full');
+  });
   // Liv guide arrival: ?tab=bills&card=Pay%20schedule opens that exact card.
   (function () {
     var q = new URLSearchParams(window.location.search);
@@ -359,6 +513,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
   $('signout').addEventListener('click', function () { client.auth.signOut(); });
   $('sync').addEventListener('click', function () {
     if ($('private-area').hidden) { say(statusEl, 'Sign in first, then Sync loads your numbers.'); return; }
+    setView(viewMode);
     loadOwnRecords();
   });
 
@@ -677,6 +832,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       var el=document.querySelector('[data-lines="'+name+'"]'); if(el)el.innerHTML=map[name];
     });
     setMoneyView('plan');
+    if (viewMode === 'layered' && !$('private-area').hidden) renderLayer();
     say(dataStatus,'Liv loaded your signed-in lines: '+accounts.length+' accounts, '+assets.length+' assets, '+bills.length+' bills, '+subs.length+' subscriptions. Only records owned by your account can load here.');
   }
 
@@ -727,6 +883,8 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     state.user = null; state.snapshot = null; state.count = null;
     $('login-card').hidden = false;
     $('private-area').hidden = true;
+    $('tabs').hidden = true;
+    $('view-toggle').hidden = true;
     $('sync-pill').textContent = 'Private · sign in to load your numbers';
     fillFields();
   }
