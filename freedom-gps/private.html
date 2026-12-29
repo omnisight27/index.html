@@ -28,6 +28,7 @@ button{font:inherit;cursor:pointer;min-height:48px;border-radius:8px;border:1px 
 button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
 .status{min-height:22px;color:var(--gold);font-weight:600}
 .liv{border-left:4px solid var(--gold)}
+.liv-head{display:flex;gap:14px;align-items:center;margin:0 0 12px}.liv-avatar{width:52px;height:52px;border-radius:50%;background:var(--gold);color:#10202e;display:grid;place-items:center;font-weight:900;font-size:22px;flex:0 0 auto}.liv-role{color:var(--gold);font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:12px}.liv-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.liv-actions button{margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .tile{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:16px}
 .tile b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -40,7 +41,6 @@ button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
   <div class="brand">LONG SOLUTIONS, <span>LLC</span></div>
   <nav class="nav" aria-label="Main">
     <a href="../index.html">OmniSight home</a>
-    <a href="./index.html">Client demo</a>
     <a href="./private.html" aria-current="page">My Freedom GP$</a>
   </nav>
 </header>
@@ -63,9 +63,21 @@ button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
   </section>
 
   <section id="private-area" hidden>
-    <section class="card liv">
-      <h2>Liv — your daily statement</h2>
-      <p id="liv-daily">Liv will give your daily statement here once your private numbers are connected to this page. Until then, this space stays as a placeholder and shows no numbers.</p>
+    <section class="card liv" aria-label="Liv, your side agent">
+      <div class="liv-head">
+        <div class="liv-avatar" aria-hidden="true">L</div>
+        <div>
+          <div class="liv-role">Liv · your side agent</div>
+          <h2>Your daily statement</h2>
+        </div>
+      </div>
+      <p id="liv-daily">Hi, I am Liv, and I am here with you. I am checking your signed-in records now, and I will walk you through today in plain complete sentences.</p>
+      <p id="liv-next">While I check, protect your floors first, look at your next payment or rate cliff second, and take only one next move third.</p>
+      <div class="liv-actions" aria-label="Ask Liv">
+        <button type="button" data-liv="today">Liv, what is today?</button>
+        <button type="button" data-liv="next">Liv, what is my next move?</button>
+        <button type="button" data-liv="protect">Liv, what do I protect?</button>
+      </div>
       <p id="signed-in"></p>
       <button id="signout" type="button">Sign out</button>
     </section>
@@ -85,7 +97,6 @@ button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
     <section class="card">
       <h2>Where to go next</h2>
       <p><a href="../index.html">Back to OmniSight home</a> for markets, picks, land, grants, and every wealth door.</p>
-      <p><a href="./index.html">Open the client demo</a> to see exactly what a new client sees when they start blank.</p>
       <p>Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.</p>
     </section>
   </section>
@@ -149,23 +160,84 @@ button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
   }
 
   // Row Level Security returns only rows owned by the signed-in account.
-  // This shell only counts those records; it does not print private values
-  // until the My Money fields are wired to this page.
+  // Liv reads the newest signed-in snapshot and turns it into today's
+  // statement. No private values are printed in this page itself.
+  var livState = { snapshot: null, count: null };
+  function money(v) {
+    var n = Number(v);
+    return isFinite(n) ? n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }) : null;
+  }
+  function prettyDate(v) {
+    if (!v) return null;
+    var d = new Date(v);
+    return isNaN(d) ? String(v) : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+  function livSay(topic) {
+    var snap = livState.snapshot;
+    var today = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    var daily = document.getElementById('liv-daily');
+    var next = document.getElementById('liv-next');
+    if (topic === 'protect') {
+      daily.textContent = 'Protect your floors first, because floors are guardrails and never trading capital.';
+      next.textContent = 'After the floors are safe, we look at the next payment or rate cliff, and then we choose one next move in bottom-line dollars.';
+      return;
+    }
+    if (topic === 'next') {
+      daily.textContent = snap && snap.next_move
+        ? 'Your one next move is ' + snap.next_move + '.'
+        : 'Your one next move is to review the next payment due and the next rate cliff before moving any money.';
+      next.textContent = 'We take one move at a time, we check the floor after the move, and we update the date when more accurate information comes in.';
+      return;
+    }
+    if (snap) {
+      var parts = ['Hi, I am Liv, and this is your statement for ' + today + '.'];
+      if (money(snap.net_worth)) parts.push('Your signed-in net worth is ' + money(snap.net_worth) + '.');
+      if (prettyDate(snap.debt_free_date)) parts.push('Your current debt-free date is ' + prettyDate(snap.debt_free_date) + '.');
+      if (money(snap.interest_saved)) parts.push('Your route is showing ' + money(snap.interest_saved) + ' of interest saved.');
+      daily.textContent = parts.join(' ');
+      next.textContent = snap.next_move
+        ? 'Your one next move is ' + snap.next_move + ', and I will keep watching your floors and cliffs with you.'
+        : 'Your one next move is to review the next payment due and the next rate cliff, and I will keep watching your floors with you.';
+    } else {
+      daily.textContent = 'Hi, I am Liv, and this is your statement for ' + today + '. I am signed in with you, but I do not see a private money record connected to this account yet, so I will not invent numbers.';
+      next.textContent = 'Today we protect your floors first, review the next payment or rate cliff second, and connect your records third so your working numbers load here privately.';
+    }
+  }
+  document.querySelectorAll('[data-liv]').forEach(function (btn) {
+    btn.addEventListener('click', function () { livSay(btn.getAttribute('data-liv')); });
+  });
   function loadOwnRecords() {
-    say(dataStatus, 'Checking for your private records…');
-    client.from('financial_snapshots').select('id', { count: 'exact', head: true })
+    say(dataStatus, 'Liv is checking for your private records…');
+    client.from('financial_snapshots')
+      .select('*', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .limit(1)
       .then(function (r) {
         if (r.error) {
+          livState.snapshot = null; livState.count = null; livSay('today');
           say(dataStatus, 'Your records could not load yet: ' + r.error.message);
           return;
         }
+        var snap = (r.data && r.data[0]) || null;
+        livState.snapshot = snap;
+        livState.count = (typeof r.count === 'number') ? r.count : (r.data ? r.data.length : null);
         document.getElementById('tile-records').textContent =
-          (typeof r.count === 'number') ? String(r.count) : '—';
-        say(dataStatus, r.count
-          ? 'Your private records are connected. The next build step wires your My Money tiles and Liv daily statement to them.'
-          : 'No private records are connected to this account yet, so the tiles stay blank.');
+          (livState.count === null) ? '—' : String(livState.count);
+        document.getElementById('tile-networth').textContent =
+          snap && money(snap.net_worth) ? money(snap.net_worth) : '—';
+        document.getElementById('tile-debtfree').textContent =
+          snap && prettyDate(snap.debt_free_date) ? prettyDate(snap.debt_free_date) : '—';
+        document.getElementById('tile-nextmove').textContent =
+          snap && snap.next_move ? String(snap.next_move) : 'Review next payment';
+        livSay('today');
+        say(dataStatus, snap
+          ? 'Liv loaded your newest signed-in record, and only records owned by your account can load here.'
+          : 'No private records are connected to this account yet, so Liv is guiding you without inventing numbers.');
       })
-      .catch(function () { say(dataStatus, 'Your records could not load yet. Try signing in again.'); });
+      .catch(function () {
+        livState.snapshot = null; livSay('today');
+        say(dataStatus, 'Your records could not load yet. Try signing in again.');
+      });
   }
 
   client.auth.getSession().then(function (r) {
