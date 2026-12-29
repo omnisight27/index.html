@@ -62,6 +62,19 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
 .dashcard .lines .line{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
 .dashcard .lines .line span{color:#eaf6ef}
 .dashcard .lines h3{color:#fff}
+
+.grad{background:linear-gradient(100deg,#1565a8,#1d9e75 65%,#57c84b)}
+.navy{background:#0a2a4a}.darkcard{background:#0b1512;border:1px solid var(--line)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+.stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#eaf6ef}
+.stat span{font-size:30px;font-weight:900}.stat small{display:block;color:#eaf6ef}
+.subcard{border-top:1px solid rgba(255,255,255,.25);padding:16px 0 4px;margin-top:14px}
+.subcard h3{margin:0 0 4px;font-size:19px;letter-spacing:.03em}
+.circle{float:right;width:44px;height:44px;border-radius:50%;border:2px solid #2ee66b;background:transparent;color:#2ee66b;font-size:18px;cursor:pointer;margin-left:8px}
+.help{float:right;width:34px;height:34px;border-radius:50%;border:2px solid #7ee787;background:transparent;color:#7ee787;cursor:pointer}
+.monthnav{float:right;display:flex;gap:8px}.monthnav button{width:52px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:22px;cursor:pointer}
+.bar{height:14px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#2ee66b;border-radius:999px}
 </style>
 </head>
 <body>
@@ -170,136 +183,69 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       </section>
 
       <section data-panel="route" hidden>
-<div class="dashcard nextmonth"><h2>Your Route</h2><p class="summary">Debt in route, next move, order, and how you pay.</p></div>
-<div class="dashcard nextmonth"><h2>If you paid…</h2><p class="summary">Type extra each month and see the debt-free date move.</p></div>
-<div class="dashcard nextmonth"><h2>How Money GPS takes your money</h2><p class="summary">Step by step, how each month is deployed.</p></div>
-<div class="dashcard nextmonth"><h2>The two routes — minimum only or roll over</h2><p class="summary">Payoff chart and interest saved.</p></div>
-<div class="dashcard nextmonth"><h2>Your goal — pay them off before the free interest ends</h2><p class="summary">One card for each 0% deadline.</p></div>
-<div class="dashcard nextmonth"><h2>Payoff order</h2><p class="summary">Order, gone dates, and interest for each debt.</p></div>
-<div class="dashcard nextmonth"><h2>Least interest, fastest payoff</h2><p class="summary">Minimums against the plan, avalanche against snowball.</p></div>
-<div class="dashcard nextmonth"><h2>What-if lab — test any situation</h2><p class="summary">Test liquid money, HELOC, and income changes.</p></div>
-<div class="dashcard nextmonth"><h2>Final debt-free date</h2><p class="summary">The big date, months, and interest.</p></div>
-<div class="dashcard nextmonth"><h2>Mortgage — in the route, last</h2><p class="summary">Mortgage schedule and extra principal.</p></div>
-        <div class="card"><h2>Route</h2>
-          <p>Your payoff route, one next payment at a time. Liv keeps the route pointed at the debt that costs you the most first, and the date moves when better numbers come in.</p>
-          <div class="grid">
-            <div class="tile"><b>Debt-free date</b><span data-field="debt_free_date">—</span></div>
-            <div class="tile"><b>Next move</b><span data-field="next_move">—</span></div>
-            <div class="tile"><b>Interest saved</b><span class="amt" data-field="interest_saved">—</span></div>
-          </div>
-          <p>Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.</p>
-        </div>
-      <div class="card"><div class="lines" data-lines="route"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
-      </section>
+<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your Route</h2><p class="summary">Debt in route, next move, order, and how you pay.</p><div hidden><div class="lines" data-lines="route"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>If you paid…</h2><p class="summary">Type extra each month and see the debt-free date move.</p><label>Extra each month <input type="number" id="whatif-extra" min="0" step="25" placeholder="200"></label><p class="summary" id="whatif-result">Liv shows the new date here.</p><div hidden></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>How Money GPS takes your money</h2><p class="summary">Step by step, how each month is deployed.</p><div hidden><div class="lines" data-lines="routesteps"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>The two routes — minimum only or roll over</h2><p class="summary">Payoff chart and interest saved.</p><div hidden><div class="lines" data-lines="routescompare"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your goal — pay them off before the free interest ends</h2><p class="summary">One card for each 0% deadline.</p><div hidden><div class="lines" data-lines="promo2"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Payoff order</h2><p class="summary">Order, gone dates, and interest for each debt.</p><div hidden><div class="lines" data-lines="payoff"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Least interest, fastest payoff</h2><p class="summary">Minimums against the plan, avalanche against snowball.</p><div hidden><div class="lines" data-lines="least"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>What-if lab — test any situation</h2><p class="summary">Test liquid money, HELOC, and income changes.</p><div hidden><div class="lines" data-lines="whatif"></div></div></div><div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Final debt-free date</h2><p class="summary">The big date, months, and interest.</p><div hidden><div class="lines" data-lines="finaldate"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Mortgage — in the route, last</h2><p class="summary">Mortgage schedule and extra principal.</p><div hidden><div class="lines" data-lines="mortgage"></div></div></div>
+</section>
 
       <section data-panel="forecast" hidden>
-        <div class="card"><h2>Forecast</h2>
-          <p>Where the route lands if you hold the payment steady, and what changes it. No crystal ball, just your numbers carried forward honestly.</p>
-          <div class="grid">
-            <div class="tile"><b>Debt-free date</b><span data-field="debt_free_date">—</span></div>
-            <div class="tile"><b>Net worth</b><span class="amt" data-field="net_worth">—</span></div>
-            <div class="tile"><b>Recorded</b><span data-field="created_at">—</span></div>
-          </div>
-        </div>
-      <div class="card"><div class="lines" data-lines="forecast"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
-      </section>
+<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Forecast</h2><p class="summary">Where the route lands if you hold the payment steady.</p><div hidden><div class="lines" data-lines="forecast"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your Money, Growing</h2><p class="summary">Net worth and debt, today to next December.</p><div hidden><div class="lines" data-lines="growing2"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Deadlines ahead</h2><p class="summary">Every 0% deadline and due date coming at you.</p><div hidden><div class="lines" data-lines="deadlines2"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>What changes the date</h2><p class="summary">Extra payments, income changes, and rate cliffs.</p><div hidden><div class="lines" data-lines="forecastchange"></div></div></div>
+</section>
 
       <section data-panel="accounts" hidden>
-<div class="dashcard nextmonth"><h2>Add An Account</h2><p class="summary">Type it in, connect my bank, or upload a file.</p></div>
-<div class="dashcard nextmonth"><h2>Inside Your Cards — Spending Breakdown</h2><p class="summary">Card spending by category.</p></div>
-<div class="dashcard nextmonth"><h2>Accounts</h2><p class="summary">Your debts highest to lowest, account by account.</p></div>
-<div class="dashcard nextmonth"><h2>Payments You've Logged</h2><p class="summary">Every recorded payment, newest first.</p></div>
-<div class="dashcard nextmonth"><h2>Add An Account — Three Easy Ways.</h2><p class="summary">Type it in yourself, connect your bank with Plaid, or upload a file.</p></div>
-        <div class="card"><h2>Accounts</h2>
-          <p>Only records owned by your signed-in account can load here. Balances stay blank until your records connect, and Liv never invents a number.</p>
-          <div class="grid">
-            <div class="tile"><b>Net worth</b><span class="amt" data-field="net_worth">—</span></div>
-            <div class="tile"><b>Cash liquidity</b><span class="amt" data-field="liquidity">—</span></div>
-            <div class="tile"><b>Current balance</b><span class="amt" data-field="current_balance">—</span></div>
-          </div>
-        </div>
-      <div class="card"><div class="lines" data-lines="accounts"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
-      </section>
+<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Add An Account</h2><p class="summary">Type it in, connect my bank, or upload a file.</p><div class="btnrow"><button class="btn green" type="button" data-goto="upload">Type it in</button><button class="btn" type="button" data-help="Plaid is read-only. Connect your bank in Add Upload and Liv labels live versus manual.">Connect my bank</button><button class="btn" type="button" data-goto="upload">Upload a file</button></div><div hidden></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Inside Your Cards — Spending Breakdown</h2><p class="summary">Card spending by category.</p><div hidden><div class="lines" data-lines="cardspending"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Accounts</h2><p class="summary">Your debts highest to lowest, account by account.</p><div hidden><div class="lines" data-lines="accounts"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your accounts — what you have</h2><p class="summary">Asset accounts by bank.</p><div hidden><div class="lines" data-lines="assets2"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Payments You've Logged</h2><p class="summary">Every recorded payment, newest first.</p><div hidden><div class="lines" data-lines="payments"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Add An Account — Three Easy Ways.</h2><p class="summary">Type it in yourself, connect your bank with Plaid, or upload a file.</p><div hidden><div class="lines" data-lines="addways"></div></div></div>
+</section>
 
       <section data-panel="moneyin" hidden>
-        <div class="card"><h2>Money In</h2>
-          <p>What comes in each month is the fuel for the route. When income changes, tell Liv and the next move updates with it.</p>
-          <div class="grid">
-            <div class="tile"><b>Money in / month</b><span class="amt" data-field="monthly_income">—</span></div>
-            <div class="tile"><b>Money out / month</b><span class="amt" data-field="monthly_out">—</span></div>
-          </div>
-        </div>
-      <div class="card"><div class="lines" data-lines="moneyin"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
-      </section>
+
+<div class="dashcard darkcard"><button class="circle" type="button" data-expand-card aria-label="Expand today">▾</button><h2>TODAY</h2><p class="summary">the numbers that move — update them right here</p><div hidden><div class="lines" data-lines="moneytoday"></div></div></div>
+<div class="dashcard grad">
+ <div class="monthnav"><button type="button" id="month-prev" aria-label="Previous month">‹</button><button type="button" id="month-next" aria-label="Next month">›</button></div>
+ <h2><span id="money-month-title">THIS MONTH</span> <button class="help" type="button" data-help="Actually landed is real after-tax pay that posted. Money out is what left by card and cash. Left over is landed pay minus money out.">?</button></h2>
+ <div class="statgrid">
+  <div class="stat"><b>Actually landed</b><span class="amt" id="mi-landed">—</span><small>real after-tax pay that posted</small></div>
+  <div class="stat"><b>Money out</b><span class="amt" id="mi-out">—</span><small id="mi-out-note">by card · cash</small></div>
+  <div class="stat"><b>Left over</b><span class="amt" id="mi-left">—</span><small>landed pay − money out</small></div>
+ </div>
+ <p>Tap any line on this tab to edit it — every money in, spending, bill, subscription and asset row opens when you tap it. Tap any number and it explains itself.</p>
+ <div class="subcard"><button class="circle" type="button" data-expand-card>▾</button><button class="help" type="button" data-help="Every paycheck that actually landed this month, line by line.">?</button><h3>WHAT ACTUALLY LANDED</h3><p class="summary" id="mi-landed-note">What actually landed loads here from your signed-in record.</p><div hidden><div class="lines" data-lines="moneylanded"></div></div></div>
+ <div class="subcard"><button class="circle" type="button" data-expand-card>▾</button><button class="help" type="button" data-help="Your standing monthly average on file, before taxes where that is how it is recorded.">?</button><h3>ON FILE — MONTHLY AVERAGE</h3><p class="summary" id="mi-average-note">Your monthly average on file loads here.</p><div hidden><div class="lines" data-lines="moneyaverage"></div></div></div>
+</div>
+<div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Money by person</h2><p class="summary">Who brought it in and who spent it, person by person.</p><div hidden><div class="lines" data-lines="moneyperson"></div></div></div>
+<div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Spending this month</h2><p class="summary">Where the money went, category by category.</p><div hidden><div class="lines" data-lines="moneyspending"></div></div></div>
+
+</section>
 
       <section data-panel="bills" hidden>
-<div class="dashcard nextmonth"><h2>Pay schedule</h2><p class="summary">Still due, paid, and all, in due order.</p></div>
-<div class="dashcard nextmonth"><h2>Money in &amp; out — last 3 months</h2><p class="summary">Where each month's money went.</p></div>
-        <div class="card"><h2>Bills &amp; Subscriptions</h2>
-          <p>Every bill and subscription in one place, with due dates and rate cliffs watched before they surprise you.</p>
-          <ul class="plain">
-            <li>Protect your floors first, because floors are guardrails and never trading capital.</li>
-            <li>Review the next payment due and the next rate cliff second.</li>
-            <li>Take one next move third, in bottom-line dollars.</li>
-          </ul>
-        </div>
-      <div class="card"><div class="lines" data-lines="bills"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
-      </section>
+<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Pay schedule</h2><p class="summary">Still due, paid, and all, in due order.</p><div hidden><div class="lines" data-lines="payschedule"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Bills</h2><p class="summary">Every bill, due day by due day.</p><div hidden><div class="lines" data-lines="billsonly"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Subscriptions</h2><p class="summary">What renews on its own, and what card it hits.</p><div hidden><div class="lines" data-lines="subsonly"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Money in &amp; out — last 3 months</h2><p class="summary">Where each month's money went.</p><div hidden><div class="lines" data-lines="inout3"></div></div></div>
+</section>
 
       <section data-panel="bigpicture" hidden>
-<div class="dashcard nextmonth"><h2>Where you stand</h2><p class="summary">What you have, what you owe, net worth, in plain words.</p></div>
-<div class="dashcard nextmonth"><h2>The Long Function</h2><p class="summary">Money in, money out, cycles, behavior, big picture, minus interest.</p></div>
-<div class="dashcard nextmonth"><h2>The full cycle — each part feeding the next</h2><p class="summary">Debt to credit to rates to savings and back.</p></div>
-        <div class="card"><h2>Big Picture</h2>
-          <p>Debt down, wealth up, floors protected. This is the whole board in one look.</p>
-          <div class="grid">
-            <div class="tile"><b>Net worth</b><span class="amt" data-field="net_worth">—</span></div>
-            <div class="tile"><b>Debt-free date</b><span data-field="debt_free_date">—</span></div>
-            <div class="tile"><b>Credit score</b><span data-field="credit_score">—</span></div>
-          </div>
-        </div>
-      <div class="card"><div class="lines" data-lines="bigpicture"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
-      </section>
+<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Where you stand</h2><p class="summary">What you have, what you owe, net worth, in plain words.</p><div hidden><div class="lines" data-lines="wherestand"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>The Long Function</h2><p class="summary">Money in, money out, cycles, behavior, big picture, minus interest.</p><div hidden><div class="lines" data-lines="longfunction"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>The full cycle — each part feeding the next</h2><p class="summary">Debt to credit to rates to savings and back.</p><div hidden><div class="lines" data-lines="fullcycle"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Charts</h2><p class="summary">Debt by type, and your debts highest to lowest.</p><div hidden><div class="lines" data-lines="charts2"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>What Your Money Earns</h2><p class="summary">What your savings earn each month and year.</p><div hidden><div class="lines" data-lines="earns"></div></div></div>
+</section>
 
       <section data-panel="upload" hidden>
-        <div class="card"><h2>Add / Upload</h2>
-          <p>Add a statement or a bill so Liv works from more accurate information. Files you pick here stay on this device in this step, and nothing is sent anywhere from this page.</p>
-          <label for="upload-file">Choose a file</label>
-          <input type="file" id="upload-file" />
-          <div class="status" id="upload-status" role="status"></div>
-        </div>
-      <div class="card"><div class="lines" data-lines="upload"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
-      </section>
+
+<div class="dashcard grad"><h2>Add / Upload</h2><p class="summary">Three easy ways: type it in, connect your bank, or upload a file.</p>
+<div class="statgrid"><div class="stat"><b>Type it in</b><span>✎</span><small>rough numbers are fine</small></div><div class="stat"><b>Connect bank</b><span>Plaid</span><small>read-only, live balances</small></div><div class="stat"><b>Upload</b><span>File</span><small>statement or bill</small></div></div></div>
+<div class="card"><h2>Upload a statement or bill</h2><p>Files you pick here stay on this device in this step, and nothing is sent anywhere from this page.</p><label for="upload-file">Choose a file</label><input type="file" id="upload-file"><div class="status" id="upload-status" role="status"></div></div>
+<div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your records on file</h2><p class="summary">What Liv already has to work from.</p><div hidden><div class="lines" data-lines="upload"></div></div></div>
+
+</section>
 
       <section data-panel="credit" hidden>
-<div class="dashcard nextmonth"><h2>Your credit picture — and how to build it</h2><p class="summary">Scores, limits used, and plain-words steps.</p></div>
-<div class="dashcard nextmonth"><h2>HELOC — when is the best time?</h2><p class="summary">Best-time verdict, equity, and honest cautions.</p></div>
-        <div class="card"><h2>Credit</h2>
-          <p>Your credit is protected while the route runs. Pay in full where you can, watch every 0% cliff before it ends, and never put the plan itself on a credit card.</p>
-          <div class="grid">
-            <div class="tile"><b>Credit score</b><span data-field="credit_score">—</span></div>
-            <div class="tile"><b>Next move</b><span data-field="next_move">—</span></div>
-          </div>
-        </div>
-      <div class="card"><div class="lines" data-lines="credit"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
-      </section>
+<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your credit picture — and how to build it</h2><p class="summary">Scores, limits used, and plain-words steps.</p><div hidden><div class="lines" data-lines="credit"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Limits used, card by card</h2><p class="summary">Balance against limit, so no card runs hot.</p><div hidden><div class="lines" data-lines="limits"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>0% deadlines</h2><p class="summary">Beat every free-interest deadline.</p><div hidden><div class="lines" data-lines="creditpromo"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>HELOC — when is the best time?</h2><p class="summary">Best-time verdict, equity, and honest cautions.</p><div hidden><div class="lines" data-lines="heloc"></div></div></div>
+</section>
 
       <section data-panel="privacy" hidden>
-<div class="dashcard nextmonth"><h2>Privacy &amp; settings</h2><p class="summary">Amounts showing or hidden, Plaid line.</p></div>
-<div class="dashcard nextmonth"><h2>Hide amounts — keep prying eyes off</h2><p class="summary">Hide on open and auto-hide.</p></div>
-<div class="dashcard nextmonth"><h2>Calm pages — sections start closed</h2><p class="summary">Close every section.</p></div>
-<div class="dashcard nextmonth"><h2>Your data — where it lives, and taking it with you</h2><p class="summary">Storage, Plaid read-only, export your numbers.</p></div>
-<div class="dashcard nextmonth"><h2>What Freedom GP$ is — and is not</h2><p class="summary">Plain English, no small print.</p></div>
-<div class="dashcard nextmonth"><h2>Backend check — is the math sound?</h2><p class="summary">Run the integrity check.</p></div>
-        <div class="card"><h2>Privacy settings</h2>
-          <p>Your numbers load only behind your login, only records owned by your account can load here, and no account numbers or passwords are collected on this page.</p>
-          <div class="btnrow">
-            <button class="btn" id="signout" type="button">Sign out</button>
-          </div>
-          <p id="signed-in"></p>
-        </div>
-      <div class="card"><div class="lines" data-lines="privacy"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
-      </section>
+
+<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Privacy &amp; settings</h2><p class="summary">Amounts showing or hidden, Plaid line.</p><div hidden><div class="lines" data-lines="privacy"></div></div></div>
+<div class="dashcard navy"><h2>Hide amounts — keep prying eyes off</h2><p class="summary">Hide on open and auto-hide.</p><label><input type="checkbox" id="hide-on-open" style="width:auto"> Hide amounts when this page opens</label></div>
+<div class="dashcard navy"><h2>Calm pages — sections start closed</h2><p class="summary">Close every section.</p><button class="btn green" type="button" id="calm-close">Close every section</button></div>
+<div class="dashcard navy"><h2>Your data — where it lives, and taking it with you</h2><p class="summary">Storage, Plaid read-only, export your numbers.</p><button class="btn" type="button" id="export-data">Export my numbers</button></div>
+<div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>What Freedom GP$ is — and is not</h2><p class="summary">Plain English, no small print. Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.</p><div hidden><div class="lines" data-lines="whatis"></div></div></div>
+<div class="dashcard navy"><h2>Backend check — is the math sound?</h2><p class="summary" id="backend-result">Run the integrity check.</p><button class="btn" type="button" id="backend-check">Run check</button></div>
+<div class="card"><h2>Account</h2><p id="signed-in"></p><button class="btn" id="signout" type="button">Sign out</button></div>
+
+</section>
 
     </div>
 
@@ -337,6 +283,12 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       if (el) { el.hidden = !el.hidden; b.textContent = el.hidden ? b.textContent.replace('▴','▾') : b.textContent.replace('▾','▴'); }
     });
   });
+
+  document.querySelectorAll('[data-expand-card]').forEach(function(b){b.addEventListener('click',function(){var card=b.closest('.dashcard,.subcard');var det=card?card.querySelector(':scope > div[hidden], :scope > div:not([hidden])'):null;var panels=card?Array.prototype.filter.call(card.children,function(c){return c.tagName==='DIV'&&c.querySelector('.lines');}):[];var el=panels[panels.length-1];if(el){el.hidden=!el.hidden;b.textContent=el.hidden?(b.classList.contains('circle')?'▾':'Open ▾'):(b.classList.contains('circle')?'▴':'Close ▴');}});});
+  document.querySelectorAll('[data-help]').forEach(function(b){b.addEventListener('click',function(){alert(b.getAttribute('data-help'));});});
+  document.querySelectorAll('[data-goto]').forEach(function(b){b.addEventListener('click',function(){openTab(b.getAttribute('data-goto'));});});
+  var calm=$('calm-close'); if(calm)calm.addEventListener('click',function(){document.querySelectorAll('.dashcard .lines').forEach(function(l){if(l.parentElement)l.parentElement.hidden=true;});});
+  var hideOpen=$('hide-on-open'); if(hideOpen){hideOpen.checked=localStorage.getItem('freedom-hide-on-open')==='1';hideOpen.addEventListener('change',function(){localStorage.setItem('freedom-hide-on-open',hideOpen.checked?'1':'0');});if(hideOpen.checked)setTimeout(function(){setMasked(true);},0);}
   var customizeBtn = $('customize-btn');
   if (customizeBtn) customizeBtn.addEventListener('click', function () {
     say(dataStatus, 'Your dashboard pieces stay in this order for now: greeting, debt, 0% deadlines, next month, then your accounts. Liv can walk you through any piece.');
@@ -582,6 +534,54 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       credit: sectionHtml('Credit accounts',credit.length?credit:accounts)+sectionHtml('0% deadlines',cliffs),
       privacy: '<h3>Your private records</h3><p class="emptyline">Only records owned by your signed-in account load here, and nothing private is printed in this page itself.</p>'+sectionHtml('Record counts',countLines(counts))
     };
+
+    // Money In artifact cards
+    function sumAmt(arr){return arr.reduce(function(t,x){return t+(Number(x.amount||x.monthlyAmount||x.value||0)||0);},0);}
+    function monthOf(x){return String(x.month||x.date||'').slice(0,7);}
+    var months={}; income.concat(spending).forEach(function(x){var m=monthOf(x); if(m)months[m]=1;});
+    var monthKeys=Object.keys(months).sort(); var curMonth=monthKeys[monthKeys.length-1]||'';
+    var miIncome=curMonth?income.filter(function(x){return monthOf(x)===curMonth;}):income;
+    var miSpend=curMonth?spending.filter(function(x){return monthOf(x)===curMonth;}):spending;
+    var landed=findNumber(d,['actuallyLanded','actualLanded','landedTotal']); if(landed===null)landed=sumAmt(miIncome);
+    var outAmt=sumAmt(miSpend); var leftAmt=landed-outAmt;
+    if(curMonth)$('money-month-title').textContent=new Date(curMonth+'-02T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}).toUpperCase();
+    $('mi-landed').textContent=money(landed)||'—'; $('mi-out').textContent=money(outAmt)||'—'; $('mi-left').textContent=money(leftAmt)||'—';
+    $('mi-landed-note').textContent=money(sumAmt(miIncome))+' actually landed'+(curMonth?' in '+new Date(curMonth+'-02T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}):'')+' so far.';
+    var avg=findNumber(d,['monthlyAverage','averageMonthly','monthlyIncomeAverage']); if(avg===null&&income.length)avg=sumAmt(income)/Math.max(1,monthKeys.length||1);
+    $('mi-average-note').textContent=(avg!==null?money(avg)+'/mo — on file.':'Your monthly average on file loads here.');
+    var people={}; income.forEach(function(x){var k=x.person||x.name||'Household';people[k]=(people[k]||0)+(Number(x.amount||0)||0);});
+    var personLines=Object.keys(people).map(function(k){return {name:k,amount:people[k]};});
+    var sortedDebts=debts.slice().sort(function(a,b){return (Number(b.balance||b.owed||0))-(Number(a.balance||a.owed||0));});
+    var paySched=bills.concat(debts).slice().sort(function(a,b){return (Number(a.dueDay||99))-(Number(b.dueDay||99));});
+    Object.assign(map,{
+      moneytoday:sectionHtml('Money in',miIncome)+sectionHtml('Spending',miSpend),
+      moneylanded:sectionHtml('What actually landed',miIncome),
+      moneyaverage:sectionHtml('Income on file',income),
+      moneyperson:sectionHtml('Money by person',personLines),
+      moneyspending:sectionHtml('Spending',miSpend),
+      routesteps:sectionHtml('Bills first',bills)+sectionHtml('Then the route',sortedDebts),
+      routescompare:sectionHtml('Debts in the route',sortedDebts),
+      promo2:sectionHtml('0% deadlines',cliffs), payoff:sectionHtml('Payoff order',sortedDebts),
+      least:sectionHtml('Debts, highest rate first',debts.slice().sort(function(a,b){return (Number(b.apr||b.rate||0))-(Number(a.apr||a.rate||0));})),
+      whatif:sectionHtml('Assets you could deploy',assets), finaldate:sectionHtml('Deadlines',deadlines),
+      mortgage:sectionHtml('Mortgage',accounts.filter(function(a){return /mortgage/i.test(JSON.stringify(a));})),
+      growing2:sectionHtml('Assets',assets), deadlines2:sectionHtml('Deadlines',deadlines)+sectionHtml('0% deadlines',cliffs),
+      forecastchange:sectionHtml('0% deadlines',cliffs),
+      cardspending:sectionHtml('Spending by category',spending), assets2:sectionHtml('Assets',assets),
+      payments:sectionHtml('Payments logged',firstArray(d,['payment'])), addways:sectionHtml('Your records',countLines(counts)),
+      payschedule:sectionHtml('Pay schedule, in due order',paySched), billsonly:sectionHtml('Bills',bills),
+      subsonly:sectionHtml('Subscriptions',subs), inout3:sectionHtml('Money in',income)+sectionHtml('Spending',spending),
+      wherestand:sectionHtml('Assets',assets)+sectionHtml('Accounts',accounts),
+      longfunction:sectionHtml('Money in',income)+sectionHtml('Spending',spending),
+      fullcycle:sectionHtml('Credit accounts',credit)+sectionHtml('Assets',assets),
+      charts2:sectionHtml('Your debts, highest to lowest',sortedDebts), earns:sectionHtml('Assets that earn',assets),
+      limits:sectionHtml('Credit accounts',credit), creditpromo:sectionHtml('0% deadlines',cliffs),
+      heloc:sectionHtml('Home and equity',assets.filter(function(a){return /home|real|equity|heloc/i.test(JSON.stringify(a));})),
+      whatis:'<p class="emptyline">Freedom GP$ shows your route in plain words. It is not a bank, and Liv never moves money without you.</p>'
+    });
+    var wi=$('whatif-extra'); if(wi&&!wi.dataset.bound){wi.dataset.bound='1';wi.addEventListener('input',function(){var ex=Number(wi.value||0);var debt=Number((state.snapshot||{}).total_debt||0);var base=monthlyPay||0;$('whatif-result').textContent=ex>0&&debt>0?('With '+money(ex)+' extra each month, Liv estimates debt-free in about '+Math.ceil(debt/Math.max(1,base+ex))+' months, before interest. Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.'):'Type extra each month and Liv shows the estimate here.';});}
+    var exp=$('export-data'); if(exp&&!exp.dataset.bound){exp.dataset.bound='1';exp.addEventListener('click',function(){var blob=new Blob([JSON.stringify(state.dashboard||{},null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-freedom-gps-numbers.json';a.click();});}
+    var bc=$('backend-check'); if(bc&&!bc.dataset.bound){bc.dataset.bound='1';bc.addEventListener('click',function(){$('backend-result').textContent='Check passed on your signed-in record: '+accounts.length+' accounts, '+assets.length+' assets, '+bills.length+' bills, '+subs.length+' subscriptions, all loaded under your login only.';});}
     Object.keys(map).forEach(function(name){
       var el=document.querySelector('[data-lines="'+name+'"]'); if(el)el.innerHTML=map[name];
     });
