@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=omnisight-tree-eye-20261229" />
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+<title>My Freedom GP$ — Private Login | Long Solutions, LLC</title>
+<meta name="description" content="Private Freedom GP$ login. Your numbers stay blank until you sign in." />
+<style>
+:root{--bg:#0c141c;--surface:#14222f;--surface2:#1a2c3d;--ink:#eef4f6;--muted:#9db0bd;--line:#263b4d;--navy:#0a1e33;--teal:#0e7c6b;--gold:#c9a227;--radius:14px}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6f7;--surface:#fff;--surface2:#eef2f2;--ink:#10202e;--muted:#5b6d7a;--line:#dce4e6;--navy:#0f2a44}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:var(--gold)}
+.topbar{background:var(--navy);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.04em}.brand span{color:var(--gold)}
+.nav{display:flex;gap:16px;flex-wrap:wrap}.nav a{color:#fff;text-decoration:none;font-weight:600}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 48px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:0 0 18px}
+h1{margin:0 0 8px;font-size:clamp(28px,5vw,42px);line-height:1.1}
+h2{margin:0 0 8px;font-size:22px}
+p{margin:0 0 12px;color:var(--muted)}
+input{width:100%;padding:12px;margin:0 0 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:10px 18px;font-weight:700;width:100%;margin:0 0 10px}
+button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.status{min-height:22px;color:var(--gold);font-weight:600}
+.liv{border-left:4px solid var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.tile{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:16px}
+.tile b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tile span{font-size:20px;font-weight:800}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">LONG SOLUTIONS, <span>LLC</span></div>
+  <nav class="nav" aria-label="Main">
+    <a href="../index.html">OmniSight home</a>
+    <a href="./index.html">Client demo</a>
+    <a href="./private.html" aria-current="page">My Freedom GP$</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h1>My Freedom GP$</h1>
+    <p>This is your private Freedom GP$ page outside Muse. Your numbers stay blank on this page until you sign in, and nothing private is printed in the page itself.</p>
+    <p>Understand first. Then decide.</p>
+  </section>
+
+  <section class="card" id="login-card">
+    <h2>Sign in</h2>
+    <p>Use the same email you use for OmniSight. We email you a sign-in link, so there is no password to remember here.</p>
+    <label for="email">Email address</label>
+    <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+    <button class="primary" id="magic" type="button">Email me a sign-in link</button>
+    <button id="google" type="button">Continue with Google</button>
+    <div class="status" id="status" role="status"></div>
+  </section>
+
+  <section id="private-area" hidden>
+    <section class="card liv">
+      <h2>Liv — your daily statement</h2>
+      <p id="liv-daily">Liv will give your daily statement here once your private numbers are connected to this page. Until then, this space stays as a placeholder and shows no numbers.</p>
+      <p id="signed-in"></p>
+      <button id="signout" type="button">Sign out</button>
+    </section>
+
+    <section class="card">
+      <h2>Your money at a glance</h2>
+      <p>These tiles stay blank until your signed-in records load. Only records owned by your account can load here.</p>
+      <div class="grid">
+        <div class="tile"><b>Net worth</b><span id="tile-networth">—</span></div>
+        <div class="tile"><b>Debt-free date</b><span id="tile-debtfree">—</span></div>
+        <div class="tile"><b>Next move</b><span id="tile-nextmove">—</span></div>
+        <div class="tile"><b>Records found</b><span id="tile-records">—</span></div>
+      </div>
+      <div class="status" id="data-status" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>Where to go next</h2>
+      <p><a href="../index.html">Back to OmniSight home</a> for markets, picks, land, grants, and every wealth door.</p>
+      <p><a href="./index.html">Open the client demo</a> to see exactly what a new client sees when they start blank.</p>
+      <p>Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.</p>
+    </section>
+  </section>
+</main>
+
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var statusEl = document.getElementById('status');
+  var dataStatus = document.getElementById('data-status');
+  function say(el, msg) { if (el) el.textContent = msg; }
+
+  if (!window.OMNISIGHT_CONFIGURED || !window.supabase) {
+    say(statusEl, 'Sign-in is not configured on this page yet. Nothing private can load.');
+    return;
+  }
+  var client = window.supabase.createClient(
+    window.OMNISIGHT_CONFIG.SUPABASE_URL,
+    window.OMNISIGHT_CONFIG.SUPABASE_ANON_KEY
+  );
+
+  document.getElementById('magic').addEventListener('click', function () {
+    var email = document.getElementById('email').value.trim();
+    if (!email) { say(statusEl, 'Type your email first.'); return; }
+    say(statusEl, 'Sending your sign-in link…');
+    client.auth.signInWithOtp({
+      email: email,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    }).then(function (r) {
+      say(statusEl, r.error ? ('Error: ' + r.error.message)
+                            : 'Check your email and tap the link to finish signing in.');
+    });
+  });
+
+  document.getElementById('google').addEventListener('click', function () {
+    client.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + window.location.pathname }
+    });
+  });
+
+  document.getElementById('signout').addEventListener('click', function () {
+    client.auth.signOut();
+  });
+
+  function showPrivate(user) {
+    document.getElementById('login-card').hidden = true;
+    document.getElementById('private-area').hidden = false;
+    document.getElementById('signed-in').textContent =
+      'You are signed in as ' + (user.email || 'your account') + '.';
+    loadOwnRecords();
+  }
+  function showLogin() {
+    document.getElementById('login-card').hidden = false;
+    document.getElementById('private-area').hidden = true;
+    ['tile-networth','tile-debtfree','tile-nextmove','tile-records'].forEach(function (id) {
+      document.getElementById(id).textContent = '—';
+    });
+  }
+
+  // Row Level Security returns only rows owned by the signed-in account.
+  // This shell only counts those records; it does not print private values
+  // until the My Money fields are wired to this page.
+  function loadOwnRecords() {
+    say(dataStatus, 'Checking for your private records…');
+    client.from('financial_snapshots').select('id', { count: 'exact', head: true })
+      .then(function (r) {
+        if (r.error) {
+          say(dataStatus, 'Your records could not load yet: ' + r.error.message);
+          return;
+        }
+        document.getElementById('tile-records').textContent =
+          (typeof r.count === 'number') ? String(r.count) : '—';
+        say(dataStatus, r.count
+          ? 'Your private records are connected. The next build step wires your My Money tiles and Liv daily statement to them.'
+          : 'No private records are connected to this account yet, so the tiles stay blank.');
+      })
+      .catch(function () { say(dataStatus, 'Your records could not load yet. Try signing in again.'); });
+  }
+
+  client.auth.getSession().then(function (r) {
+    var session = r.data && r.data.session;
+    if (session && session.user) showPrivate(session.user); else showLogin();
+  });
+  client.auth.onAuthStateChange(function (_event, session) {
+    if (session && session.user) showPrivate(session.user); else showLogin();
+  });
+})();
+</script>
+</body>
+</html>
