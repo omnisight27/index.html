@@ -47,7 +47,7 @@ h1{margin:0;font-size:clamp(40px,7vw,68px);line-height:1;color:var(--gold);lette
 input{width:100%;padding:12px;margin:0 0 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit}
 .status{min-height:22px;color:var(--gold);font-weight:600}
 ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8px}
-.masked .amt{filter:blur(7px);user-select:none}
+.masked .amt,.masked .line span,.masked .summary,.masked #greet-line{filter:blur(7px);user-select:none}
 .lines{margin:14px 0 0}.lines h3{margin:18px 0 8px;color:var(--gold);font-size:17px}.line{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px}.line b{font-size:16px}.line span{color:var(--muted);text-align:right;overflow-wrap:anywhere}.emptyline{color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .dashcard{border-radius:20px;padding:24px;margin:0 0 16px;color:#fff;border:0}
@@ -102,7 +102,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     <button class="tab" role="tab" data-tab="upload" aria-selected="false" type="button">Add<br>Upload</button>
     <button class="tab" role="tab" data-tab="credit" aria-selected="false" type="button">Credit</button>
     <button class="tab" role="tab" data-tab="privacy" aria-selected="false" type="button">Privacy<br>settings</button>
-    <button class="tab" role="tab" data-tab="hide" aria-selected="false" type="button">Hide</button>
+    <button class="tab" data-action="hide" aria-pressed="false" type="button">Hide</button>
   </nav>
 
   <section class="card" id="login-card">
@@ -294,7 +294,6 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
         <div class="card"><h2>Privacy settings</h2>
           <p>Your numbers load only behind your login, only records owned by your account can load here, and no account numbers or passwords are collected on this page.</p>
           <div class="btnrow">
-            <button class="btn" id="privacy-hide" type="button">Hide amounts</button>
             <button class="btn" id="signout" type="button">Sign out</button>
           </div>
           <p id="signed-in"></p>
@@ -302,13 +301,6 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       <div class="card"><div class="lines" data-lines="privacy"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
       </section>
 
-      <section data-panel="hide" hidden>
-        <div class="card"><h2>Amounts hidden</h2>
-          <p>Your amounts are hidden on this screen. Tap Show amounts when you are ready to see them again.</p>
-          <button class="btn primary" id="show-amounts" type="button">Show amounts</button>
-        </div>
-      <div class="card"><div class="lines" data-lines="hide"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
-      </section>
     </div>
 
   </div>
@@ -328,13 +320,15 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
   $('greeting').textContent = hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
 
   // Tabs: every tab opens its own panel, nothing dead-ends.
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-tab]'));
+  var currentTab = 'dashboard';
   function openTab(name) {
+    if (!name || name === 'hide') return;
+    currentTab = name;
     tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false'); });
     document.querySelectorAll('[data-panel]').forEach(function (p) {
       p.hidden = p.getAttribute('data-panel') !== name;
     });
-    if (name === 'hide') setMasked(true);
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { openTab(t.getAttribute('data-tab')); }); });
   document.querySelectorAll('[data-expand]').forEach(function (b) {
@@ -353,10 +347,12 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     document.body.classList.toggle('masked', on);
     $('hide-amounts').textContent = on ? 'Show amounts' : 'Hide amounts';
     $('hide-amounts').setAttribute('aria-pressed', on ? 'true' : 'false');
+    var hideTab = document.querySelector('[data-action="hide"]');
+    if (hideTab) hideTab.setAttribute('aria-pressed', on ? 'true' : 'false');
+    openTab(currentTab);
   }
   $('hide-amounts').addEventListener('click', function () { setMasked(!document.body.classList.contains('masked')); });
-  $('privacy-hide').addEventListener('click', function () { setMasked(true); openTab('hide'); });
-  $('show-amounts').addEventListener('click', function () { setMasked(false); openTab('dashboard'); });
+  document.querySelector('[data-action="hide"]').addEventListener('click', function () { setMasked(true); });
   $('upload-file').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0];
     say($('upload-status'), f ? ('Got it: ' + f.name + '. It stays on this device in this step, and Liv will use the more accurate information with you.') : '');
@@ -584,8 +580,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       bigpicture: sectionHtml('Assets',assets)+sectionHtml('Accounts',accounts)+sectionHtml('Spending',spending),
       upload: sectionHtml('Your records',countLines(counts)),
       credit: sectionHtml('Credit accounts',credit.length?credit:accounts)+sectionHtml('0% deadlines',cliffs),
-      privacy: '<h3>Your private records</h3><p class="emptyline">Only records owned by your signed-in account load here, and nothing private is printed in this page itself.</p>'+sectionHtml('Record counts',countLines(counts)),
-      hide: '<h3>Amounts hidden</h3><p class="emptyline">Your lines stay here with amounts hidden until you tap Show amounts.</p>'
+      privacy: '<h3>Your private records</h3><p class="emptyline">Only records owned by your signed-in account load here, and nothing private is printed in this page itself.</p>'+sectionHtml('Record counts',countLines(counts))
     };
     Object.keys(map).forEach(function(name){
       var el=document.querySelector('[data-lines="'+name+'"]'); if(el)el.innerHTML=map[name];
