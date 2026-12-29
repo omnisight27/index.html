@@ -158,6 +158,11 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
           <p class="summary" id="nextmonth-summary">Next month in plain words: what to pay, in order, and what renews on its own.</p>
           <div id="nextmonth-detail" hidden><div class="lines" data-lines="nextmonth"><p class="emptyline">Liv loads next month here, payment by payment.</p></div></div>
         </div>
+        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="growing-detail">Open ▾</button><h2>Your Money, Growing</h2><p class="summary" id="growing-summary">Today to next December — on the avalanche plan. Your net worth and debt load here from your signed-in records.</p><div id="growing-detail" hidden><div class="lines" data-lines="growing"></div></div></div>
+        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="charts-detail">Open ▾</button><h2>Charts</h2><p class="summary" id="charts-summary">Debt by type, and your debts highest to lowest.</p><div id="charts-detail" hidden><div class="lines" data-lines="charts"></div></div></div>
+        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="inorder-detail">Open ▾</button><h2 id="inorder-title">This Month — In The Order It's Paid</h2><p class="summary" id="inorder-summary">What goes out this month, what is still to go, and what is paid.</p><div id="inorder-detail" hidden><div class="lines" data-lines="inorder"></div></div></div>
+        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="today-detail">Open ▾</button><h2>Today — savings &amp; due before payday</h2><p class="summary" id="today-summary">Your savings and what is due before month end load here.</p><div id="today-detail" hidden><div class="lines" data-lines="today"></div></div></div>
+        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="leftover-detail">Open ▾</button><h2>This month's leftover</h2><p class="summary" id="leftover-summary">What is left over this month after the route payment.</p><div id="leftover-detail" hidden><div class="lines" data-lines="leftover"></div></div></div>
         <div class="card"><h2>Your accounts and assets</h2><div class="lines" data-lines="dashboard"><p class="emptyline">Liv loads your signed-in accounts here, account by account.</p></div></div>
       </section>
 
@@ -440,8 +445,8 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     for(var j=0;j<ks.length;j++){var r=findNumber(obj[ks[j]],keys,seen); if(r!==null)return r;}
     return null;
   }
-  var LABELS={balance:'Balance',owed:'Balance owed',amount:'Amount',minimumPayment:'Minimum payment',minimum:'Minimum payment',payment:'Payment',monthlyPayment:'Monthly payment',dueDay:'Due day',dueDate:'Due date',apr:'Rate',rate:'Rate',apy:'Yield',promoEnd:'0% ends',promoEnds:'0% ends',deadline:'Deadline',creditLimit:'Credit limit',limit:'Credit limit',availableCredit:'Credit available',institution:'Bank',bank:'Bank',kind:'Type',type:'Type',category:'Category',owner:'Owner',frequency:'How often',renewalDay:'Renews on day',renewal:'Renews',chargedTo:'Charged to',autopay:'Pays itself',autoPay:'Pays itself',payInFull:'Paid in full',value:'Value',equity:'Equity',monthly:'Each month',monthlyAmount:'Each month',budget:'Budget',person:'Who',channel:'Paid by',month:'Month',date:'Date',status:'Status',note:'Note',extra:'Extra each month',principal:'Principal',interest:'Interest',total:'Total',leftover:'Left over',surplus:'Left over each month',income:'Money in',spending:'Spending',name:'Name',service:'Service',label:'Name',title:'Name'};
-  var HIDE_KEY=/^(id|owner_?id|user_?id|account_?id|asset_?id|source_?id|plaid.*|created_?at|updated_?at|sort.*|rank|use_?rank|strategy|pay_?mode|mode|flag.*|is_.*|has_.*|cycle|fastest.*|loop.*|liquid.*|post_?debt|non_?mortgage.*|months_?sooner.*|interest_?saved_?vs.*|total_?interest|monthly_?debt_?budget|debt_?free_?date|million_?date|freed_?monthly)$/i;
+  var LABELS={balance:'Balance',owed:'Balance owed',amount:'Amount',minimumPayment:'Minimum payment',minimum:'Minimum payment',payment:'Payment',monthlyPayment:'Monthly payment',dueDay:'Due',dueDate:'Due date',apr:'Rate',rate:'Rate',apy:'Yield',promoEnd:'0% ends',promoEnds:'0% ends',deadline:'Deadline',creditLimit:'Credit limit',limit:'Credit limit',availableCredit:'Credit available',institution:'Bank',bank:'Bank',kind:'Type',type:'Type',category:'Category',owner:'Owner',frequency:'How often',renewalDay:'Renews on day',renewal:'Renews',chargedTo:'Charged to',autopay:'Pays itself',autoPay:'Pays itself',payInFull:'Paid in full',value:'Value',equity:'Equity',monthly:'Each month',monthlyAmount:'Each month',budget:'Budget',person:'Who',channel:'Paid by',month:'Month',date:'Date',status:'Status',note:'Note',extra:'Extra each month',principal:'Principal',interest:'Interest',total:'Total',leftover:'Left over',surplus:'Left over each month',income:'Money in',spending:'Spending',name:'Name',service:'Service',label:'Name',title:'Name'};
+  var HIDE_KEY=/^(kind|type|owner|category|channel|person|autopay|autoPay|payInFull|id|owner_?id|user_?id|account_?id|asset_?id|source_?id|plaid.*|created_?at|updated_?at|sort.*|rank|use_?rank|strategy|pay_?mode|mode|flag.*|is_.*|has_.*|cycle|fastest.*|loop.*|liquid.*|post_?debt|non_?mortgage.*|months_?sooner.*|interest_?saved_?vs.*|total_?interest|monthly_?debt_?budget|debt_?free_?date|million_?date|freed_?monthly)$/i;
   function plainLabel(k){
     if(LABELS[k])return LABELS[k];
     var words=k.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').trim().toLowerCase();
@@ -454,7 +459,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     if(typeof v==='number'){
       if(/balance|amount|owed|debt|income|payment|minimum|limit|value|equity|spend|budget|cost|price|total|leftover|surplus|extra|principal|credit/i.test(k))return money(v);
       if(/rate|apr|apy|percent/i.test(k))return v+'%';
-      if(/day/i.test(k))return 'Day '+v;
+      if(/day/i.test(k))return 'the '+v+(v==1?'st':v==2?'nd':v==3?'rd':'th');
       return v.toLocaleString('en-US');
     }
     if(typeof v==='object')return null;
@@ -462,7 +467,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     if(/^\d{4}-\d{2}$/.test(String(v))){var d=new Date(String(v)+'-02T12:00:00');return d.toLocaleDateString('en-US',{month:'long',year:'numeric'});}
     return String(v);
   }
-  var PREFERRED=['balance','owed','amount','monthlyAmount','monthlyPayment','minimumPayment','payment','apr','rate','apy','promoEnd','promoEnds','deadline','dueDay','dueDate','creditLimit','limit','availableCredit','institution','bank','kind','type','category','owner','person','frequency','renewalDay','renewal','chargedTo','autopay','payInFull','value','equity','budget','status','note'];
+  var PREFERRED=['balance','owed','amount','monthlyAmount','monthlyPayment','minimumPayment','payment','apr','rate','apy','promoEnd','promoEnds','deadline','dueDay','dueDate','creditLimit','limit','availableCredit','institution','bank','frequency','renewalDay','renewal','chargedTo','value','equity','budget','status','note'];
   function lineHtml(item,idx){
     if(!item||typeof item!=='object')return '<div class="line"><b>'+esc(item)+'</b></div>';
     var name=item.name||item.title||item.service||item.label||item.category||item.person||item.institution||('Item '+(idx+1));
@@ -530,8 +535,22 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     $('nextmonth-summary').textContent=nextLabel+' — in plain words: what to pay, in order, and what renews on its own.'
       +(goingOut!==null?' '+money(goingOut)+' going out · '+payCount+' payments to make · '+subs.length+' subscriptions renew on their own.':'');
 
+    var yr=today.getFullYear()+1;
+    $('growing-summary').textContent='Today to Dec '+yr+' — on the avalanche plan'+(money(snap.net_worth)?'. Net worth '+money(snap.net_worth):'')+(money(snap.total_debt||snap.debt)?' · Debt '+money(snap.total_debt||snap.debt):'')+'.';
+    $('charts-summary').textContent=today.toLocaleDateString('en-US',{month:'long',year:'numeric'})+' — Debt By Type, And Your Debts Highest To Lowest'+(money(snap.total_debt||snap.debt)?'. Total debt '+money(snap.total_debt||snap.debt)+' across your debts.':'.');
+    $('inorder-title').textContent=today.toLocaleDateString('en-US',{month:'long',year:'numeric'})+" — In The Order It's Paid";
+    if(goingOut!==null)$('inorder-summary').textContent=money(goingOut)+' going out · '+payCount+' payments to make · '+subs.length+' subscriptions renew on their own.';
+    var savings=findNumber(d,['savings','emergency','emergencyFund']);
+    $('today-summary').textContent=(savings!==null?'Savings '+money(savings)+' · ':'')+(goingOut!==null?money(goingOut)+' due before month end.':'What is due before month end loads here.');
+    var left=findNumber(d,['leftover','monthlyLeftover','surplus','monthlySurplus']);
+    if(left!==null)$('leftover-summary').textContent=money(left)+' left over this month after the route payment.';
     var map={
       dashboard: sectionHtml('Accounts',accounts)+sectionHtml('Assets',assets),
+      growing: sectionHtml('Assets',assets)+sectionHtml('Accounts',accounts),
+      charts: sectionHtml('Your debts, highest to lowest',debts.slice().sort(function(a,b){return (Number(b.balance||b.owed||0))-(Number(a.balance||a.owed||0));})),
+      inorder: sectionHtml('Bills to pay',bills)+sectionHtml('Subscriptions that renew',subs)+sectionHtml('Debt payments',debts),
+      today: sectionHtml('Assets',assets)+sectionHtml('Bills due',bills),
+      leftover: sectionHtml('Money in',income)+sectionHtml('Spending',spending),
       promo: sectionHtml('0% deadlines',cliffs),
       nextmonth: sectionHtml('Bills to pay',bills)+sectionHtml('Subscriptions that renew',subs),
       route: sectionHtml('Debts in the payoff route',debts.length?debts:accounts)+sectionHtml('0% deadlines',cliffs)+sectionHtml('Deadlines',deadlines)+sectionHtml('Route plan',route),
