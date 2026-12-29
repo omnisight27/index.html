@@ -284,6 +284,29 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     });
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { openTab(t.getAttribute('data-tab')); }); });
+  // Liv guide arrival: ?tab=bills&card=Pay%20schedule opens that exact card.
+  (function () {
+    var q = new URLSearchParams(window.location.search);
+    var tab = q.get('tab'), card = q.get('card');
+    if (!tab) return;
+    openTab(tab);
+    setTimeout(function () {
+      var panelEl = document.querySelector('[data-panel="' + tab + '"]');
+      if (!panelEl) return;
+      var heads = panelEl.querySelectorAll('h2, h3');
+      for (var i = 0; i < heads.length; i++) {
+        if (card && heads[i].textContent.indexOf(card) >= 0) {
+          var cardEl = heads[i].closest('.dashcard, .subcard, .card') || heads[i];
+          var detail = cardEl.querySelector(':scope > div[hidden]');
+          if (detail) detail.hidden = false;
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          cardEl.style.outline = '3px solid #e8b93c'; cardEl.style.outlineOffset = '3px';
+          setTimeout(function () { cardEl.style.outline = ''; }, 2600);
+          return;
+        }
+      }
+    }, 350);
+  })();
   document.querySelectorAll('[data-expand]').forEach(function (b) {
     b.addEventListener('click', function () {
       var el = $(b.getAttribute('data-expand'));
@@ -378,34 +401,39 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     var snap = state.snapshot;
     var dateLine = today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     if (topic === 'protect') {
-      setLivDaily('Protect your floors first, because floors are guardrails and never trading capital.',
-        'After the floors are safe, we look at the next payment or rate cliff, and then we choose one next move in bottom-line dollars.');
+      setLivDaily('I am glad we are starting with what keeps you safe, because peace of mind matters as much as any number. Your floors are guardrails, never trading money, and once we both see they are safe, every other choice gets calmer.',
+        'Would you like to look at where you stand together in Big Picture, or talk first about what feels tightest right now?');
       return;
     }
     if (topic === 'next') {
-      setLivDaily(snap && snap.next_move ? 'Your one next move is ' + snap.next_move + '.'
-        : 'Your one next move is to review the next payment due and the next rate cliff before moving any money.',
-        'We take one move at a time, we check the floor after the move, and we update the date when more accurate information comes in.');
+      setLivDaily(snap && snap.next_move
+          ? 'From your signed-in record, the move that stands out is ' + snap.next_move + ', and I want you to understand why before anything happens: it protects your floor and your next deadline at the same time.'
+          : 'Let us understand where you stand first, because the right move depends on your situation, not on a script.',
+        'You always have options, and the choice is yours. Shall we look at this month together on your Dashboard, in the Next Month card?');
       return;
     }
     if (snap) {
-      var parts = ['Hi, I am Liv, and this is your statement for ' + dateLine + '.'];
-      if (money(snap.net_worth)) parts.push('Your signed-in net worth is ' + money(snap.net_worth) + '.');
-      if (prettyDate(snap.debt_free_date)) parts.push('Your current debt-free date is ' + prettyDate(snap.debt_free_date) + '.');
-      if (money(snap.interest_saved)) parts.push('Your route is showing ' + money(snap.interest_saved) + ' of interest saved.');
+      var parts = ['Hi, I am Liv, and I am glad you are here. This is your picture for ' + dateLine + ', in plain words.'];
+      var seen = [];
+      if (money(snap.net_worth)) seen.push('your net worth is sitting at ' + money(snap.net_worth));
+      if (prettyDate(snap.debt_free_date)) seen.push('your current debt-free date is ' + prettyDate(snap.debt_free_date));
+      if (money(snap.interest_saved)) seen.push('your route is already showing ' + money(snap.interest_saved) + ' of interest saved');
+      if (seen.length) parts.push('Right now ' + seen.join(', and ') + '.');
+      parts.push('Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, I will update your date and show you exactly what changed.');
       var plan = state.planSummary;
       if (plan) {
-        parts.push('Moving into ' + plan.label + ', you have ' + plan.billsCount + ' bills due totaling ' + money(plan.billsTotal) + ' and ' + plan.subsCount + ' subscriptions renewing totaling ' + money(plan.subsTotal) + ', with ' + money(plan.goingOut) + ' going out in all across ' + plan.payCount + ' payments.');
+        parts.push('Moving into ' + plan.label + ', I can see ' + plan.billsCount + ' bills totaling ' + money(plan.billsTotal) + ' and ' + plan.subsCount + ' subscriptions renewing at ' + money(plan.subsTotal) + ', with ' + money(plan.goingOut) + ' going out in all. I keep that in due order for you in Bills & Subscriptions, so nothing sneaks up quietly.');
         plan.cliffs.forEach(function (c) {
-          parts.push(c.name + ' 0% ends ' + c.when + ', so we decide by ' + c.decide + ' — a new 0% transfer, emergency headroom after understanding, or finishing monthly.');
+          parts.push('One date I am watching with you is ' + c.name + ', where 0% ends ' + c.when + '. We will sit down together by ' + c.decide + ' and honestly compare your options then, so there is no rush and no surprise.');
         });
       }
       setLivDaily(parts.join(' '),
-        snap.next_move ? 'Your one next move is ' + snap.next_move + ', and I will keep watching your floors and cliffs with you.'
-        : 'Your one next move is to review the next payment due and the next rate cliff, and I will keep watching your floors with you.');
+        snap.next_move
+          ? 'If it would help, the move that stands out is ' + snap.next_move + ', because it protects your floor and your next deadline together. Would you like me to guide you to the Next Month card so we can look at it side by side?'
+          : 'Would you like me to guide you to the Next Month card on your Dashboard, so we can look at this month together and you can choose what feels right?');
     } else {
-      setLivDaily('Hi, I am Liv, and this is your statement for ' + dateLine + '. I am signed in with you, but I do not see a private money record connected to this account yet, so I will not invent numbers.',
-        'Today we protect your floors first, review the next payment or rate cliff second, and connect your records third so your working numbers load here privately.');
+      setLivDaily('Hi, I am Liv, and I am glad you are here. You are signed in with me, and I do not see a private money record connected to this account yet, so I will not invent numbers for you.',
+        'When you are ready, we can connect your records in Add / Upload, in whichever way feels most comfortable, and then I will walk your real picture with you. What would feel easiest today?');
     }
   }
   livSay('today');
@@ -711,6 +739,6 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
   });
 })();
 </script>
-<script src="../liv.js?v=20261229-jan2027"></script>
+<script src="../liv.js?v=20261229-human-guide-mobile"></script>
 </body>
 </html>
