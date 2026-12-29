@@ -128,9 +128,11 @@
   panel.innerHTML =
     '<div class="liv-p-head"><div class="liv-p-ava" aria-hidden="true">L</div><div>' +
     '<div class="liv-p-role">Liv · your side agent</div><h2>Ask me anything</h2></div></div>' +
-    '<div id="liv-log" aria-live="polite"><p class="a">Hi, I am Liv. I know the whole system: your money, your route, your cliffs and floors, OmniSight picks, land, grants, the books, and the foundation. Ask me a question and I will answer in plain complete sentences.</p></div>' +
+    '<div id="liv-log" aria-live="polite"><div id="liv-daily-box" hidden><p class="q">Your daily statement</p><p class="a" id="liv-daily-text"></p><p class="a" id="liv-daily-next"></p></div><p class="a">Hi, I am Liv. I know the whole system: your money, your route, your cliffs and floors, OmniSight picks, land, grants, the books, and the foundation. Ask me a question and I will answer in plain complete sentences.</p></div>' +
     '<div class="liv-chips">' +
+    '<button type="button" data-q="Liv, what is today?">Today</button>' +
     '<button type="button" data-q="What is my next move?">Next move</button>' +
+    '<button type="button" data-q="What do I protect?">Protect</button>' +
     '<button type="button" data-q="Where does my money stand?">My money</button>' +
     '<button type="button" data-q="What cliffs and floors do I protect?">Cliffs and floors</button>' +
     '<button type="button" data-q="What are the picks saying?">Picks</button>' +
@@ -153,7 +155,18 @@
     log.appendChild(qp); log.appendChild(ap);
     log.scrollTop = log.scrollHeight;
   }
+  function renderDaily(d) {
+    d = d || window.LIV_DAILY_STATEMENT;
+    var box = panel.querySelector('#liv-daily-box');
+    if (!box || !d || !d.daily) return;
+    panel.querySelector('#liv-daily-text').textContent = d.daily;
+    panel.querySelector('#liv-daily-next').textContent = d.next || '';
+    box.hidden = false;
+  }
+  document.addEventListener('liv-daily', function (e) { renderDaily(e.detail); });
+  renderDaily();
   fab.addEventListener('click', function () {
+    renderDaily();
     panel.hidden = !panel.hidden;
     fab.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
     if (!panel.hidden) input.focus();

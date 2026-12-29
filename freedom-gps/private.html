@@ -33,8 +33,7 @@ h1{margin:0;font-size:clamp(40px,7vw,68px);line-height:1;color:var(--gold);lette
 .tabs{display:flex;gap:4px;flex-wrap:wrap;background:#0a1a13;border:1px solid var(--line);border-radius:999px;padding:6px;margin:0 0 18px}
 .tab{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--ink);font-weight:600;font-size:14px;padding:9px 13px;border-radius:999px;text-align:center;line-height:1.2}
 .tab[aria-selected="true"]{background:var(--green);color:#04150a;font-weight:800}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
-@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.layout{display:block}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:0 0 16px}
 .card h2{margin:0 0 8px;font-size:24px}
 .card p{color:var(--muted);margin:0 0 12px}
@@ -45,13 +44,6 @@ h1{margin:0;font-size:clamp(40px,7vw,68px);line-height:1;color:var(--gold);lette
 .tile b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .tile span{font-size:24px;font-weight:800;overflow-wrap:anywhere}
 .tile small{display:block;color:var(--muted);margin-top:4px}
-.liv{position:sticky;top:14px;border-left:4px solid var(--gold)}
-@media(max-width:900px){.liv{position:static}}
-.liv-head{display:flex;gap:14px;align-items:center;margin:0 0 12px}
-.liv-avatar{width:56px;height:56px;border-radius:50%;background:var(--gold);color:#191204;display:grid;place-items:center;font-weight:900;font-size:24px;flex:0 0 auto}
-.liv-role{color:var(--gold);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
-.liv h2{margin:0}
-.liv .btn{width:100%;margin:0 0 10px;text-align:left}
 input{width:100%;padding:12px;margin:0 0 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit}
 .status{min-height:22px;color:var(--gold);font-weight:600}
 ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8px}
@@ -291,21 +283,6 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       </section>
     </div>
 
-    <aside class="card liv" aria-label="Liv, your side agent">
-      <div class="liv-head">
-        <div class="liv-avatar" aria-hidden="true">L</div>
-        <div>
-          <div class="liv-role">Liv · your side agent</div>
-          <h2>Your daily statement</h2>
-        </div>
-      </div>
-      <p id="liv-daily">Hi, I am Liv, and I am here with you. Sign in and I will walk you through today in plain complete sentences.</p>
-      <p id="liv-next">Protect your floors first, look at your next payment or rate cliff second, and take only one next move third.</p>
-      <button class="btn" type="button" data-liv="today">Liv, what is today?</button>
-      <button class="btn" type="button" data-liv="next">Liv, what is my next move?</button>
-      <button class="btn" type="button" data-liv="protect">Liv, what do I protect?</button>
-      <p>Stuck? Call or text Nic at <a href="tel:+15615238403">561-523-8403</a> and a real human takes it from there.</p>
-    </aside>
   </div>
 </main>
 
@@ -409,18 +386,23 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       ? today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' · ' + bits.join(' · ')
       : 'Liv is with you, and your tiles fill in as your signed-in records connect.';
   }
+  // One Liv only: the daily statement lives inside the Talk to Liv popup.
+  function setLivDaily(dailyText, nextText) {
+    window.LIV_DAILY_STATEMENT = { daily: dailyText, next: nextText };
+    document.dispatchEvent(new CustomEvent('liv-daily', { detail: window.LIV_DAILY_STATEMENT }));
+  }
   function livSay(topic) {
-    var snap = state.snapshot, daily = $('liv-daily'), next = $('liv-next');
+    var snap = state.snapshot;
     var dateLine = today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     if (topic === 'protect') {
-      daily.textContent = 'Protect your floors first, because floors are guardrails and never trading capital.';
-      next.textContent = 'After the floors are safe, we look at the next payment or rate cliff, and then we choose one next move in bottom-line dollars.';
+      setLivDaily('Protect your floors first, because floors are guardrails and never trading capital.',
+        'After the floors are safe, we look at the next payment or rate cliff, and then we choose one next move in bottom-line dollars.');
       return;
     }
     if (topic === 'next') {
-      daily.textContent = snap && snap.next_move ? 'Your one next move is ' + snap.next_move + '.'
-        : 'Your one next move is to review the next payment due and the next rate cliff before moving any money.';
-      next.textContent = 'We take one move at a time, we check the floor after the move, and we update the date when more accurate information comes in.';
+      setLivDaily(snap && snap.next_move ? 'Your one next move is ' + snap.next_move + '.'
+        : 'Your one next move is to review the next payment due and the next rate cliff before moving any money.',
+        'We take one move at a time, we check the floor after the move, and we update the date when more accurate information comes in.');
       return;
     }
     if (snap) {
@@ -428,18 +410,15 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       if (money(snap.net_worth)) parts.push('Your signed-in net worth is ' + money(snap.net_worth) + '.');
       if (prettyDate(snap.debt_free_date)) parts.push('Your current debt-free date is ' + prettyDate(snap.debt_free_date) + '.');
       if (money(snap.interest_saved)) parts.push('Your route is showing ' + money(snap.interest_saved) + ' of interest saved.');
-      daily.textContent = parts.join(' ');
-      next.textContent = snap.next_move ? 'Your one next move is ' + snap.next_move + ', and I will keep watching your floors and cliffs with you.'
-        : 'Your one next move is to review the next payment due and the next rate cliff, and I will keep watching your floors with you.';
+      setLivDaily(parts.join(' '),
+        snap.next_move ? 'Your one next move is ' + snap.next_move + ', and I will keep watching your floors and cliffs with you.'
+        : 'Your one next move is to review the next payment due and the next rate cliff, and I will keep watching your floors with you.');
     } else {
-      daily.textContent = 'Hi, I am Liv, and this is your statement for ' + dateLine + '. I am signed in with you, but I do not see a private money record connected to this account yet, so I will not invent numbers.';
-      next.textContent = 'Today we protect your floors first, review the next payment or rate cliff second, and connect your records third so your working numbers load here privately.';
+      setLivDaily('Hi, I am Liv, and this is your statement for ' + dateLine + '. I am signed in with you, but I do not see a private money record connected to this account yet, so I will not invent numbers.',
+        'Today we protect your floors first, review the next payment or rate cliff second, and connect your records third so your working numbers load here privately.');
     }
   }
-  document.querySelectorAll('[data-liv]').forEach(function (btn) {
-    btn.addEventListener('click', function () { livSay(btn.getAttribute('data-liv')); });
-  });
-
+  livSay('today');
 
   // Plain-words renderer: signed-in records become Muse-style cards and lines.
   // Internal field names never reach the screen.
@@ -500,16 +479,6 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     if(!arr||!arr.length)return '<h3>'+esc(title)+'</h3><p class="emptyline">No signed-in '+esc(title.toLowerCase())+' yet. Liv will show each one here as soon as it connects.</p>';
     return '<h3>'+esc(title)+' ('+arr.length+')</h3>'+arr.map(lineHtml).join('');
   }
-  function summaryLines(){
-    var snap=state.snapshot||{},out=[];
-    [['Net worth',money(snap.net_worth)],['Total debt',money(snap.total_debt||snap.debt)],
-     ['Debt-free date',prettyDate(snap.debt_free_date)],['Interest saved',money(snap.interest_saved)],
-     ['Cash you can spend',money(snap.liquidity)],['Current balance',money(snap.current_balance)],
-     ['Money in each month',money(snap.monthly_income)],['Money out each month',money(snap.monthly_out)],
-     ['Credit score',snap.credit_score?String(snap.credit_score):null]]
-     .forEach(function(x){if(x[1])out.push({name:x[0],amount:x[1]});});
-    return out;
-  }
   function countLines(counts){
     return Object.keys(counts).map(function(k){return {name:plainLabel(k),amount:String(counts[k])};});
   }
@@ -566,7 +535,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       promo: sectionHtml('0% deadlines',cliffs),
       nextmonth: sectionHtml('Bills to pay',bills)+sectionHtml('Subscriptions that renew',subs),
       route: sectionHtml('Debts in the payoff route',debts.length?debts:accounts)+sectionHtml('0% deadlines',cliffs)+sectionHtml('Deadlines',deadlines)+sectionHtml('Route plan',route),
-      forecast: sectionHtml('Where you stand',summaryLines())+sectionHtml('Deadlines',deadlines)+sectionHtml('0% deadlines',cliffs),
+      forecast: sectionHtml('Deadlines',deadlines)+sectionHtml('0% deadlines',cliffs),
       accounts: sectionHtml('Accounts',accounts)+sectionHtml('Assets',assets),
       moneyin: sectionHtml('Money in',income)+sectionHtml('Spending',spending),
       bills: sectionHtml('Bills',bills)+sectionHtml('Subscriptions',subs),
@@ -642,6 +611,6 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
   });
 })();
 </script>
-<script src="../liv.js?v=20261229"></script>
+<script src="../liv.js?v=20261229-one-liv"></script>
 </body>
 </html>
