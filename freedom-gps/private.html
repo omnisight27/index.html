@@ -58,6 +58,18 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
 .masked .amt{filter:blur(7px);user-select:none}
 .lines{margin:14px 0 0}.lines h3{margin:18px 0 8px;color:var(--gold);font-size:17px}.line{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px}.line b{font-size:16px}.line span{color:var(--muted);text-align:right;overflow-wrap:anywhere}.emptyline{color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.dashcard{border-radius:20px;padding:24px;margin:0 0 16px;color:#fff;border:0}
+.dashcard h2{margin:0 0 6px;font-size:28px}
+.dashcard p{color:#eaf6ef;margin:0 0 8px}
+.dashcard .summary{font-size:17px}
+.customize{background:#0a1f14;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.customize h2{font-size:20px;margin:0}
+.reduce{background:linear-gradient(100deg,#1565a8,#1d9e75 65%,#57c84b)}
+.promo,.nextmonth{background:#0a2a4a}
+.expand{float:right;color:#7ee787;font-weight:800;background:none;border:0;font:inherit;cursor:pointer}
+.dashcard .lines .line{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.dashcard .lines .line span{color:#eaf6ef}
+.dashcard .lines h3{color:#fff}
 </style>
 </head>
 <body>
@@ -117,24 +129,44 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
   <div class="layout" id="private-area" hidden>
     <div>
       <section data-panel="dashboard">
-        <div class="card greet">
+        <div class="dashcard customize">
+          <h2>Make this dashboard yours</h2>
+          <button class="btn green" type="button" id="customize-btn">Customize — move pieces</button>
+        </div>
+        <div class="dashcard greet">
           <h2 id="greeting">Good day</h2>
           <p id="greet-line">Sign in and Liv loads your working numbers here, privately.</p>
         </div>
-        <div class="card">
+        <div class="dashcard reduce">
+          <button class="expand" type="button" data-expand="reduce-detail">Expand ▾</button>
           <h2>Reduce Your Debt</h2>
-          <p>Every debt in the payoff route added together, the mortgage included. This is the total the route works down to zero.</p>
-          <div class="grid">
-            <div class="tile"><b>Net worth</b><span class="amt" data-field="net_worth">—</span></div>
-            <div class="tile"><b>Debt in the route</b><span class="amt" data-field="total_debt">—</span></div>
-            <div class="tile"><b>Debt-free date</b><span data-field="debt_free_date">—</span></div>
-            <div class="tile"><b>Next move</b><span data-field="next_move">—</span></div>
-            <div class="tile"><b>Interest saved</b><span class="amt" data-field="interest_saved">—</span></div>
-            <div class="tile"><b>Records found</b><span data-field="records">—</span></div>
+          <p class="summary" id="reduce-summary">Your total debt, debt-free date, and monthly payments load here from your signed-in records.</p>
+          <p>Refresh <b>Live</b> · Plaid Connected</p>
+          <div id="reduce-detail" hidden>
+            <div class="grid">
+              <div class="tile"><b>Net worth</b><span class="amt" data-field="net_worth">—</span></div>
+              <div class="tile"><b>Total debt</b><span class="amt" data-field="total_debt">—</span></div>
+              <div class="tile"><b>Debt-free date</b><span data-field="debt_free_date">—</span></div>
+              <div class="tile"><b>Next move</b><span data-field="next_move">—</span></div>
+              <div class="tile"><b>Interest saved</b><span class="amt" data-field="interest_saved">—</span></div>
+              <div class="tile"><b>Records found</b><span data-field="records">—</span></div>
+            </div>
+            <div class="status" id="data-status" role="status"></div>
           </div>
-          <div class="status" id="data-status" role="status"></div>
         </div>
-      <div class="card"><div class="lines" data-lines="dashboard"><p class="emptyline">Liv loads your signed-in lines here, line by line.</p></div></div>
+        <div class="dashcard promo">
+          <button class="expand" type="button" data-expand="promo-detail">Open ▾</button>
+          <h2>Promo Payoff Plan — Beat The 0% Deadlines</h2>
+          <p class="summary" id="promo-summary">Your 0% deadlines load here, with the emergency fund as the backstop.</p>
+          <div id="promo-detail" hidden><div class="lines" data-lines="promo"><p class="emptyline">Liv loads your 0% deadlines here.</p></div></div>
+        </div>
+        <div class="dashcard nextmonth">
+          <button class="expand" type="button" data-expand="nextmonth-detail">Open ▾</button>
+          <h2>Next Month — What To Do</h2>
+          <p class="summary" id="nextmonth-summary">Next month in plain words: what to pay, in order, and what renews on its own.</p>
+          <div id="nextmonth-detail" hidden><div class="lines" data-lines="nextmonth"><p class="emptyline">Liv loads next month here, payment by payment.</p></div></div>
+        </div>
+        <div class="card"><h2>Your accounts and assets</h2><div class="lines" data-lines="dashboard"><p class="emptyline">Liv loads your signed-in accounts here, account by account.</p></div></div>
       </section>
 
       <section data-panel="route" hidden>
@@ -300,6 +332,17 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     if (name === 'hide') setMasked(true);
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { openTab(t.getAttribute('data-tab')); }); });
+  document.querySelectorAll('[data-expand]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var el = $(b.getAttribute('data-expand'));
+      if (el) { el.hidden = !el.hidden; b.textContent = el.hidden ? b.textContent.replace('▴','▾') : b.textContent.replace('▾','▴'); }
+    });
+  });
+  var customizeBtn = $('customize-btn');
+  if (customizeBtn) customizeBtn.addEventListener('click', function () {
+    say(dataStatus, 'Your dashboard pieces stay in this order for now: greeting, debt, 0% deadlines, next month, then your accounts. Liv can walk you through any piece.');
+    var rd = $('reduce-detail'); if (rd) rd.hidden = false;
+  });
 
   function setMasked(on) {
     document.body.classList.toggle('masked', on);
@@ -398,7 +441,8 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
   });
 
 
-  // Line-by-line renderer: every signed-in record becomes a visible line. No blank panels.
+  // Plain-words renderer: signed-in records become Muse-style cards and lines.
+  // Internal field names never reach the screen.
   function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function findArrays(obj,key,out,seen){
     out=out||[]; seen=seen||[];
@@ -410,44 +454,68 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     }); return out;
   }
   function firstArray(d,keys){for(var i=0;i<keys.length;i++){var a=findArrays(d,keys[i]);if(a.length)return a.sort(function(x,y){return y.length-x.length;})[0];}return [];}
+  function findNumber(obj,keys,seen){
+    if(!obj||typeof obj!=='object')return null; seen=seen||[]; if(seen.indexOf(obj)>=0)return null; seen.push(obj);
+    for(var i=0;i<keys.length;i++){var v=obj[keys[i]]; if(typeof v==='number'&&isFinite(v))return v;}
+    var ks=Object.keys(obj);
+    for(var j=0;j<ks.length;j++){var r=findNumber(obj[ks[j]],keys,seen); if(r!==null)return r;}
+    return null;
+  }
+  var LABELS={balance:'Balance',owed:'Balance owed',amount:'Amount',minimumPayment:'Minimum payment',minimum:'Minimum payment',payment:'Payment',monthlyPayment:'Monthly payment',dueDay:'Due day',dueDate:'Due date',apr:'Rate',rate:'Rate',apy:'Yield',promoEnd:'0% ends',promoEnds:'0% ends',deadline:'Deadline',creditLimit:'Credit limit',limit:'Credit limit',availableCredit:'Credit available',institution:'Bank',bank:'Bank',kind:'Type',type:'Type',category:'Category',owner:'Owner',frequency:'How often',renewalDay:'Renews on day',renewal:'Renews',chargedTo:'Charged to',autopay:'Pays itself',autoPay:'Pays itself',payInFull:'Paid in full',value:'Value',equity:'Equity',monthly:'Each month',monthlyAmount:'Each month',budget:'Budget',person:'Who',channel:'Paid by',month:'Month',date:'Date',status:'Status',note:'Note',extra:'Extra each month',principal:'Principal',interest:'Interest',total:'Total',leftover:'Left over',surplus:'Left over each month',income:'Money in',spending:'Spending',name:'Name',service:'Service',label:'Name',title:'Name'};
+  var HIDE_KEY=/^(id|owner_?id|user_?id|account_?id|asset_?id|source_?id|plaid.*|created_?at|updated_?at|sort.*|rank|use_?rank|strategy|pay_?mode|mode|flag.*|is_.*|has_.*|cycle|fastest.*|loop.*|liquid.*|post_?debt|non_?mortgage.*|months_?sooner.*|interest_?saved_?vs.*|total_?interest|monthly_?debt_?budget|debt_?free_?date|million_?date|freed_?monthly)$/i;
+  function plainLabel(k){
+    if(LABELS[k])return LABELS[k];
+    var words=k.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').trim().toLowerCase();
+    words=words.replace(/\bapr\b/g,'rate').replace(/\bapy\b/g,'yield');
+    return words.charAt(0).toUpperCase()+words.slice(1);
+  }
   function fmtVal(k,v){
     if(v===null||v===undefined||v==='')return null;
     if(typeof v==='boolean')return v?'Yes':'No';
     if(typeof v==='number'){
-      if(/balance|amount|owed|debt|income|payment|minimum|limit|value|equity|spend|budget|cost|price|total|leftover|surplus|extra|principal/i.test(k))return money(v);
+      if(/balance|amount|owed|debt|income|payment|minimum|limit|value|equity|spend|budget|cost|price|total|leftover|surplus|extra|principal|credit/i.test(k))return money(v);
       if(/rate|apr|apy|percent/i.test(k))return v+'%';
+      if(/day/i.test(k))return 'Day '+v;
       return v.toLocaleString('en-US');
     }
     if(typeof v==='object')return null;
+    if(/^\d{4}-\d{2}-\d{2}/.test(String(v)))return prettyDate(v);
+    if(/^\d{4}-\d{2}$/.test(String(v))){var d=new Date(String(v)+'-02T12:00:00');return d.toLocaleDateString('en-US',{month:'long',year:'numeric'});}
     return String(v);
   }
-  var SKIP=/^(id|owner|owner_id|user_id|plaid|created_at|updated_at|source_id|account_id|asset_id)$/i;
+  var PREFERRED=['balance','owed','amount','monthlyAmount','monthlyPayment','minimumPayment','payment','apr','rate','apy','promoEnd','promoEnds','deadline','dueDay','dueDate','creditLimit','limit','availableCredit','institution','bank','kind','type','category','owner','person','frequency','renewalDay','renewal','chargedTo','autopay','payInFull','value','equity','budget','status','note'];
   function lineHtml(item,idx){
     if(!item||typeof item!=='object')return '<div class="line"><b>'+esc(item)+'</b></div>';
-    var name=item.name||item.title||item.service||item.label||item.category||item.person||item.institution||('Line '+(idx+1));
+    var name=item.name||item.title||item.service||item.label||item.category||item.person||item.institution||('Item '+(idx+1));
+    var keys=PREFERRED.filter(function(k){return k in item;})
+      .concat(Object.keys(item).filter(function(k){return PREFERRED.indexOf(k)<0;}));
     var parts=[];
-    Object.keys(item).forEach(function(k){
-      if(SKIP.test(k)||['name','title','service','label'].indexOf(k)>=0)return;
-      var v=fmtVal(k,item[k]); if(v!==null)parts.push(k.replace(/_/g,' ')+': '+v);
+    keys.forEach(function(k){
+      if(parts.length>=6||HIDE_KEY.test(k)||['name','title','service','label'].indexOf(k)>=0)return;
+      var v=fmtVal(k,item[k]); if(v!==null)parts.push(plainLabel(k)+' '+v);
     });
     return '<div class="line"><b>'+esc(name)+'</b><span class="amt">'+esc(parts.join(' · ')||'Recorded')+'</span></div>';
   }
   function sectionHtml(title,arr){
-    if(!arr||!arr.length)return '<h3>'+esc(title)+'</h3><p class="emptyline">No signed-in '+esc(title.toLowerCase())+' lines yet. Liv will show each one here as soon as it connects.</p>';
+    if(!arr||!arr.length)return '<h3>'+esc(title)+'</h3><p class="emptyline">No signed-in '+esc(title.toLowerCase())+' yet. Liv will show each one here as soon as it connects.</p>';
     return '<h3>'+esc(title)+' ('+arr.length+')</h3>'+arr.map(lineHtml).join('');
   }
-  function scalarLines(d){
-    var out=[];
-    (function walk(o,prefix,depth){
-      if(!o||typeof o!=='object'||depth>2)return;
-      Object.keys(o).forEach(function(k){
-        var v=o[k];
-        if(Array.isArray(v)){out.push({name:(prefix?prefix+' ':'')+k.replace(/_/g,' '),detail:v.length+' lines'});}
-        else if(v&&typeof v==='object')walk(v,(prefix?prefix+' ':'')+k.replace(/_/g,' '),depth+1);
-        else {var f=fmtVal(k,v); if(f!==null&&!SKIP.test(k))out.push({name:(prefix?prefix+' ':'')+k.replace(/_/g,' '),detail:f});}
-      });
-    })(d,'',0);
-    return out.slice(0,80);
+  function summaryLines(){
+    var snap=state.snapshot||{},out=[];
+    [['Net worth',money(snap.net_worth)],['Total debt',money(snap.total_debt||snap.debt)],
+     ['Debt-free date',prettyDate(snap.debt_free_date)],['Interest saved',money(snap.interest_saved)],
+     ['Cash you can spend',money(snap.liquidity)],['Current balance',money(snap.current_balance)],
+     ['Money in each month',money(snap.monthly_income)],['Money out each month',money(snap.monthly_out)],
+     ['Credit score',snap.credit_score?String(snap.credit_score):null]]
+     .forEach(function(x){if(x[1])out.push({name:x[0],amount:x[1]});});
+    return out;
+  }
+  function countLines(counts){
+    return Object.keys(counts).map(function(k){return {name:plainLabel(k),amount:String(counts[k])};});
+  }
+  function monthYear(v){
+    if(!v)return null; var d=new Date(v);
+    return isNaN(d)?String(v):d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
   }
   function renderDashboard(d){
     if(!d)return;
@@ -460,27 +528,58 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     var cliffs=firstArray(d,['cliff']);
     var deadlines=firstArray(d,['deadline']);
     var route=firstArray(d,['route','payoff','plan']);
-    var forecast=firstArray(d,['forecast','scenario','cycle','leftover']);
     var debts=accounts.filter(function(a){return /card|loan|mortgage|debt|medical/i.test(JSON.stringify(a).slice(0,300))||Number(a.balance||a.owed||0)>0;});
     var credit=accounts.filter(function(a){return /card|credit|apr|limit|promo/i.test(JSON.stringify(a).slice(0,400));});
+    var counts={accounts:accounts.length,assets:assets.length,bills:bills.length,subscriptions:subs.length,spending:spending.length,income:income.length};
+    state.counts=counts;
+
+    // Muse dashboard card summaries, in plain words.
+    var snap=state.snapshot||{};
+    var monthlyPay=findNumber(d,['monthlyDebtBudget','monthlyPayments','monthlyPaymentTotal']);
+    var reduceBits=[];
+    if(money(snap.total_debt||snap.debt))reduceBits.push('Total debt '+money(snap.total_debt||snap.debt));
+    if(monthYear(snap.debt_free_date))reduceBits.push('Debt-free '+monthYear(snap.debt_free_date));
+    if(monthlyPay!==null)reduceBits.push('Monthly payments '+money(monthlyPay));
+    if(reduceBits.length)$('reduce-summary').textContent=reduceBits.join(' · ');
+    if(cliffs.length){
+      $('promo-summary').textContent=cliffs.map(function(c){
+        var nm=c.name||c.title||c.label||'0% card';
+        var when=c.promoEnd||c.promoEnds||c.deadline||c.date||c.endDate;
+        return nm+(when?' by '+prettyDate(when):'');
+      }).join(' · ')+' — Emergency is the backstop.';
+    }
+    var nextDate=new Date(today.getFullYear(),today.getMonth()+1,1);
+    var nextLabel=nextDate.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    var goingOut=findNumber(d,['nextMonthTotal','goingOut','totalGoingOut']);
+    if(goingOut===null){
+      goingOut=0;
+      bills.concat(subs).forEach(function(x){goingOut+=Number(x.amount||x.monthlyAmount||0)||0;});
+      debts.forEach(function(x){goingOut+=Number(x.minimumPayment||x.minimum||x.payment||0)||0;});
+      if(!goingOut)goingOut=null;
+    }
+    var payCount=bills.length+debts.length;
+    $('nextmonth-summary').textContent=nextLabel+' — in plain words: what to pay, in order, and what renews on its own.'
+      +(goingOut!==null?' '+money(goingOut)+' going out · '+payCount+' payments to make · '+subs.length+' subscriptions renew on their own.':'');
+
     var map={
-      dashboard: sectionHtml('Your signed-in summary',scalarLines(d))+sectionHtml('Accounts',accounts),
-      route: sectionHtml('Payoff route debts',debts.length?debts:accounts)+sectionHtml('Rate cliffs',cliffs)+sectionHtml('Deadlines',deadlines)+sectionHtml('Route plan',route),
-      forecast: sectionHtml('Forecast lines',forecast)+sectionHtml('Deadlines',deadlines)+sectionHtml('Your signed-in summary',scalarLines(d)),
+      dashboard: sectionHtml('Accounts',accounts)+sectionHtml('Assets',assets),
+      promo: sectionHtml('0% deadlines',cliffs),
+      nextmonth: sectionHtml('Bills to pay',bills)+sectionHtml('Subscriptions that renew',subs),
+      route: sectionHtml('Debts in the payoff route',debts.length?debts:accounts)+sectionHtml('0% deadlines',cliffs)+sectionHtml('Deadlines',deadlines)+sectionHtml('Route plan',route),
+      forecast: sectionHtml('Where you stand',summaryLines())+sectionHtml('Deadlines',deadlines)+sectionHtml('0% deadlines',cliffs),
       accounts: sectionHtml('Accounts',accounts)+sectionHtml('Assets',assets),
       moneyin: sectionHtml('Money in',income)+sectionHtml('Spending',spending),
       bills: sectionHtml('Bills',bills)+sectionHtml('Subscriptions',subs),
       bigpicture: sectionHtml('Assets',assets)+sectionHtml('Accounts',accounts)+sectionHtml('Spending',spending),
-      upload: sectionHtml('Records ready to update',scalarLines(d).slice(0,20)),
-      credit: sectionHtml('Credit accounts',credit.length?credit:accounts)+sectionHtml('Rate cliffs',cliffs),
-      omnisight: sectionHtml('Wealth doors from your numbers',assets)+sectionHtml('Accounts',accounts),
-      privacy: '<h3>Your private records</h3><p class="emptyline">Only records owned by your signed-in account load here, line by line, and nothing private is printed in this page itself.</p>'+sectionHtml('Record counts',scalarLines(d).filter(function(x){return /lines$/.test(x.detail);})),
+      upload: sectionHtml('Your records',countLines(counts)),
+      credit: sectionHtml('Credit accounts',credit.length?credit:accounts)+sectionHtml('0% deadlines',cliffs),
+      omnisight: sectionHtml('Assets',assets)+sectionHtml('Accounts',accounts),
+      privacy: '<h3>Your private records</h3><p class="emptyline">Only records owned by your signed-in account load here, and nothing private is printed in this page itself.</p>'+sectionHtml('Record counts',countLines(counts)),
       hide: '<h3>Amounts hidden</h3><p class="emptyline">Your lines stay here with amounts hidden until you tap Show amounts.</p>'
     };
     Object.keys(map).forEach(function(name){
       var el=document.querySelector('[data-lines="'+name+'"]'); if(el)el.innerHTML=map[name];
     });
-    state.counts={accounts:accounts.length,assets:assets.length,bills:bills.length,subscriptions:subs.length,spending:spending.length,income:income.length};
     say(dataStatus,'Liv loaded your signed-in lines: '+accounts.length+' accounts, '+assets.length+' assets, '+bills.length+' bills, '+subs.length+' subscriptions. Only records owned by your account can load here.');
   }
 
@@ -522,6 +621,9 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     $('login-card').hidden = true;
     $('private-area').hidden = false;
     $('signed-in').textContent = 'You are signed in as ' + (user.email || 'your account') + '.';
+    if (user.email && user.email.indexOf('longsolutions') === 0) {
+      $('greeting').textContent = (hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening')) + ', Nic';
+    }
     loadOwnRecords();
   }
   function showLogin() {
