@@ -335,7 +335,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     var d = new Date(v);
     return isNaN(d) ? String(v) : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   }
-  var MONEY_FIELDS = ['net_worth','total_debt','interest_saved','liquidity','current_balance','monthly_income','monthly_out'];
+  var MONEY_FIELDS = ['net_worth','total_debt','debt','interest_saved','liquidity','current_balance','monthly_income','monthly_out','assets','monthly_surplus'];
   function fillFields() {
     var snap = state.snapshot || {};
     document.querySelectorAll('[data-field]').forEach(function (el) {
@@ -398,6 +398,15 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
         }
         state.snapshot = (r.data && r.data[0]) || null;
         state.count = typeof r.count === 'number' ? r.count : (r.data ? r.data.length : null);
+        if (state.snapshot && !state.snapshot.total_debt) state.snapshot.total_debt = state.snapshot.debt;
+        client.from('documents').select('content,created_at').eq('source','money-gps-2027').order('created_at',{ascending:false}).limit(1)
+          .then(function (dr) {
+            try {
+              var payload = dr.data && dr.data[0] ? JSON.parse(dr.data[0].content) : null;
+              if (payload && payload.tiles) { state.snapshot = Object.assign({}, state.snapshot || {}, payload.tiles); state.dashboard = payload.dashboard; }
+            } catch (e) {}
+            fillFields(); livSay('today');
+          });
         fillFields(); livSay('today');
         $('sync-pill').textContent = 'Live · synced ' + new Date().toLocaleString('en-US');
         say(dataStatus, state.snapshot
