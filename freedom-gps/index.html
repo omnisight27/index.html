@@ -238,6 +238,27 @@ input[type=range]{accent-color:var(--teal)}
 .bill-row.paid .b-name,.bill-row.paid .b-amt{color:var(--muted);text-decoration:line-through}
 .bill-row input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal);flex:none}
 textarea.paste{width:100%;min-height:110px;background:var(--navy);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+
+/* Guided layered wizard (Dec 29, 2026) */
+.wiz{max-width:1120px;margin:18px auto 0;padding:0 16px}
+.wiz-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.wiz-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.wiz-top h2{margin:0;font-size:24px}
+.wiz-home{font-weight:800;text-decoration:none}
+.wiz-progress{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:14px 0 6px}
+.wiz-progress i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
+.wiz-step-label{font-size:13px;font-weight:700;color:var(--muted)}
+.liv-box{background:var(--navy);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;font-size:16px}
+.liv-box b{color:var(--gold)}
+.wiz-nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.wiz-nav .btn{flex:1;min-width:120px}
+.wiz-debt-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;margin-bottom:10px;align-items:end}
+@media(max-width:720px){.wiz-debt-row{grid-template-columns:1fr 1fr}}
+.wiz-report{margin-top:18px;border:2px solid var(--teal);border-radius:12px;padding:20px;background:var(--surface2)}
+.wiz-report h3{margin:0 0 10px;font-size:22px}
+.wiz-clause{font-size:16px;font-weight:600;line-height:1.55}
+.wiz-saved{font-size:13px;color:var(--muted);margin-top:8px}
+@media print{body>*{display:none !important}.wiz{display:block !important}.wiz-card{box-shadow:none;border:0}.wiz-nav,.wiz-progress,.wiz-step-label,.wiz-home{display:none !important}}
 </style>
   <link rel="icon" href="../favicon.ico?v=omnisight-tree-eye-20261229" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png?v=omnisight-tree-eye-20261229" />
@@ -259,6 +280,50 @@ textarea.paste{width:100%;min-height:110px;background:var(--navy);color:var(--in
 <p class="sample-note"><strong style="color:var(--ink)">Sample — fictional Parker household, estimates only.</strong> Same tabs and route as the Freedom GP$ dashboard, loaded with made-up numbers. Change the sample numbers, watch the estimate move, then reset. Please do not enter real accounts or logins. Anonymous usage counts only (opens, clicks, scroll, time, sections) — no account data, entered numbers, or anything you type is sent or stored by us.</p>
 <p class="sample-note" style="margin-top:12px"><a class="btn" style="background:#f0b93e;color:#2a1a00;text-decoration:none" data-calendly href="https://calendly.com/longsolutions/15min" target="_blank" rel="noopener">Ask Nic a question</a> <button type="button" class="btn btn-ghost" id="resetSampleTop">Reset Parker sample</button></p>
 
+
+<section class="wiz" id="guidedStart" aria-labelledby="wizHead">
+ <div class="wiz-card">
+  <div class="wiz-top"><h2 id="wizHead">Start here — Liv will guide you</h2><a class="wiz-home" href="../">&#8592; Back to OmniSight home</a></div>
+  <div class="wiz-progress" aria-hidden="true"><i id="wizBar" style="width:25%"></i></div>
+  <p class="wiz-step-label" id="wizStepLabel">Step 1 of 4 — Money in and money out</p>
+  <div class="liv-box" id="livBox" aria-live="polite"><b>Liv:</b> <span id="livText">Hi, I am Liv. We will go one layer at a time. Rough numbers are fine, nothing is sent anywhere, and your answers save on this device as you type. You can skip any step.</span></div>
+
+  <div class="wiz-step" data-step="1">
+    <div class="fgrid">
+      <div class="field"><label for="wizIncome">Money in — monthly take-home ($)</label><input id="wizIncome" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 4500"></div>
+      <div class="field"><label for="wizSpending">Money out — monthly living spending ($)</label><input id="wizSpending" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 3200"><span class="hint">Rent, food, bills, life. Leave debt payments out here.</span></div>
+      <div class="field"><label for="wizExtra">Extra payment toward debt each month ($)</label><input id="wizExtra" type="number" inputmode="decimal" min="0" step="0.01" value="200"><span class="hint">On top of minimums. Change it later and watch your date move.</span></div>
+    </div>
+  </div>
+
+  <div class="wiz-step" data-step="2" hidden>
+    <p class="sub">Add each debt once: nickname only, never an account number. Balance, APR, and minimum payment are all Liv needs.</p>
+    <div id="wizDebts"></div>
+    <button type="button" class="btn btn-ghost" id="wizAddDebt">+ Add another debt</button>
+  </div>
+
+  <div class="wiz-step" data-step="3" hidden>
+    <div class="fgrid">
+      <div class="field"><label for="wizCash">Cash and savings ($)</label><input id="wizCash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="field"><label for="wizInvest">Investments and retirement ($)</label><input id="wizInvest" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="field"><label for="wizHome">Home and other assets ($)</label><input id="wizHome" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+    </div>
+  </div>
+
+  <div class="wiz-step" data-step="4" hidden>
+    <p class="sub">That is everything Liv needs. Run your report and you will see your payoff date, your one next payment, and the dollars this route saves you.</p>
+    <button type="button" class="btn btn-primary" id="wizRun" style="font-size:18px;padding:16px">Run My Report</button>
+    <div class="wiz-report" id="wizReport" hidden aria-live="polite"></div>
+  </div>
+
+  <div class="wiz-nav">
+    <button type="button" class="btn btn-quiet" id="wizBack" disabled>Back</button>
+    <button type="button" class="btn btn-quiet" id="wizSkip">Skip this step</button>
+    <button type="button" class="btn btn-primary" id="wizNext" style="flex:2">Next</button>
+  </div>
+  <p class="wiz-saved" id="wizSaved">Your answers save automatically on this device. Come back and they will still be here.</p>
+ </div>
+</section>
 <main class="wrap">
 <div class="tabbar"><div class="tablist" role="tablist" aria-label="Dashboard sections"><button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" aria-controls="panel-overview">Dashboard</button><button type="button" role="tab" id="tab-payoff" data-tab="payoff" aria-selected="false" aria-controls="panel-payoff">Route</button><button type="button" role="tab" id="tab-forecast" data-tab="forecast" aria-selected="false" aria-controls="panel-forecast">Forecast</button><button type="button" role="tab" id="tab-accounts" data-tab="accounts" aria-selected="false" aria-controls="panel-accounts">Accounts</button><button type="button" role="tab" id="tab-moneyin" data-tab="moneyin" aria-selected="false" aria-controls="panel-moneyin">Money In</button><button type="button" role="tab" id="tab-bills" data-tab="bills" aria-selected="false" aria-controls="panel-bills">Bills &amp; Subscriptions</button><button type="button" role="tab" id="tab-big" data-tab="big" aria-selected="false" aria-controls="panel-big">Big Picture</button><button type="button" role="tab" id="tab-add" data-tab="add" aria-selected="false" aria-controls="panel-add">Add / Upload</button></div><button type="button" id="hideToggle" aria-pressed="false" aria-label="Hide amounts" title="Hide amounts — mask every dollar amount as $•••">Hide</button></div>
 <p class="amounts-hidden-note" id="hiddenNote" hidden>Amounts hidden — tap Show to see them again. Amounts also mask on their own after 15 idle minutes.</p>
@@ -1239,6 +1304,101 @@ function _interact(kind){var now=Date.now();if(!_firstInteract){_firstInteract=n
 })();
 
 loadParkerSample(false);
+})();
+</script>
+
+<script>
+(function(){
+var KEY="freedomGpsWizardV1", step=1, total=4;
+var titles=["Money in and money out","Your debts","What you own","Run your report"];
+var liv=["Hi, I am Liv. We will go one layer at a time. Rough numbers are fine, nothing is sent anywhere, and your answers save on this device as you type. You can skip any step.",
+"Now your debts, one row each. Nickname only, never an account number. If you do not know an APR, leave it blank and we will use a careful estimate together later.",
+"Now what you own. Rough values are fine. This gives you your net worth, what you own minus what you owe.",
+"You did it. Press Run My Report and I will show your payoff date, your one next payment, and the dollars this route saves you. Then print it and bring your questions to Nic."];
+function $(id){return document.getElementById(id)}
+function num(id){var v=parseFloat($(id).value);return isNaN(v)||v<0?0:v}
+function money(n){return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function debtRow(d){d=d||{};var div=document.createElement("div");div.className="wiz-debt-row";
+ div.innerHTML='<div class="field"><label>Debt nickname</label><input class="wd-name" type="text" placeholder="e.g. Visa Card" autocomplete="off"></div>'+
+ '<div class="field"><label>Balance owed ($)</label><input class="wd-bal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>'+
+ '<div class="field"><label>APR (%)</label><input class="wd-apr" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 24.99"></div>'+
+ '<div class="field"><label>Minimum payment ($)</label><input class="wd-min" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 125"></div>'+
+ '<button type="button" class="btn btn-quiet wd-del" aria-label="Remove this debt">Remove</button>';
+ div.querySelector(".wd-name").value=d.name||"";div.querySelector(".wd-bal").value=d.bal||"";
+ div.querySelector(".wd-apr").value=d.apr||"";div.querySelector(".wd-min").value=d.min||"";
+ div.querySelector(".wd-del").addEventListener("click",function(){div.remove();save()});
+ div.addEventListener("input",save);return div}
+function readDebts(){var out=[];document.querySelectorAll(".wiz-debt-row").forEach(function(r){
+ var bal=parseFloat(r.querySelector(".wd-bal").value)||0;if(bal<=0)return;
+ out.push({name:r.querySelector(".wd-name").value.trim()||"Debt",bal:bal,
+ apr:parseFloat(r.querySelector(".wd-apr").value)||0,min:parseFloat(r.querySelector(".wd-min").value)||0})});return out}
+function save(){try{var data={income:$("wizIncome").value,spending:$("wizSpending").value,extra:$("wizExtra").value,
+ cash:$("wizCash").value,invest:$("wizInvest").value,home:$("wizHome").value,debts:readDebts(),step:step};
+ localStorage.setItem(KEY,JSON.stringify(data));
+ $("wizSaved").textContent="Saved on this device just now. Come back and your answers will still be here.";}catch(e){}}
+function restore(){try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d)return false;
+ $("wizIncome").value=d.income||"";$("wizSpending").value=d.spending||"";
+ if(d.extra!=="")$("wizExtra").value=d.extra;$("wizCash").value=d.cash||"";
+ $("wizInvest").value=d.invest||"";$("wizHome").value=d.home||"";
+ (d.debts||[]).forEach(function(x){$("wizDebts").appendChild(debtRow(x))});
+ if(d.step>=1&&d.step<=total)step=d.step;return true}catch(e){return false}}
+function show(){document.querySelectorAll(".wiz-step").forEach(function(el){
+ el.hidden=parseInt(el.getAttribute("data-step"),10)!==step});
+ $("wizBar").style.width=(step/total*100)+"%";
+ $("wizStepLabel").textContent="Step "+step+" of "+total+" \u2014 "+titles[step-1];
+ $("livText").textContent=liv[step-1];
+ $("wizBack").disabled=step===1;
+ $("wizSkip").hidden=step===total;
+ $("wizNext").textContent=step===total?"Run My Report":"Next";
+ save()}
+$("wizNext").addEventListener("click",function(){if(step<total){step++;show();
+ document.getElementById("guidedStart").scrollIntoView({behavior:"smooth"})}else{runReport()}});
+$("wizSkip").addEventListener("click",function(){if(step<total){step++;show()}});
+$("wizBack").addEventListener("click",function(){if(step>1){step--;show()}});
+$("wizAddDebt").addEventListener("click",function(){$("wizDebts").appendChild(debtRow());save()});
+["wizIncome","wizSpending","wizExtra","wizCash","wizInvest","wizHome"].forEach(function(id){
+ $(id).addEventListener("input",save)});
+function simulate(debts,extra){
+ var ds=debts.map(function(d){return{name:d.name,bal:d.bal,apr:d.apr,min:d.min}}),
+ months=0,interest=0,firstTarget=null;
+ while(ds.some(function(d){return d.bal>0.005})&&months<1200){
+  months++;var budget=extra;
+  ds.forEach(function(d){if(d.bal>0){var i=d.bal*d.apr/1200;interest+=i;d.bal+=i}});
+  ds.forEach(function(d){if(d.bal>0){var pay=Math.min(d.bal,d.min);d.bal-=pay;
+   if(d.bal<=0.005){budget+=d.min;d.bal=0}}});
+  var alive=ds.filter(function(d){return d.bal>0}).sort(function(a,b){return b.apr-a.apr});
+  if(months===1&&alive.length)firstTarget=alive[0].name;
+  for(var k=0;k<alive.length&&budget>0;k++){var p=Math.min(alive[k].bal,budget);
+   alive[k].bal-=p;budget-=p}}
+ return{months:months,interest:interest,firstTarget:firstTarget,
+ done:!ds.some(function(d){return d.bal>0.005})}}
+function runReport(){
+ var debts=readDebts(),extra=num("wizExtra"),income=num("wizIncome"),spending=num("wizSpending");
+ var assets=num("wizCash")+num("wizInvest")+num("wizHome");
+ var totalDebt=debts.reduce(function(a,d){return a+d.bal},0);
+ var mins=debts.reduce(function(a,d){return a+d.min},0);
+ var box=$("wizReport");box.hidden=false;
+ if(!debts.length){box.innerHTML="<h3>Your report</h3><p class=\"wiz-clause\">Liv here: add at least one debt in Step 2 and I will run your payoff date right away. Your net worth on the numbers entered is <b>"+money(assets)+"</b>.</p>";return}
+ var route=simulate(debts,extra),base=simulate(debts,0);
+ var saved=Math.max(0,base.interest-route.interest);
+ var date=new Date();date.setMonth(date.getMonth()+route.months);
+ var dateStr=date.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+ var target=debts.slice().sort(function(a,b){return b.apr-a.apr})[0];
+ var nextPay=target.min+extra,left=income-spending-mins-extra;
+ box.innerHTML="<h3>Your Freedom GP$ report</h3>"+
+ "<p class=\"wiz-clause\">Liv here: on the numbers you entered, you are debt-free by <b>"+dateStr+"</b>, in <b>"+route.months+" months</b>.</p>"+
+ "<p class=\"wiz-clause\">Your one next payment is <b>"+money(nextPay)+"</b> to <b>"+target.name+"</b>, your highest-rate debt, and every other debt gets its minimum.</p>"+
+ "<p class=\"wiz-clause\">Total debt entered: <b>"+money(totalDebt)+"</b>. Monthly route payment: <b>"+money(mins+extra)+"</b> ("+money(mins)+" minimums plus "+money(extra)+" extra). Interest on this route: <b>"+money(route.interest)+"</b>, which saves you <b>"+money(saved)+"</b> against minimums only.</p>"+
+ "<p class=\"wiz-clause\">Money left each month after spending, minimums, and your extra payment: <b>"+money(left)+"</b>. Net worth on the numbers entered: <b>"+money(assets-totalDebt)+"</b>.</p>"+
+ "<p class=\"wiz-clause\">Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.</p>"+
+ "<p class=\"wiz-clause\">Want help staying on this plan? Call or text Nic at <a href=\"tel:+15615238403\">561-523-8403</a>.</p>"+
+ "<div class=\"wiz-nav\"><button type=\"button\" class=\"btn btn-primary\" onclick=\"window.print()\">Print my report</button>"+
+ "<a class=\"btn btn-quiet\" href=\"../\" style=\"text-decoration:none\">Back to OmniSight home</a></div>";
+ box.scrollIntoView({behavior:"smooth"});save()}
+$("wizRun").addEventListener("click",runReport);
+if(!restore()||!document.querySelector(".wiz-debt-row")){
+ if(!document.querySelector(".wiz-debt-row")){$("wizDebts").appendChild(debtRow());$("wizDebts").appendChild(debtRow())}}
+show();
 })();
 </script>
 </body>
