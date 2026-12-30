@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T15:08:25.635369+00:00",
+ "generated": "2026-12-30T18:26:25.036444+00:00",
  "week_ending": "2026-12-30",
  "note": "Shadow/paper only. Adjustments tune shadow thresholds only; never a buy gate. Promotion needs >=30 graded calls and Nic's explicit approval.",
  "all_time": {
@@ -80,11 +80,14 @@
   "Coil 0.80-0.89: 25.0% wins (7/28), avg -7.742R",
   "1 of 47 calls expired untriggered in 24h (timing, not direction)"
  ],
- "adjustments_applied_shadow_only": [],
+ "adjustments_applied_shadow_only": [
+  "Shadow coil threshold 0.75 -> 0.8: 0.70-0.79 bucket only 17.6% wins",
+  "Shadow stop width 2.5x -> 3.0x ATR: avg -5.145R (stops tagged by wiggle)"
+ ],
  "shadow_params": {
-  "coiled_threshold": 0.75,
-  "stop_atr_mult": 2.5,
-  "last_adjusted": "2026-12-23T17:12:50.523489+00:00"
+  "coiled_threshold": 0.8,
+  "stop_atr_mult": 3.0,
+  "last_adjusted": "2026-12-30T18:26:25.036444+00:00"
  },
  "promotion": {
   "graded": 47,
