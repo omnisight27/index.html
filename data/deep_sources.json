@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T03:09:53.835912+00:00",
+ "generated": "2027-01-01T04:53:00.134694+00:00",
  "sources": [
   "CFTC COT legacy (publicreporting.cftc.gov, keyless, weekly lagged)",
   "BLS public API v2 (keyless): CPI, unemployment",
@@ -8,71 +8,7 @@
   "USGS earthquakes M5+ (keyless): supply-shock watch"
  ],
  "guardrail": "shadow/display only \u2014 deep_macro brain component is bounded, missing scores 0, never gates a BUY or alerts; promotion needs 30+ decisive graded brain calls + Nic approval",
- "cot": {
-  "ES": {
-   "report_date": "2026-12-28",
-   "open_interest": 1874501.0,
-   "noncomm_long": 240213.0,
-   "noncomm_short": 382876.0,
-   "net": -142663.0,
-   "net_pct_oi": -7.61,
-   "market": "E-MINI S&P 500"
-  },
-  "NQ": {
-   "report_date": "2026-12-28",
-   "open_interest": 260119.0,
-   "noncomm_long": 73359.0,
-   "noncomm_short": 33069.0,
-   "net": 40290.0,
-   "net_pct_oi": 15.49,
-   "market": "NASDAQ MINI"
-  },
-  "GC": {
-   "report_date": "2026-12-28",
-   "open_interest": 370175.0,
-   "noncomm_long": 211767.0,
-   "noncomm_short": 45708.0,
-   "net": 166059.0,
-   "net_pct_oi": 44.86,
-   "market": "GOLD"
-  },
-  "CL": {
-   "report_date": "2026-12-28",
-   "open_interest": 679269.0,
-   "noncomm_long": 62810.0,
-   "noncomm_short": 73869.0,
-   "net": -11059.0,
-   "net_pct_oi": -1.63,
-   "market": "CRUDE OIL, LIGHT SWEET-WTI"
-  },
-  "BTC": {
-   "report_date": "2026-12-28",
-   "open_interest": 16404.0,
-   "noncomm_long": 14442.0,
-   "noncomm_short": 11919.0,
-   "net": 2523.0,
-   "net_pct_oi": 15.38,
-   "market": "BITCOIN"
-  },
-  "MES": {
-   "report_date": "2026-12-28",
-   "open_interest": 1874501.0,
-   "noncomm_long": 240213.0,
-   "noncomm_short": 382876.0,
-   "net": -142663.0,
-   "net_pct_oi": -7.61,
-   "market": "E-MINI S&P 500"
-  },
-  "MNQ": {
-   "report_date": "2026-12-28",
-   "open_interest": 260119.0,
-   "noncomm_long": 73359.0,
-   "noncomm_short": 33069.0,
-   "net": 40290.0,
-   "net_pct_oi": 15.49,
-   "market": "NASDAQ MINI"
-  }
- },
+ "cot": {},
  "macro": {
   "bls": {
    "cpi": {
@@ -92,9 +28,9 @@
  },
  "weather": {
   "houston_energy": {
-   "temp_min_f": 58.0,
-   "temp_max_f": 75.0,
-   "next": "Mostly Cloudy then Patchy Fog"
+   "temp_min_f": 57.0,
+   "temp_max_f": 76.0,
+   "next": "Partly Cloudy then Patchy Fog"
   },
   "chicago_heating": {
    "temp_min_f": 34.0,
@@ -106,10 +42,12 @@
   "count_m5_7d": 50,
   "max_mag": 6.0
  },
- "errors": {},
+ "errors": {
+  "cot": "HTTPError: HTTP Error 500: Server Error"
+ },
  "seal": {
   "v": 1,
   "algo": "sha256",
-  "hash": "374f8a83ffcb8753fb6a5902fd867304bfa4141d64db9d2b4e1db38c4b113a6c"
+  "hash": "cd19af6ca6cd88d4cf1943ef41a24629934628c1e3c31a6277a8485d4c8d9864"
  }
 }
