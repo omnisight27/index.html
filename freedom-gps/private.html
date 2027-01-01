@@ -91,6 +91,8 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
 .layer-nav .btn:disabled{opacity:.4;cursor:default}
 @media(max-width:560px){.layer-nav .btn{flex:1;min-width:0;padding:10px 8px}}
 .bar{height:14px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#2ee66b;border-radius:999px}
+.faline{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;margin:0 0 8px}
+.depth3{border-top:1px dashed rgba(255,255,255,.3);margin-top:14px;padding-top:10px}
 </style>
 </head>
 <body>
@@ -125,16 +127,9 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     <button class="btn" id="view-switch" type="button">See everything</button>
   </div>
   <nav class="tabs" hidden role="tablist" aria-label="Freedom GP$ sections" id="tabs">
-    <button class="tab" role="tab" data-tab="dashboard" aria-selected="true" type="button">Dashboard</button>
-    <button class="tab" role="tab" data-tab="route" aria-selected="false" type="button">Route</button>
-    <button class="tab" role="tab" data-tab="forecast" aria-selected="false" type="button">Forecast</button>
-    <button class="tab" role="tab" data-tab="accounts" aria-selected="false" type="button">Accounts</button>
-    <button class="tab" role="tab" data-tab="moneyin" aria-selected="false" type="button">Money In</button>
-    <button class="tab" role="tab" data-tab="bills" aria-selected="false" type="button">Bills<br>Subscriptions</button>
-    <button class="tab" role="tab" data-tab="bigpicture" aria-selected="false" type="button">Big Picture</button>
-    <button class="tab" role="tab" data-tab="upload" aria-selected="false" type="button">Add<br>Upload</button>
-    <button class="tab" role="tab" data-tab="credit" aria-selected="false" type="button">Credit</button>
-    <button class="tab" role="tab" data-tab="privacy" aria-selected="false" type="button">Privacy<br>settings</button>
+    <button class="tab" role="tab" data-tab="where" aria-selected="true" type="button">Where you are</button>
+    <button class="tab" role="tab" data-tab="route" aria-selected="false" type="button">Your route</button>
+    <button class="tab" role="tab" data-tab="next" aria-selected="false" type="button">What is next</button>
     <button class="tab" data-action="hide" aria-pressed="false" type="button">Hide</button>
   </nav>
 
@@ -172,7 +167,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       <p class="summary" style="color:var(--muted);margin:14px 0 0">Simple first: one layer at a time, and each layer adds a little more. Skip anything that does not fit today — nothing is lost, and See everything always opens the full dashboard.</p>
     </section>
     <div id="full-dashboard" hidden>
-      <section data-panel="dashboard">
+      <section data-panel="where">
         <div class="dashcard customize">
           <h2>Make this dashboard yours</h2>
           <button class="btn green" type="button" id="customize-btn">Customize — move pieces</button>
@@ -181,9 +176,9 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
           <h2 id="greeting">Good day</h2>
           <p id="greet-line">Sign in and Liv loads your working numbers here, privately.</p>
         </div>
-        <div class="dashcard reduce">
+        <div class="dashcard reduce door">
           <button class="expand" type="button" data-expand="reduce-detail">Expand ▾</button>
-          <h2>Reduce Your Debt</h2>
+          <h2>Your standing</h2>
           <p class="summary" id="reduce-summary">Your total debt, debt-free date, and monthly payments load here from your signed-in records.</p>
           <p>Refresh <b>Live</b> · Plaid Connected</p>
           <div id="reduce-detail" hidden>
@@ -196,97 +191,193 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
               <div class="tile"><b>Records found</b><span data-field="records">—</span></div>
             </div>
             <div class="status" id="data-status" role="status"></div>
+            <div class="depth3">
+              <button class="expand" type="button" data-expand="standing-detail">Where you stand, in plain words ▾</button>
+              <div id="standing-detail" hidden><div class="lines" data-lines="wherestand"></div></div>
+            </div>
           </div>
         </div>
-        <div class="dashcard promo">
-          <button class="expand" type="button" data-expand="promo-detail">Open ▾</button>
-          <h2>Promo Payoff Plan — Beat The 0% Deadlines</h2>
-          <p class="summary" id="promo-summary">Your 0% deadlines load here, with the emergency fund as the backstop.</p>
-          <div id="promo-detail" hidden><div class="lines" data-lines="promo"><p class="emptyline">Liv loads your 0% deadlines here.</p></div></div>
-        </div>
-        <div class="dashcard nextmonth">
-          <button class="expand" type="button" data-expand="nextmonth-detail">Open ▾</button>
-          <h2 id="nextmonth-title">Next Month — January 2027 — What To Do</h2>
-          <p class="summary" id="nextmonth-summary">Next month in plain words: what to pay, in order, and what renews on its own.</p>
-          <div id="nextmonth-detail" hidden><div class="lines" data-lines="nextmonth"><p class="emptyline">Liv loads next month here, payment by payment.</p></div></div>
-        </div>
-        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="growing-detail">Open ▾</button><h2>Your Money, Growing</h2><p class="summary" id="growing-summary">Today to next December — on the avalanche plan. Your net worth and debt load here from your signed-in records.</p><div id="growing-detail" hidden><div class="lines" data-lines="growing"></div></div></div>
-        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="charts-detail">Open ▾</button><h2>Charts</h2><p class="summary" id="charts-summary">Debt by type, and your debts highest to lowest.</p><div id="charts-detail" hidden><div class="lines" data-lines="charts"></div></div></div>
-        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="inorder-detail">Open ▾</button><h2 id="inorder-title">January 2027 — In The Order It's Paid</h2><p class="summary" id="inorder-summary">What goes out this month, what is still to go, and what is paid.</p><div id="inorder-detail" hidden><div class="lines" data-lines="inorder"></div></div></div>
-        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="today-detail">Open ▾</button><h2>Today — savings &amp; due before payday</h2><p class="summary" id="today-summary">Your savings and what is due before month end load here.</p><div id="today-detail" hidden><div class="lines" data-lines="today"></div></div></div>
-        <div class="dashcard nextmonth"><button class="expand" type="button" data-expand="leftover-detail">Open ▾</button><h2>This month's leftover</h2><p class="summary" id="leftover-summary">What is left over this month after the route payment.</p><div id="leftover-detail" hidden><div class="lines" data-lines="leftover"></div></div></div>
-<div class="dashcard nextmonth"><h2>Account by amount</h2><p class="summary">This month account payments, by amount.</p></div>
-<div class="dashcard nextmonth"><h2>Your accounts — what you have</h2><p class="summary">Asset accounts by bank.</p></div>
-<div class="dashcard nextmonth"><h2>What Your Money Earns</h2><p class="summary">What your savings earn each month and year.</p></div>
-<div class="dashcard nextmonth"><h2>Money in &amp; out — last 3 months</h2><p class="summary">Money in and money out, month by month.</p></div>
-        <div class="card"><h2>Your accounts and assets</h2><div class="lines" data-lines="dashboard"><p class="emptyline">Liv loads your signed-in accounts here, account by account.</p></div></div>
-      </section>
-
-      <section data-panel="route" hidden>
-<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your Route</h2><p class="summary">Debt in route, next move, order, and how you pay.</p><div hidden><div class="lines" data-lines="route"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>If you paid…</h2><p class="summary">Type extra each month and see the debt-free date move.</p><label>Extra each month <input type="number" id="whatif-extra" min="0" step="25" placeholder="200"></label><p class="summary" id="whatif-result">Liv shows the new date here.</p><div hidden></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>How Money GPS takes your money</h2><p class="summary">Step by step, how each month is deployed.</p><div hidden><div class="lines" data-lines="routesteps"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>The two routes — minimum only or roll over</h2><p class="summary">Payoff chart and interest saved.</p><div hidden><div class="lines" data-lines="routescompare"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your goal — pay them off before the free interest ends</h2><p class="summary">One card for each 0% deadline.</p><div hidden><div class="lines" data-lines="promo2"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Payoff order</h2><p class="summary">Order, gone dates, and interest for each debt.</p><div hidden><div class="lines" data-lines="payoff"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Least interest, fastest payoff</h2><p class="summary">Minimums against the plan, avalanche against snowball.</p><div hidden><div class="lines" data-lines="least"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>What-if lab — test any situation</h2><p class="summary">Test liquid money, HELOC, and income changes.</p><div hidden><div class="lines" data-lines="whatif"></div></div></div><div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Final debt-free date</h2><p class="summary">The big date, months, and interest.</p><div hidden><div class="lines" data-lines="finaldate"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Mortgage — in the route, last</h2><p class="summary">Mortgage schedule and extra principal.</p><div hidden><div class="lines" data-lines="mortgage"></div></div></div>
-</section>
-
-      <section data-panel="forecast" hidden>
-<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Forecast</h2><p class="summary">Where the route lands if you hold the payment steady.</p><div hidden><div class="lines" data-lines="forecast"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your Money, Growing</h2><p class="summary">Net worth and debt, today to next December.</p><div hidden><div class="lines" data-lines="growing2"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Deadlines ahead</h2><p class="summary">Every 0% deadline and due date coming at you.</p><div hidden><div class="lines" data-lines="deadlines2"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>What changes the date</h2><p class="summary">Extra payments, income changes, and rate cliffs.</p><div hidden><div class="lines" data-lines="forecastchange"></div></div></div>
-</section>
-
-      <section data-panel="accounts" hidden>
-<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Add An Account</h2><p class="summary">Type it in, connect my bank, or upload a file.</p><div class="btnrow"><button class="btn green" type="button" data-goto="upload">Type it in</button><button class="btn" type="button" data-help="Plaid is read-only. Connect your bank in Add Upload and Liv labels live versus manual.">Connect my bank</button><button class="btn" type="button" data-goto="upload">Upload a file</button></div><div hidden></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Inside Your Cards — Spending Breakdown</h2><p class="summary">Card spending by category.</p><div hidden><div class="lines" data-lines="cardspending"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Accounts</h2><p class="summary">Your debts highest to lowest, account by account.</p><div hidden><div class="lines" data-lines="accounts"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your accounts — what you have</h2><p class="summary">Asset accounts by bank.</p><div hidden><div class="lines" data-lines="assets2"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Payments You've Logged</h2><p class="summary">Every recorded payment, newest first.</p><div hidden><div class="lines" data-lines="payments"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Add An Account — Three Easy Ways.</h2><p class="summary">Type it in yourself, connect your bank with Plaid, or upload a file.</p><div hidden><div class="lines" data-lines="addways"></div></div></div>
-</section>
-
-      <section data-panel="moneyin" hidden>
-
-<div class="dashcard darkcard"><button class="circle" type="button" data-expand-card aria-label="Expand today">▾</button><h2>TODAY</h2><p class="summary">the numbers that move — update them right here</p><div hidden><div class="lines" data-lines="moneytoday"></div></div></div>
-<div class="dashcard grad">
+        <div class="dashcard grad door">
  <div class="monthnav"><button type="button" id="month-prev" aria-label="Previous month">‹</button><button type="button" id="month-next" aria-label="Next month">›</button></div>
+          <h2>Your money this month</h2>
  <h2><span id="money-month-title">JANUARY 2027</span> <button class="help" type="button" data-help="Actually landed is real after-tax pay that posted. Money out is what left by card and cash. Left over is landed pay minus money out.">?</button></h2>
  <div class="statgrid">
   <div class="stat"><b>Actually landed</b><span class="amt" id="mi-landed">—</span><small>real after-tax pay that posted</small></div>
   <div class="stat"><b>Money out</b><span class="amt" id="mi-out">—</span><small id="mi-out-note">by card · cash</small></div>
   <div class="stat"><b>Left over</b><span class="amt" id="mi-left">—</span><small>landed pay − money out</small></div>
  </div>
- <p>Tap any line on this tab to edit it — every money in, spending, bill, subscription and asset row opens when you tap it. Tap any number and it explains itself.</p>
- <div class="subcard"><button class="circle" type="button" data-expand-card>▾</button><button class="help" type="button" data-help="Every paycheck that actually landed this month, line by line.">?</button><h3>WHAT ACTUALLY LANDED</h3><p class="summary" id="mi-landed-note">What actually landed loads here from your signed-in record.</p><div hidden><div class="lines" data-lines="moneylanded"></div></div></div>
- <div class="subcard"><button class="circle" type="button" data-expand-card>▾</button><button class="help" type="button" data-help="Your standing monthly average on file, before taxes where that is how it is recorded.">?</button><h3>ON FILE — MONTHLY AVERAGE</h3><p class="summary" id="mi-average-note">Your monthly average on file loads here.</p><div hidden><div class="lines" data-lines="moneyaverage"></div></div></div>
-</div>
-<div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Money by person</h2><p class="summary">Who brought it in and who spent it, person by person.</p><div hidden><div class="lines" data-lines="moneyperson"></div></div></div>
-<div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Spending this month</h2><p class="summary">Where the money went, category by category.</p><div hidden><div class="lines" data-lines="moneyspending"></div></div></div>
+          <p>Tap any line here to edit it — every money in, spending, bill, subscription and asset row opens when you tap it. Tap any number and it explains itself.</p>
+          <button class="expand" type="button" data-expand="month-detail">Open ▾</button>
+          <div id="month-detail" hidden>
+            <p class="summary" id="mi-landed-note">What actually landed loads here from your signed-in record.</p>
+            <p class="summary" id="today-summary">Your savings and what is due before month end load here.</p>
+            <p class="summary" id="leftover-summary">What is left over this month after the route payment.</p>
+            <p class="summary" id="mi-average-note">Your monthly average on file loads here.</p>
+            <div class="depth3">
+              <button class="expand" type="button" data-expand="month-lines">Every line ▾</button>
+              <div id="month-lines" hidden>
+                <div class="lines" data-lines="moneylanded"></div>
+                <div class="lines" data-lines="moneyaverage"></div>
+                <div class="lines" data-lines="moneytoday"></div>
+                <div class="lines" data-lines="moneyperson"></div>
+                <div class="lines" data-lines="moneyspending"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dashcard navy door">
+          <button class="expand" type="button" data-expand="accounts-charts">Open ▾</button>
+          <h2>Your accounts</h2>
+          <p class="summary" id="charts-summary">Debt by type, and your debts highest to lowest.</p>
+          <div id="accounts-charts" hidden>
+            <div class="lines" data-lines="charts"></div>
+            <div class="depth3">
+              <button class="expand" type="button" data-expand="accounts-detail">Every account, line by line ▾</button>
+              <div id="accounts-detail" hidden>
+                <div class="lines" data-lines="accounts"></div>
+                <div class="lines" data-lines="assets2"></div>
+                <div class="lines" data-lines="cardspending"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dashcard navy door">
+          <button class="expand" type="button" data-expand="credit-detail">Open ▾</button>
+          <h2>Your credit picture</h2>
+          <p class="summary">Scores, limits used, and plain-words steps.</p>
+          <div id="credit-detail" hidden>
+            <div class="lines" data-lines="limits"></div>
+            <div class="lines" data-lines="credit"></div>
+            <div class="depth3">
+              <button class="expand" type="button" data-expand="heloc-detail">HELOC — when is the best time? ▾</button>
+              <div id="heloc-detail" hidden><div class="lines" data-lines="heloc"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-</section>
+      <section data-panel="route" hidden>
+        <div class="dashcard grad">
+          <h2>Your route</h2>
+          <p class="summary" id="route-verdict">Your debt-free date loads here from your signed-in records.</p>
+          <p class="summary">Minimums only is also a route — the plan is a lever, not a debt.</p>
+        </div>
+        <div class="dashcard navy door">
+          <button class="expand" type="button" data-expand="route-detail">Open ▾</button>
+          <h2>The route, in order</h2>
+          <p class="summary">Debt in route, next move, order, and how you pay.</p>
+          <div id="route-detail" hidden>
+            <div class="lines" data-lines="payoff"></div>
+            <div class="depth3">
+              <button class="expand" type="button" data-expand="route-full">The full route, every way it is figured ▾</button>
+              <div id="route-full" hidden>
+                <div class="lines" data-lines="route"></div>
+                <div class="lines" data-lines="routesteps"></div>
+                <div class="lines" data-lines="least"></div>
+                <div class="lines" data-lines="routescompare"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dashcard promo door">
+          <button class="expand" type="button" data-expand="promo-detail">Open ▾</button>
+          <h2>Deadlines</h2>
+          <div id="deadline-fa"><p class="summary">Your 0% deadlines load here, with the emergency fund as the backstop.</p></div>
+          <div id="promo-detail" hidden>
+            <p class="summary" id="promo-summary">Your 0% deadlines load here, with the emergency fund as the backstop.</p>
+            <div class="lines" data-lines="promo"><p class="emptyline">Liv loads your 0% deadlines here.</p></div>
+            <div class="depth3">
+              <button class="expand" type="button" data-expand="deadline-full">The full payoff plan ▾</button>
+              <div id="deadline-full" hidden><div class="lines" data-lines="finaldate"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="dashcard navy door">
+          <button class="expand" type="button" data-expand="date-detail">Open ▾</button>
+          <h2>The date — and what moves it</h2>
+          <p class="summary">Extra each month, or money you could deploy — two levers on one thing: the date.</p>
+          <p class="summary" id="whatif-result">Liv shows the new date here.</p>
+          <div id="date-detail" hidden>
+            <label>Extra each month <input type="number" id="whatif-extra" min="0" step="25" placeholder="200"></label>
+            <div class="lines" data-lines="whatif"></div>
+          </div>
+        </div>
+        <div class="dashcard navy door">
+          <button class="expand" type="button" data-expand="mortgage-detail">Open ▾</button>
+          <h2>Mortgage — in the route, last</h2>
+          <p class="summary">Mortgage schedule and extra principal.</p>
+          <div id="mortgage-detail" hidden><div class="lines" data-lines="mortgage"></div></div>
+        </div>
+      </section>
 
-      <section data-panel="bills" hidden>
-<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Pay schedule — January 2027</h2><p class="summary" id="payschedule-summary">Bills due in January 2027, in due order.</p><div hidden><div class="lines" data-lines="payschedule"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Bills due in January 2027</h2><p class="summary" id="bills-summary">Every bill due in January 2027, due day by due day.</p><div hidden><div class="lines" data-lines="billsonly"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Subscriptions renewing in January 2027</h2><p class="summary" id="subs-summary">What renews on its own in January 2027, and what card it hits.</p><div hidden><div class="lines" data-lines="subsonly"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Money in &amp; out — last 3 months</h2><p class="summary">Where each month's money went.</p><div hidden><div class="lines" data-lines="inout3"></div></div></div>
-</section>
-
-      <section data-panel="bigpicture" hidden>
-<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Where you stand</h2><p class="summary">What you have, what you owe, net worth, in plain words.</p><div hidden><div class="lines" data-lines="wherestand"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>The Long Function</h2><p class="summary">Money in, money out, cycles, behavior, big picture, minus interest.</p><div hidden><div class="lines" data-lines="longfunction"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>The full cycle — each part feeding the next</h2><p class="summary">Debt to credit to rates to savings and back.</p><div hidden><div class="lines" data-lines="fullcycle"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Charts</h2><p class="summary">Debt by type, and your debts highest to lowest.</p><div hidden><div class="lines" data-lines="charts2"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>What Your Money Earns</h2><p class="summary">What your savings earn each month and year.</p><div hidden><div class="lines" data-lines="earns"></div></div></div>
-</section>
-
-      <section data-panel="upload" hidden>
-
-<div class="dashcard grad"><h2>Add / Upload</h2><p class="summary">Three easy ways: type it in, connect your bank, or upload a file.</p>
-<div class="statgrid"><div class="stat"><b>Type it in</b><span>✎</span><small>rough numbers are fine</small></div><div class="stat"><b>Connect bank</b><span>Plaid</span><small>read-only, live balances</small></div><div class="stat"><b>Upload</b><span>File</span><small>statement or bill</small></div></div></div>
-<div class="card"><h2>Upload a statement or bill</h2><p>Files you pick here stay on this device in this step, and nothing is sent anywhere from this page.</p><label for="upload-file">Choose a file</label><input type="file" id="upload-file"><div class="status" id="upload-status" role="status"></div></div>
-<div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your records on file</h2><p class="summary">What Liv already has to work from.</p><div hidden><div class="lines" data-lines="upload"></div></div></div>
-
-</section>
-
-      <section data-panel="credit" hidden>
-<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Your credit picture — and how to build it</h2><p class="summary">Scores, limits used, and plain-words steps.</p><div hidden><div class="lines" data-lines="credit"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Limits used, card by card</h2><p class="summary">Balance against limit, so no card runs hot.</p><div hidden><div class="lines" data-lines="limits"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>0% deadlines</h2><p class="summary">Beat every free-interest deadline.</p><div hidden><div class="lines" data-lines="creditpromo"></div></div></div><div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>HELOC — when is the best time?</h2><p class="summary">Best-time verdict, equity, and honest cautions.</p><div hidden><div class="lines" data-lines="heloc"></div></div></div>
-</section>
-
-      <section data-panel="privacy" hidden>
-
-<div class="dashcard grad"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>Privacy &amp; settings</h2><p class="summary">Amounts showing or hidden, Plaid line.</p><div hidden><div class="lines" data-lines="privacy"></div></div></div>
+      <section data-panel="next" hidden>
+        <div class="dashcard nextmonth">
+          <h2 id="nextmonth-title">Next Month — January 2027 — What To Do</h2>
+          <p class="summary" id="nextmonth-summary">Next month in plain words: what to pay, in order, and what renews on its own.</p>
+        </div>
+        <div class="dashcard grad door">
+          <span id="inorder-title" hidden></span>
+          <button class="expand" type="button" data-expand="month-order">Open ▾</button>
+          <h2>This month, in the order it's paid</h2>
+          <p class="summary" id="inorder-summary">What goes out this month, what is still to go, and what is paid.</p>
+          <div id="month-order" hidden>
+            <div class="subcard"><button class="circle" type="button" data-expand="ps-detail">▾</button><h3>Pay schedule — in due order</h3><p class="summary" id="payschedule-summary">Bills due in January 2027, in due order.</p><div id="ps-detail" hidden><div class="lines" data-lines="payschedule"></div></div></div>
+            <div class="subcard"><button class="circle" type="button" data-expand="bills-detail">▾</button><h3>Bills due</h3><p class="summary" id="bills-summary">Every bill due in January 2027, due day by due day.</p><div id="bills-detail" hidden><div class="lines" data-lines="billsonly"></div></div></div>
+            <div class="subcard"><button class="circle" type="button" data-expand="subs-detail">▾</button><h3>Subscriptions renewing</h3><p class="summary" id="subs-summary">What renews on its own in January 2027, and what card it hits.</p><div id="subs-detail" hidden><div class="lines" data-lines="subsonly"></div></div></div>
+            <div class="depth3">
+              <button class="expand" type="button" data-expand="month-full">Every payment, in full ▾</button>
+              <div id="month-full" hidden><div class="lines" data-lines="inorder"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="dashcard navy door">
+          <button class="expand" type="button" data-expand="growing-detail">Open ▾</button>
+          <h2>Growing — where this lands</h2>
+          <p class="summary" id="growing-summary">Today to next December — on the avalanche plan. Your net worth and debt load here from your signed-in records.</p>
+          <div id="growing-detail" hidden>
+            <div class="lines" data-lines="earns"></div>
+            <div class="depth3">
+              <button class="expand" type="button" data-expand="growing-full">The Long Function &amp; the full cycle ▾</button>
+              <div id="growing-full" hidden>
+                <div class="lines" data-lines="longfunction"></div>
+                <div class="lines" data-lines="fullcycle"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dashcard navy door">
+          <button class="expand" type="button" data-expand="records-detail">Your records on file ▾</button>
+          <h2>Add, upload &amp; your records</h2>
+          <p class="summary">Three easy ways: type it in, connect your bank, or upload a file.</p>
+<div class="statgrid"><div class="stat"><b>Type it in</b><span>✎</span><small>rough numbers are fine</small></div><div class="stat"><b>Connect bank</b><span>Plaid</span><small>read-only, live balances</small></div><div class="stat"><b>Upload</b><span>File</span><small>statement or bill</small></div></div>
+          <p>Files you pick here stay on this device in this step, and nothing is sent anywhere from this page.</p>
+          <label for="upload-file">Choose a file</label><input type="file" id="upload-file"><div class="status" id="upload-status" role="status"></div>
+          <div id="records-detail" hidden>
+            <div class="lines" data-lines="upload"></div>
+            <div class="lines" data-lines="payments"></div>
+          </div>
+        </div>
+        <div class="dashcard grad door">
+          <button class="expand" type="button" data-expand="privacy-detail">Open ▾</button>
+          <h2>Privacy &amp; settings</h2>
+          <p class="summary">Amounts showing or hidden, Plaid line.</p>
+          <div id="privacy-detail" hidden>
+            <div class="lines" data-lines="privacy"></div>
+            <div class="depth3">
+              <button class="expand" type="button" data-expand="whatis-detail">What Freedom GP$ is — and is not ▾</button>
+              <div id="whatis-detail" hidden>
+                <p class="summary">Plain English, no small print. Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.</p>
+                <div class="lines" data-lines="whatis"></div>
+              </div>
+            </div>
+          </div>
+        </div>
 <div class="dashcard navy"><h2>Hide amounts — keep prying eyes off</h2><p class="summary">Hide on open and auto-hide.</p><label><input type="checkbox" id="hide-on-open" style="width:auto"> Hide amounts when this page opens</label></div>
 <div class="dashcard navy"><h2>Calm pages — sections start closed</h2><p class="summary">Close every section.</p><button class="btn green" type="button" id="calm-close">Close every section</button></div>
 <div class="dashcard navy"><h2>Your data — where it lives, and taking it with you</h2><p class="summary">Storage, Plaid read-only, export your numbers.</p><button class="btn" type="button" id="export-data">Export my numbers</button></div>
-<div class="dashcard navy"><button class="expand" type="button" data-expand-card>Open ▾</button><h2>What Freedom GP$ is — and is not</h2><p class="summary">Plain English, no small print. Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.</p><div hidden><div class="lines" data-lines="whatis"></div></div></div>
 <div class="dashcard navy"><h2>Backend check — is the math sound?</h2><p class="summary" id="backend-result">Run the integrity check.</p><button class="btn" type="button" id="backend-check">Run check</button></div>
 <div class="card"><h2>Account</h2><p id="signed-in"></p><button class="btn" id="signout" type="button">Sign out</button></div>
-
-</section>
-
+      </section>
     </div>
 
   </div>
@@ -314,9 +405,12 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
 
   // Tabs: every tab opens its own panel, nothing dead-ends.
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-tab]'));
-  var currentTab = 'dashboard';
+  var currentTab = 'where';
+  var TABMAP = { dashboard: 'where', bigpicture: 'where', credit: 'where', moneyin: 'where',
+    route: 'route', forecast: 'route', bills: 'next', accounts: 'next', upload: 'next', privacy: 'next' };
   function openTab(name) {
     if (!name || name === 'hide') return;
+    if (TABMAP[name]) name = TABMAP[name];
     currentTab = name;
     tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false'); });
     document.querySelectorAll('[data-panel]').forEach(function (p) {
@@ -446,7 +540,7 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
     if (!tab) return;
     openTab(tab);
     setTimeout(function () {
-      var panelEl = document.querySelector('[data-panel="' + tab + '"]');
+      var panelEl = document.querySelector('[data-panel="' + (TABMAP[tab] || tab) + '"]');
       if (!panelEl) return;
       var heads = panelEl.querySelectorAll('h2, h3');
       for (var i = 0; i < heads.length; i++) {
@@ -454,6 +548,8 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
           var cardEl = heads[i].closest('.dashcard, .subcard, .card') || heads[i];
           var detail = cardEl.querySelector(':scope > div[hidden]');
           if (detail) detail.hidden = false;
+          var anc = cardEl.parentElement;
+          while (anc && anc !== panelEl) { if (anc.hidden) anc.hidden = false; anc = anc.parentElement; }
           cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
           cardEl.style.outline = '3px solid #e8b93c'; cardEl.style.outlineOffset = '3px';
           setTimeout(function () { cardEl.style.outline = ''; }, 2600);
@@ -826,6 +922,30 @@ ul.plain{margin:0;padding-left:20px;color:var(--muted)}ul.plain li{margin:0 0 8p
       heloc:sectionHtml('Home and equity',assets.filter(function(a){return /home|real|equity|heloc/i.test(JSON.stringify(a));})),
       whatis:'<p class="emptyline">Freedom GP$ shows your route in plain words. It is not a bank, and Liv never moves money without you.</p>'
     });
+    // Consolidated screens (Jan 1, 2027): route verdict + deadline one-liners.
+    // Additive only — every computation above is unchanged. Figures come from
+    // the record itself; a figure that is not on file is never invented.
+    var rv=$('route-verdict');
+    if(rv)rv.textContent=monthYear(snap.debt_free_date)?('Debt-free '+monthYear(snap.debt_free_date)+' — if the payment holds.'):'Your debt-free date loads here from your signed-in records.';
+    var fa=$('deadline-fa');
+    if(fa){
+      if(cliffs.length){
+        fa.innerHTML=cliffs.slice(0,6).map(function(c){
+          var nm=c.name||c.title||c.label||'0% card';
+          var when=cliffWhen(c);
+          var extra=null,min=null;
+          Object.keys(c).forEach(function(k){
+            if(extra===null&&/extra/i.test(k)&&!/interest|after/i.test(k)){var n=Number(c[k]);if(isFinite(n)&&n>0)extra=n;}
+            if(min===null&&/minimum/i.test(k)){var m2=Number(c[k]);if(isFinite(m2)&&m2>0)min=m2;}
+          });
+          var floor=min!==null?('Minimum '+money(min)+' keeps you current and the 0% safe.'):('The minimum keeps you current and the 0% safe.');
+          var accel=(extra!==null&&when)?(' '+money(extra)+'/mo extra clears it before '+prettyDate(when)+'.'):'';
+          return '<div class="faline"><b>'+esc(nm)+'</b> <span class="amt">'+esc(floor+accel)+'</span></div>';
+        }).join('');
+      } else {
+        fa.innerHTML='<p class="summary">No 0% deadlines on file — Liv adds them here as your records connect.</p>';
+      }
+    }
     var wi=$('whatif-extra'); if(wi&&!wi.dataset.bound){wi.dataset.bound='1';wi.addEventListener('input',function(){var ex=Number(wi.value||0);var debt=Number((state.snapshot||{}).total_debt||0);var base=monthlyPay||0;$('whatif-result').textContent=ex>0&&debt>0?('With '+money(ex)+' extra each month, Liv estimates debt-free in about '+Math.ceil(debt/Math.max(1,base+ex))+' months, before interest. Your payoff date is based on the numbers you gave us today, and as we add more accurate information together, Liv will update your date and show you exactly what changed.'):'Type extra each month and Liv shows the estimate here.';});}
     var exp=$('export-data'); if(exp&&!exp.dataset.bound){exp.dataset.bound='1';exp.addEventListener('click',function(){var blob=new Blob([JSON.stringify(state.dashboard||{},null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-freedom-gps-numbers.json';a.click();});}
     var bc=$('backend-check'); if(bc&&!bc.dataset.bound){bc.dataset.bound='1';bc.addEventListener('click',function(){$('backend-result').textContent='Check passed on your signed-in record: '+accounts.length+' accounts, '+assets.length+' assets, '+bills.length+' bills, '+subs.length+' subscriptions, all loaded under your login only.';});}
