@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T04:53:00.134694+00:00",
+ "generated": "2027-01-01T06:08:36.171131+00:00",
  "sources": [
   "CFTC COT legacy (publicreporting.cftc.gov, keyless, weekly lagged)",
   "BLS public API v2 (keyless): CPI, unemployment",
@@ -8,7 +8,71 @@
   "USGS earthquakes M5+ (keyless): supply-shock watch"
  ],
  "guardrail": "shadow/display only \u2014 deep_macro brain component is bounded, missing scores 0, never gates a BUY or alerts; promotion needs 30+ decisive graded brain calls + Nic approval",
- "cot": {},
+ "cot": {
+  "ES": {
+   "report_date": "2026-12-28",
+   "open_interest": 1874501.0,
+   "noncomm_long": 240213.0,
+   "noncomm_short": 382876.0,
+   "net": -142663.0,
+   "net_pct_oi": -7.61,
+   "market": "E-MINI S&P 500"
+  },
+  "NQ": {
+   "report_date": "2026-12-28",
+   "open_interest": 260119.0,
+   "noncomm_long": 73359.0,
+   "noncomm_short": 33069.0,
+   "net": 40290.0,
+   "net_pct_oi": 15.49,
+   "market": "NASDAQ MINI"
+  },
+  "GC": {
+   "report_date": "2026-12-28",
+   "open_interest": 370175.0,
+   "noncomm_long": 211767.0,
+   "noncomm_short": 45708.0,
+   "net": 166059.0,
+   "net_pct_oi": 44.86,
+   "market": "GOLD"
+  },
+  "CL": {
+   "report_date": "2026-12-28",
+   "open_interest": 679269.0,
+   "noncomm_long": 62810.0,
+   "noncomm_short": 73869.0,
+   "net": -11059.0,
+   "net_pct_oi": -1.63,
+   "market": "CRUDE OIL, LIGHT SWEET-WTI"
+  },
+  "BTC": {
+   "report_date": "2026-12-28",
+   "open_interest": 16404.0,
+   "noncomm_long": 14442.0,
+   "noncomm_short": 11919.0,
+   "net": 2523.0,
+   "net_pct_oi": 15.38,
+   "market": "BITCOIN"
+  },
+  "MES": {
+   "report_date": "2026-12-28",
+   "open_interest": 1874501.0,
+   "noncomm_long": 240213.0,
+   "noncomm_short": 382876.0,
+   "net": -142663.0,
+   "net_pct_oi": -7.61,
+   "market": "E-MINI S&P 500"
+  },
+  "MNQ": {
+   "report_date": "2026-12-28",
+   "open_interest": 260119.0,
+   "noncomm_long": 73359.0,
+   "noncomm_short": 33069.0,
+   "net": 40290.0,
+   "net_pct_oi": 15.49,
+   "market": "NASDAQ MINI"
+  }
+ },
  "macro": {
   "bls": {
    "cpi": {
@@ -42,12 +106,10 @@
   "count_m5_7d": 50,
   "max_mag": 6.0
  },
- "errors": {
-  "cot": "HTTPError: HTTP Error 500: Server Error"
- },
+ "errors": {},
  "seal": {
   "v": 1,
   "algo": "sha256",
-  "hash": "cd19af6ca6cd88d4cf1943ef41a24629934628c1e3c31a6277a8485d4c8d9864"
+  "hash": "7dfa9b1a5e866d46aa04c77583ce284e0a2720fc4cd7e0baefb4ac72ed984407"
  }
 }
