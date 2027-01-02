@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-02T09:06:21.647925+00:00",
+ "generated": "2027-01-02T12:11:32.520515+00:00",
  "brain": "unified super-intelligence layer: coil + psychology + positioning + insider/EDGAR + futures + calibration + daily_learn + graded memory",
  "guardrail": "SHADOW ONLY \u2014 alert always False, never a buy gate. Coil gate remains the only alert lane. Promotion: 30+ decisive graded brain calls, >=55% wins, positive paper, Nic approval. Paper only.",
  "market_context": {
@@ -38,10 +38,121 @@
      "notes_avg_rate": 3.451
     }
    },
-   "generated": "2027-01-02T09:06:18.758561+00:00"
+   "generated": "2027-01-02T12:11:30.736498+00:00"
   }
  },
  "calls": [
+  {
+   "asset": "CAP",
+   "name": "Cap",
+   "source": "coil",
+   "lane": "crypto_coils",
+   "call": "buy",
+   "direction": "LONG",
+   "price": 0.089662,
+   "score": 24.5,
+   "components": {
+    "coil": 14.5,
+    "momentum_chase": 0.0,
+    "plan": 8.0,
+    "psychology": 6.0,
+    "positioning": 0.0,
+    "insider": 0.0,
+    "deep_macro": 0.0,
+    "daily_learn_lane": 0.0,
+    "memory": 0.0,
+    "regime": -4.0
+   },
+   "confidence_raw": 74.5,
+   "confidence_calibrated": 54.2,
+   "calibration": {
+    "lane_win_pct": 48.6,
+    "bucket_actual_pct": 38.5,
+    "bucket_n": 13,
+    "note": "raw shrunk toward graded lane/bucket reality"
+   },
+   "levels": {
+    "entry": 0.08999,
+    "target": 0.098989,
+    "stop": 0.087889,
+    "rr": 4.28,
+    "bank_half_at": 0.098989,
+    "runner_target": 0.103488,
+    "runner_derived": false,
+    "trail_schedule": [
+     {
+      "when_price": 0.0944895,
+      "move_stop_to": 0.08999,
+      "note": "Halfway to target: stop to breakeven \u2014 trade cannot lose now."
+     },
+     {
+      "when_price": 0.098989,
+      "move_stop_to": 0.0944895,
+      "note": "Target hit: bank half, trail the rest."
+     },
+     {
+      "when_price": 0.103488,
+      "move_stop_to": 0.101387,
+      "note": "Runner target: stop one risk-unit behind; let it ride until tagged."
+     }
+    ],
+    "exit_by": "17:47 UTC",
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
+   },
+   "card_plain": "BUY CAP \u2014 paper/shadow, Dec 11 playbook\nBuy at $0.08999\nStop $0.087889 (below normal wiggle; coil dead below stop)\nBank half at $0.098989\nRunner to $0.103488 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $0.0944895 move stop to $0.08999 (breakeven); at $0.098989 move stop to $0.0944895 (bank half, trail runner); at $0.103488 move stop to $0.101387 (one risk-unit behind runner)\nOut by 2027-01-02 17:47 UTC (12:47 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.",
+   "coil_gate": {
+    "alert": true,
+    "reason": "coil/trap BUY: coiled + playbook levels + fresh price"
+   },
+   "reason_plain": "BUY CAP \u2014 coil/trap setup, fresh price, brain score and calibrated confidence clear. coiled (balance 0.715) \u2014 trap lane; playbook levels, reward/risk 4.28; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.",
+   "shadow_only": true,
+   "alert": false
+  },
+  {
+   "asset": "MAGMA",
+   "name": "Magma Finance",
+   "source": "mover",
+   "lane": "crypto_movers",
+   "call": "watch",
+   "direction": "LONG",
+   "price": 3.39,
+   "score": 27.4,
+   "components": {
+    "coil": 17.4,
+    "momentum_chase": -5.0,
+    "plan": 8.0,
+    "psychology": 6.0,
+    "positioning": 0.0,
+    "insider": 0.0,
+    "deep_macro": 0.0,
+    "daily_learn_lane": 0.0,
+    "memory": 5.0,
+    "regime": -4.0
+   },
+   "confidence_raw": 77.4,
+   "confidence_calibrated": 40.7,
+   "calibration": {
+    "lane_win_pct": 30.9,
+    "bucket_actual_pct": 38.5,
+    "bucket_n": 13,
+    "note": "raw shrunk toward graded lane/bucket reality"
+   },
+   "levels": {
+    "entry": 3.39,
+    "target": 4.1912,
+    "stop": 3.1872,
+    "rr": 3.95,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
+   },
+   "card_plain": null,
+   "coil_gate": {
+    "alert": false,
+    "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
+   },
+   "reason_plain": "WATCH MAGMA \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). coiled (balance 0.802) \u2014 trap lane; moved +13.62% 24h \u2014 late, small penalty; playbook levels, reward/risk 3.95; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "shadow_only": true,
+   "alert": false
+  },
   {
    "asset": "BTW",
    "name": "Bitway",
@@ -49,10 +160,10 @@
    "lane": "crypto_movers",
    "call": "watch",
    "direction": "LONG",
-   "price": 0.246423,
-   "score": 20.5,
+   "price": 0.249246,
+   "score": 21.5,
    "components": {
-    "coil": 15.5,
+    "coil": 16.5,
     "momentum_chase": 4.0,
     "plan": -6.0,
     "psychology": 6.0,
@@ -63,7 +174,7 @@
     "memory": 5.0,
     "regime": -4.0
    },
-   "confidence_raw": 70.5,
+   "confidence_raw": 71.5,
    "confidence_calibrated": 40.7,
    "calibration": {
     "lane_win_pct": 30.9,
@@ -83,52 +194,7 @@
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
    },
-   "reason_plain": "WATCH BTW \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). coiled (balance 0.744) \u2014 trap lane; washed out -17.11% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
-   "shadow_only": true,
-   "alert": false
-  },
-  {
-   "asset": "MAGMA",
-   "name": "Magma Finance",
-   "source": "mover",
-   "lane": "crypto_movers",
-   "call": "watch",
-   "direction": "LONG",
-   "price": 3.37,
-   "score": 15.7,
-   "components": {
-    "coil": 14.7,
-    "momentum_chase": -14.0,
-    "plan": 8.0,
-    "psychology": 6.0,
-    "positioning": 0.0,
-    "insider": 0.0,
-    "deep_macro": 0.0,
-    "daily_learn_lane": 0.0,
-    "memory": 5.0,
-    "regime": -4.0
-   },
-   "confidence_raw": 65.7,
-   "confidence_calibrated": 51.4,
-   "calibration": {
-    "lane_win_pct": 30.9,
-    "bucket_actual_pct": 70.2,
-    "bucket_n": 47,
-    "note": "raw shrunk toward graded lane/bucket reality"
-   },
-   "levels": {
-    "entry": 3.37,
-    "target": 4.2496,
-    "stop": 3.158,
-    "rr": 4.15,
-    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
-   },
-   "card_plain": null,
-   "coil_gate": {
-    "alert": false,
-    "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
-   },
-   "reason_plain": "WATCH MAGMA \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). coiled (balance 0.721) \u2014 trap lane; already ran +19.47% 24h \u2014 chase, penalized; playbook levels, reward/risk 4.15; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "reason_plain": "WATCH BTW \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). coiled (balance 0.775) \u2014 trap lane; washed out -13.35% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
    "shadow_only": true,
    "alert": false
   },
@@ -223,61 +289,16 @@
    "alert": false
   },
   {
-   "asset": "STRK",
-   "name": "Starknet",
-   "source": "accum",
+   "asset": "FLUID",
+   "name": "Fluid",
+   "source": "watch",
    "lane": "crypto_coils",
    "call": "watch",
    "direction": "LONG",
-   "price": 0.075304,
-   "score": 10.0,
+   "price": 1.26,
+   "score": 11.2,
    "components": {
-    "coil": 0.0,
-    "momentum_chase": 0.0,
-    "plan": 8.0,
-    "psychology": 6.0,
-    "positioning": 0.0,
-    "insider": 0.0,
-    "deep_macro": 0.0,
-    "daily_learn_lane": 0.0,
-    "memory": 0.0,
-    "regime": -4.0
-   },
-   "confidence_raw": 60.0,
-   "confidence_calibrated": 57.5,
-   "calibration": {
-    "lane_win_pct": 48.6,
-    "bucket_actual_pct": 70.2,
-    "bucket_n": 47,
-    "note": "raw shrunk toward graded lane/bucket reality"
-   },
-   "levels": {
-    "entry": 0.0752,
-    "target": 0.08272,
-    "stop": 0.074193,
-    "rr": 7.47,
-    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
-   },
-   "card_plain": null,
-   "coil_gate": {
-    "alert": false,
-    "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
-   },
-   "reason_plain": "WATCH STRK \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.501); playbook levels, reward/risk 7.47; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.",
-   "shadow_only": true,
-   "alert": false
-  },
-  {
-   "asset": "TIA",
-   "name": "Celestia",
-   "source": "accum",
-   "lane": "crypto_coils",
-   "call": "watch",
-   "direction": "LONG",
-   "price": 0.232729,
-   "score": 9.1,
-   "components": {
-    "coil": -4.9,
+    "coil": -2.8,
     "momentum_chase": 4.0,
     "plan": 8.0,
     "psychology": 6.0,
@@ -288,19 +309,19 @@
     "memory": 0.0,
     "regime": -4.0
    },
-   "confidence_raw": 59.1,
-   "confidence_calibrated": 51.8,
+   "confidence_raw": 61.2,
+   "confidence_calibrated": 57.9,
    "calibration": {
     "lane_win_pct": 48.6,
-    "bucket_actual_pct": null,
-    "bucket_n": 0,
+    "bucket_actual_pct": 70.2,
+    "bucket_n": 47,
     "note": "raw shrunk toward graded lane/bucket reality"
    },
    "levels": {
-    "entry": 0.233528,
-    "target": 0.256881,
-    "stop": 0.231804,
-    "rr": 13.55,
+    "entry": 1.266,
+    "target": 1.3926,
+    "stop": 1.2423,
+    "rr": 5.34,
     "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
    "card_plain": null,
@@ -308,7 +329,7 @@
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
    },
-   "reason_plain": "WATCH TIA \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.255); washed out -8.48% 24h \u2014 coil territory if it holds; playbook levels, reward/risk 13.55; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "reason_plain": "WATCH FLUID \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.358); washed out -5.76% 24h \u2014 coil territory if it holds; playbook levels, reward/risk 5.34; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
    "shadow_only": true,
    "alert": false
   },
@@ -358,51 +379,6 @@
    "alert": false
   },
   {
-   "asset": "AVAX",
-   "name": "Avalanche",
-   "source": "accum",
-   "lane": "crypto_coils",
-   "call": "watch",
-   "direction": "LONG",
-   "price": 5.28,
-   "score": -8.8,
-   "components": {
-    "coil": -4.8,
-    "momentum_chase": 0.0,
-    "plan": -6.0,
-    "psychology": 6.0,
-    "positioning": 0.0,
-    "insider": 0.0,
-    "deep_macro": 0.0,
-    "daily_learn_lane": 0.0,
-    "memory": 0.0,
-    "regime": -4.0
-   },
-   "confidence_raw": 58.8,
-   "confidence_calibrated": 52.1,
-   "calibration": {
-    "lane_win_pct": 48.6,
-    "bucket_actual_pct": 49.9,
-    "bucket_n": 1075,
-    "note": "raw shrunk toward graded lane/bucket reality"
-   },
-   "levels": {
-    "entry": null,
-    "target": null,
-    "stop": null,
-    "rr": null,
-    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
-   },
-   "card_plain": null,
-   "coil_gate": {
-    "alert": false,
-    "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
-   },
-   "reason_plain": "WATCH AVAX \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.262); no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.",
-   "shadow_only": true,
-   "alert": false
-  },
-  {
    "asset": "NQ",
    "name": "E-mini Nasdaq-100 (MNQ micro = same level)",
    "source": "futures",
@@ -448,58 +424,13 @@
    "alert": false
   },
   {
-   "asset": "SKY",
-   "name": "Sky",
+   "asset": "AR",
+   "name": "Arweave",
    "source": "accum",
    "lane": "crypto_coils",
    "call": "watch",
    "direction": "LONG",
-   "price": 0.04306306,
-   "score": -6.6,
-   "components": {
-    "coil": -2.6,
-    "momentum_chase": 0.0,
-    "plan": -6.0,
-    "psychology": 6.0,
-    "positioning": 0.0,
-    "insider": 0.0,
-    "deep_macro": 0.0,
-    "daily_learn_lane": 0.0,
-    "memory": 0.0,
-    "regime": -4.0
-   },
-   "confidence_raw": 56.6,
-   "confidence_calibrated": 51.5,
-   "calibration": {
-    "lane_win_pct": 48.6,
-    "bucket_actual_pct": 49.9,
-    "bucket_n": 1075,
-    "note": "raw shrunk toward graded lane/bucket reality"
-   },
-   "levels": {
-    "entry": null,
-    "target": null,
-    "stop": null,
-    "rr": null,
-    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
-   },
-   "card_plain": null,
-   "coil_gate": {
-    "alert": false,
-    "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
-   },
-   "reason_plain": "WATCH SKY \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.372); no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.",
-   "shadow_only": true,
-   "alert": false
-  },
-  {
-   "asset": "FLOKI",
-   "name": "FLOKI",
-   "source": "accum",
-   "lane": "crypto_coils",
-   "call": "watch",
-   "direction": "LONG",
-   "price": 1.36e-05,
+   "price": 1.93,
    "score": -6.0,
    "components": {
     "coil": -6.0,
@@ -533,7 +464,7 @@
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
    },
-   "reason_plain": "WATCH FLOKI \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.173); washed out -6.29% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "reason_plain": "WATCH AR \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.195); washed out -6.13% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
    "shadow_only": true,
    "alert": false
   },
@@ -544,7 +475,7 @@
    "lane": "crypto_coils",
    "call": "watch",
    "direction": "LONG",
-   "price": 0.107746,
+   "price": 0.108306,
    "score": -6.0,
    "components": {
     "coil": -6.0,
@@ -578,18 +509,18 @@
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
    },
-   "reason_plain": "WATCH WIF \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.193); washed out -8% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "reason_plain": "WATCH WIF \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.191); washed out -7.83% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
    "shadow_only": true,
    "alert": false
   },
   {
-   "asset": "PEPE",
-   "name": "Pepe",
+   "asset": "OP",
+   "name": "Optimism",
    "source": "accum",
    "lane": "crypto_coils",
    "call": "watch",
    "direction": "LONG",
-   "price": 3.38e-06,
+   "price": 0.059605,
    "score": -6.0,
    "components": {
     "coil": -6.0,
@@ -623,18 +554,18 @@
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
    },
-   "reason_plain": "WATCH PEPE \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.172); washed out -9.97% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "reason_plain": "WATCH OP \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.116); washed out -8.17% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
    "shadow_only": true,
    "alert": false
   },
   {
-   "asset": "ETHFI",
-   "name": "Ether.fi",
+   "asset": "TIA",
+   "name": "Celestia",
    "source": "mover",
    "lane": "crypto_movers",
    "call": "watch",
    "direction": "LONG",
-   "price": 0.293396,
+   "price": 0.235407,
    "score": -6.0,
    "components": {
     "coil": -6.0,
@@ -668,7 +599,142 @@
     "alert": false,
     "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
    },
-   "reason_plain": "WATCH ETHFI \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). not coiled (balance 0.179); washed out -10.34% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "reason_plain": "WATCH TIA \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). not coiled (balance 0.159); washed out -11.24% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "shadow_only": true,
+   "alert": false
+  },
+  {
+   "asset": "ZEC",
+   "name": "Zcash",
+   "source": "mover",
+   "lane": "crypto_movers",
+   "call": "watch",
+   "direction": "LONG",
+   "price": 913.81,
+   "score": -6.0,
+   "components": {
+    "coil": -6.0,
+    "momentum_chase": 4.0,
+    "plan": -6.0,
+    "psychology": 6.0,
+    "positioning": 0.0,
+    "insider": 0.0,
+    "deep_macro": 0.0,
+    "daily_learn_lane": 0.0,
+    "memory": 0.0,
+    "regime": -4.0
+   },
+   "confidence_raw": 56.0,
+   "confidence_calibrated": 45.1,
+   "calibration": {
+    "lane_win_pct": 30.9,
+    "bucket_actual_pct": 49.9,
+    "bucket_n": 1075,
+    "note": "raw shrunk toward graded lane/bucket reality"
+   },
+   "levels": {
+    "entry": null,
+    "target": null,
+    "stop": null,
+    "rr": null,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
+   },
+   "card_plain": null,
+   "coil_gate": {
+    "alert": false,
+    "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
+   },
+   "reason_plain": "WATCH ZEC \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). not coiled (balance 0.196); washed out -11.07% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "shadow_only": true,
+   "alert": false
+  },
+  {
+   "asset": "STX",
+   "name": "Stacks",
+   "source": "mover",
+   "lane": "crypto_movers",
+   "call": "watch",
+   "direction": "LONG",
+   "price": 0.164193,
+   "score": -6.0,
+   "components": {
+    "coil": -6.0,
+    "momentum_chase": 4.0,
+    "plan": -6.0,
+    "psychology": 6.0,
+    "positioning": 0.0,
+    "insider": 0.0,
+    "deep_macro": 0.0,
+    "daily_learn_lane": 0.0,
+    "memory": 0.0,
+    "regime": -4.0
+   },
+   "confidence_raw": 56.0,
+   "confidence_calibrated": 45.1,
+   "calibration": {
+    "lane_win_pct": 30.9,
+    "bucket_actual_pct": 49.9,
+    "bucket_n": 1075,
+    "note": "raw shrunk toward graded lane/bucket reality"
+   },
+   "levels": {
+    "entry": null,
+    "target": null,
+    "stop": null,
+    "rr": null,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
+   },
+   "card_plain": null,
+   "coil_gate": {
+    "alert": false,
+    "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
+   },
+   "reason_plain": "WATCH STX \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). not coiled (balance 0.115); washed out -10.84% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "shadow_only": true,
+   "alert": false
+  },
+  {
+   "asset": "ENA",
+   "name": "Ethena",
+   "source": "mover",
+   "lane": "crypto_movers",
+   "call": "watch",
+   "direction": "LONG",
+   "price": 0.114185,
+   "score": -5.9,
+   "components": {
+    "coil": -5.9,
+    "momentum_chase": 4.0,
+    "plan": -6.0,
+    "psychology": 6.0,
+    "positioning": 0.0,
+    "insider": 0.0,
+    "deep_macro": 0.0,
+    "daily_learn_lane": 0.0,
+    "memory": 0.0,
+    "regime": -4.0
+   },
+   "confidence_raw": 55.9,
+   "confidence_calibrated": 45.0,
+   "calibration": {
+    "lane_win_pct": 30.9,
+    "bucket_actual_pct": 49.9,
+    "bucket_n": 1075,
+    "note": "raw shrunk toward graded lane/bucket reality"
+   },
+   "levels": {
+    "entry": null,
+    "target": null,
+    "stop": null,
+    "rr": null,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
+   },
+   "card_plain": null,
+   "coil_gate": {
+    "alert": false,
+    "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
+   },
+   "reason_plain": "WATCH ENA \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). not coiled (balance 0.203); washed out -11.39% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
    "shadow_only": true,
    "alert": false
   },
@@ -763,16 +829,16 @@
    "alert": false
   },
   {
-   "asset": "ICP",
-   "name": "Internet Computer",
-   "source": "watch",
+   "asset": "FET",
+   "name": "Artificial Superintelligence Alliance",
+   "source": "accum",
    "lane": "crypto_coils",
    "call": "watch",
    "direction": "LONG",
-   "price": 1.3,
-   "score": -5.8,
+   "price": 0.068317,
+   "score": -5.7,
    "components": {
-    "coil": -5.8,
+    "coil": -5.7,
     "momentum_chase": 4.0,
     "plan": -6.0,
     "psychology": 6.0,
@@ -783,7 +849,7 @@
     "memory": 0.0,
     "regime": -4.0
    },
-   "confidence_raw": 55.8,
+   "confidence_raw": 55.7,
    "confidence_calibrated": 51.2,
    "calibration": {
     "lane_win_pct": 48.6,
@@ -803,21 +869,21 @@
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
    },
-   "reason_plain": "WATCH ICP \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.212); washed out -8.12% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "reason_plain": "WATCH FET \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.217); washed out -6.52% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
    "shadow_only": true,
    "alert": false
   },
   {
-   "asset": "ZEC",
-   "name": "Zcash",
-   "source": "mover",
-   "lane": "crypto_movers",
+   "asset": "PENDLE",
+   "name": "Pendle",
+   "source": "accum",
+   "lane": "crypto_coils",
    "call": "watch",
    "direction": "LONG",
-   "price": 889.01,
-   "score": -5.7,
+   "price": 0.922083,
+   "score": -5.6,
    "components": {
-    "coil": -5.7,
+    "coil": -5.6,
     "momentum_chase": 4.0,
     "plan": -6.0,
     "psychology": 6.0,
@@ -828,10 +894,10 @@
     "memory": 0.0,
     "regime": -4.0
    },
-   "confidence_raw": 55.7,
-   "confidence_calibrated": 45.0,
+   "confidence_raw": 55.6,
+   "confidence_calibrated": 51.2,
    "calibration": {
-    "lane_win_pct": 30.9,
+    "lane_win_pct": 48.6,
     "bucket_actual_pct": 49.9,
     "bucket_n": 1075,
     "note": "raw shrunk toward graded lane/bucket reality"
@@ -846,9 +912,9 @@
    "card_plain": null,
    "coil_gate": {
     "alert": false,
-    "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
+    "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
    },
-   "reason_plain": "WATCH ZEC \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). not coiled (balance 0.214); washed out -13.05% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "reason_plain": "WATCH PENDLE \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.218); washed out -7.22% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
    "shadow_only": true,
    "alert": false
   },
@@ -1080,14 +1146,14 @@
   {
    "asset": "INJ",
    "name": "Injective",
-   "source": "watch",
+   "source": "accum",
    "lane": "crypto_coils",
    "call": "watch",
    "direction": "LONG",
-   "price": 4.56,
-   "score": -4.9,
+   "price": 4.57,
+   "score": -5.1,
    "components": {
-    "coil": -4.9,
+    "coil": -5.1,
     "momentum_chase": 4.0,
     "plan": -6.0,
     "psychology": 6.0,
@@ -1098,8 +1164,8 @@
     "memory": 0.0,
     "regime": -4.0
    },
-   "confidence_raw": 54.9,
-   "confidence_calibrated": 50.9,
+   "confidence_raw": 55.1,
+   "confidence_calibrated": 51.0,
    "calibration": {
     "lane_win_pct": 48.6,
     "bucket_actual_pct": 49.9,
@@ -1118,52 +1184,7 @@
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
    },
-   "reason_plain": "WATCH INJ \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.255); washed out -8.59% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
-   "shadow_only": true,
-   "alert": false
-  },
-  {
-   "asset": "M",
-   "name": "MemeCore",
-   "source": "mover",
-   "lane": "crypto_movers",
-   "call": "watch",
-   "direction": "LONG",
-   "price": 0.42853,
-   "score": -4.1,
-   "components": {
-    "coil": -5.1,
-    "momentum_chase": -14.0,
-    "plan": 8.0,
-    "psychology": 6.0,
-    "positioning": 0.0,
-    "insider": 0.0,
-    "deep_macro": 0.0,
-    "daily_learn_lane": 0.0,
-    "memory": 5.0,
-    "regime": -4.0
-   },
-   "confidence_raw": 54.1,
-   "confidence_calibrated": 44.5,
-   "calibration": {
-    "lane_win_pct": 30.9,
-    "bucket_actual_pct": 49.9,
-    "bucket_n": 1075,
-    "note": "raw shrunk toward graded lane/bucket reality"
-   },
-   "levels": {
-    "entry": 0.42853,
-    "target": 0.4798,
-    "stop": 0.413881,
-    "rr": 3.5,
-    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
-   },
-   "card_plain": null,
-   "coil_gate": {
-    "alert": false,
-    "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
-   },
-   "reason_plain": "WATCH M \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). not coiled (balance 0.246); already ran +30.24% 24h \u2014 chase, penalized; playbook levels, reward/risk 3.5; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "reason_plain": "WATCH INJ \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.244); washed out -9.01% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
    "shadow_only": true,
    "alert": false
   },
@@ -1213,6 +1234,51 @@
    "alert": false
   },
   {
+   "asset": "PENGU",
+   "name": "Pudgy Penguins",
+   "source": "accum",
+   "lane": "crypto_coils",
+   "call": "watch",
+   "direction": "LONG",
+   "price": 0.00337371,
+   "score": -3.7,
+   "components": {
+    "coil": -3.7,
+    "momentum_chase": 4.0,
+    "plan": -6.0,
+    "psychology": 6.0,
+    "positioning": 0.0,
+    "insider": 0.0,
+    "deep_macro": 0.0,
+    "daily_learn_lane": 0.0,
+    "memory": 0.0,
+    "regime": -4.0
+   },
+   "confidence_raw": 53.7,
+   "confidence_calibrated": 50.6,
+   "calibration": {
+    "lane_win_pct": 48.6,
+    "bucket_actual_pct": 49.9,
+    "bucket_n": 1075,
+    "note": "raw shrunk toward graded lane/bucket reality"
+   },
+   "levels": {
+    "entry": null,
+    "target": null,
+    "stop": null,
+    "rr": null,
+    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
+   },
+   "card_plain": null,
+   "coil_gate": {
+    "alert": false,
+    "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
+   },
+   "reason_plain": "WATCH PENGU \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.313); washed out -5.76% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "shadow_only": true,
+   "alert": false
+  },
+  {
    "asset": "CL",
    "name": "WTI Crude Oil",
    "source": "futures",
@@ -1258,24 +1324,24 @@
    "alert": false
   },
   {
-   "asset": "ENA",
-   "name": "Ethena",
-   "source": "watch",
+   "asset": "PUMP",
+   "name": "Pump.fun",
+   "source": "accum",
    "lane": "crypto_coils",
    "call": "watch",
    "direction": "LONG",
-   "price": 0.111133,
-   "score": -3.4,
+   "price": 0.00356646,
+   "score": 3.4,
    "components": {
-    "coil": -3.4,
-    "momentum_chase": 4.0,
-    "plan": -6.0,
+    "coil": -1.6,
+    "momentum_chase": 0.0,
+    "plan": 8.0,
     "psychology": 6.0,
     "positioning": 0.0,
     "insider": 0.0,
     "deep_macro": 0.0,
     "daily_learn_lane": 0.0,
-    "memory": 0.0,
+    "memory": -5.0,
     "regime": -4.0
    },
    "confidence_raw": 53.4,
@@ -1287,10 +1353,10 @@
     "note": "raw shrunk toward graded lane/bucket reality"
    },
    "levels": {
-    "entry": null,
-    "target": null,
-    "stop": null,
-    "rr": null,
+    "entry": 0.0035899,
+    "target": 0.00394889,
+    "stop": 0.00355738,
+    "rr": 11.04,
     "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
    "card_plain": null,
@@ -1298,52 +1364,52 @@
     "alert": false,
     "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
    },
-   "reason_plain": "WATCH ENA \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.33); washed out -9.55% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.",
+   "reason_plain": "WATCH PUMP \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.422); playbook levels, reward/risk 11.04; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.",
    "shadow_only": true,
    "alert": false
   },
   {
-   "asset": "PUMP",
-   "name": "Pump.fun",
-   "source": "accum",
-   "lane": "crypto_coils",
+   "asset": "PEPE",
+   "name": "Pepe",
+   "source": "swing_short",
+   "lane": "crypto_signals",
    "call": "watch",
-   "direction": "LONG",
-   "price": 0.00353495,
-   "score": 3.1,
+   "direction": "SHORT",
+   "price": 3.46e-06,
+   "score": 3.0,
    "components": {
-    "coil": -1.9,
+    "coil": 0.0,
     "momentum_chase": 0.0,
-    "plan": 8.0,
-    "psychology": 6.0,
+    "plan": 3.0,
+    "psychology": -6.0,
     "positioning": 0.0,
     "insider": 0.0,
     "deep_macro": 0.0,
     "daily_learn_lane": 0.0,
-    "memory": -5.0,
-    "regime": -4.0
+    "memory": 0.0,
+    "regime": 0.0
    },
-   "confidence_raw": 53.1,
-   "confidence_calibrated": 50.4,
+   "confidence_raw": 52.0,
+   "confidence_calibrated": 50.8,
    "calibration": {
-    "lane_win_pct": 48.6,
+    "lane_win_pct": 51.1,
     "bucket_actual_pct": 49.9,
     "bucket_n": 1075,
     "note": "raw shrunk toward graded lane/bucket reality"
    },
    "levels": {
-    "entry": 0.00355347,
-    "target": 0.00390881,
-    "stop": 0.00352147,
-    "rr": 11.1,
+    "entry": 3.46e-06,
+    "target": 2.9e-06,
+    "stop": 3.71e-06,
+    "rr": 2.24,
     "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
    },
    "card_plain": null,
    "coil_gate": {
     "alert": false,
-    "reason": "shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan)"
+    "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
    },
-   "reason_plain": "WATCH PUMP \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.407); playbook levels, reward/risk 11.1; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.",
+   "reason_plain": "WATCH PEPE \u2014 short read under bar or no levels \u2014 watch, do not chase down. no coil read; playbook levels, reward/risk 2.24; Fear & Greed 12 extreme fear \u2014 shorting into panic is late; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.",
    "shadow_only": true,
    "alert": false
   },
@@ -1573,51 +1639,6 @@
    "alert": false
   },
   {
-   "asset": "CAP",
-   "name": "Cap",
-   "source": "swing_short",
-   "lane": "crypto_signals",
-   "call": "watch",
-   "direction": "SHORT",
-   "price": 0.087042,
-   "score": 2.4,
-   "components": {
-    "coil": 0.0,
-    "momentum_chase": 0.0,
-    "plan": 3.6,
-    "psychology": -6.0,
-    "positioning": 0.0,
-    "insider": 0.0,
-    "deep_macro": 0.0,
-    "daily_learn_lane": 0.0,
-    "memory": 0.0,
-    "regime": 0.0
-   },
-   "confidence_raw": 52.7,
-   "confidence_calibrated": 51.0,
-   "calibration": {
-    "lane_win_pct": 51.1,
-    "bucket_actual_pct": 49.9,
-    "bucket_n": 1075,
-    "note": "raw shrunk toward graded lane/bucket reality"
-   },
-   "levels": {
-    "entry": 0.087042,
-    "target": 0.069796,
-    "stop": 0.094228,
-    "rr": 2.4,
-    "amount_basis": "Amount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean."
-   },
-   "card_plain": null,
-   "coil_gate": {
-    "alert": false,
-    "reason": "shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow)"
-   },
-   "reason_plain": "WATCH CAP \u2014 short read under bar or no levels \u2014 watch, do not chase down. no coil read; playbook levels, reward/risk 2.4; Fear & Greed 12 extreme fear \u2014 shorting into panic is late; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.",
-   "shadow_only": true,
-   "alert": false
-  },
-  {
    "asset": "KITE",
    "name": "Kite",
    "source": "swing_short",
@@ -1799,12 +1820,12 @@
   }
  ],
  "counts": {
-  "buy": 0,
+  "buy": 1,
   "sell": 0,
-  "watch": 39
+  "watch": 38
  },
  "memory": {
-  "assets_with_graded_history": 1324,
+  "assets_with_graded_history": 1325,
   "lanes": {
    "crypto_coils": {
     "decision": "shadow",
@@ -1863,8 +1884,8 @@
   }
  },
  "shadow_stats": {
-  "graded": 328,
-  "open": 172,
+  "graded": 327,
+  "open": 173,
   "decisive": 13,
   "wins": 1,
   "losses": 12,
@@ -1876,234 +1897,6 @@
   "promotion_note": "promotion needs 30+ decisive, >=55% wins, positive paper, and Nic approval \u2014 brain never gates or alerts until then"
  },
  "shadow_record": [
-  {
-   "id": "brain:AERO:watch:1798241001",
-   "kind": "brain",
-   "asset": "AERO",
-   "call": "watch",
-   "direction": "LONG",
-   "entry": 0.415046,
-   "target": null,
-   "stop": null,
-   "score": -7.6,
-   "confidence_calibrated": 54.6,
-   "ts_open": "2026-12-25T23:23:21.892835+00:00",
-   "status": "expired",
-   "last_price": 0.414908,
-   "seal": {
-    "v": 1,
-    "algo": "sha256",
-    "hash": "0cd6df5a94bd24bd2c7172123026a4bf67f05b6585adc18f7605c8c10d83b348",
-    "fields": {
-     "id": "brain:AERO:watch:1798241001",
-     "asset": "AERO",
-     "call": "watch",
-     "direction": "LONG",
-     "entry": 0.415046,
-     "target": null,
-     "stop": null,
-     "ts_open": "2026-12-25T23:23:21.892835+00:00",
-     "confidence_calibrated": 54.6
-    }
-   },
-   "outcome": "expire",
-   "exit_price": 0.40088,
-   "result_pct": -3.413,
-   "paper_usd": -34.13,
-   "direction_hold": null,
-   "days_held": 4.532,
-   "ts_close": "2026-12-30T12:08:45.003843+00:00"
-  },
-  {
-   "id": "brain:XPL:watch:1798241001",
-   "kind": "brain",
-   "asset": "XPL",
-   "call": "watch",
-   "direction": "LONG",
-   "entry": 0.02536199,
-   "target": null,
-   "stop": null,
-   "score": 10.2,
-   "confidence_calibrated": 60.1,
-   "ts_open": "2026-12-25T23:23:21.892835+00:00",
-   "status": "expired",
-   "last_price": 0.02405939,
-   "seal": {
-    "v": 1,
-    "algo": "sha256",
-    "hash": "6d8ea88437b608cbfa9009911c66e76f18a18cb38bfeb45cf4ee99f1b501baf2",
-    "fields": {
-     "id": "brain:XPL:watch:1798241001",
-     "asset": "XPL",
-     "call": "watch",
-     "direction": "LONG",
-     "entry": 0.02536199,
-     "target": null,
-     "stop": null,
-     "ts_open": "2026-12-25T23:23:21.892835+00:00",
-     "confidence_calibrated": 60.1
-    }
-   },
-   "outcome": "expire",
-   "exit_price": 0.023956,
-   "result_pct": -5.544,
-   "paper_usd": -55.44,
-   "direction_hold": null,
-   "days_held": 1.033,
-   "ts_close": "2026-12-27T00:11:02.742530+00:00"
-  },
-  {
-   "id": "brain:S:watch:1798241001",
-   "kind": "brain",
-   "asset": "S",
-   "call": "watch",
-   "direction": "LONG",
-   "entry": 0.02631194,
-   "target": null,
-   "stop": null,
-   "score": -5.5,
-   "confidence_calibrated": 54.0,
-   "ts_open": "2026-12-25T23:23:21.892835+00:00",
-   "status": "expired",
-   "last_price": 0.02613355,
-   "seal": {
-    "v": 1,
-    "algo": "sha256",
-    "hash": "3358baba47d6fa59a6dc8ed863fd2fb8b8aa540733acc5559bede3b13175545a",
-    "fields": {
-     "id": "brain:S:watch:1798241001",
-     "asset": "S",
-     "call": "watch",
-     "direction": "LONG",
-     "entry": 0.02631194,
-     "target": null,
-     "stop": null,
-     "ts_open": "2026-12-25T23:23:21.892835+00:00",
-     "confidence_calibrated": 54.0
-    }
-   },
-   "outcome": "expire",
-   "exit_price": 0.02613843,
-   "result_pct": -0.659,
-   "paper_usd": -6.59,
-   "direction_hold": null,
-   "days_held": 1.085,
-   "ts_close": "2026-12-27T01:25:55.847111+00:00"
-  },
-  {
-   "id": "brain:CRV:watch:1798241001",
-   "kind": "brain",
-   "asset": "CRV",
-   "call": "watch",
-   "direction": "LONG",
-   "entry": 0.137739,
-   "target": null,
-   "stop": null,
-   "score": -7.1,
-   "confidence_calibrated": 54.5,
-   "ts_open": "2026-12-25T23:23:21.892835+00:00",
-   "status": "expired",
-   "last_price": 0.13935,
-   "seal": {
-    "v": 1,
-    "algo": "sha256",
-    "hash": "4a6b687ee68fb0b404ee766a53c94a9393ed2b6642fffffbc4ae3f29e29bb0a1",
-    "fields": {
-     "id": "brain:CRV:watch:1798241001",
-     "asset": "CRV",
-     "call": "watch",
-     "direction": "LONG",
-     "entry": 0.137739,
-     "target": null,
-     "stop": null,
-     "ts_open": "2026-12-25T23:23:21.892835+00:00",
-     "confidence_calibrated": 54.5
-    }
-   },
-   "outcome": "expire",
-   "exit_price": 0.138592,
-   "result_pct": 0.619,
-   "paper_usd": 6.19,
-   "direction_hold": null,
-   "days_held": 1.033,
-   "ts_close": "2026-12-27T00:11:02.742530+00:00"
-  },
-  {
-   "id": "brain:PEPE:watch:1798241001",
-   "kind": "brain",
-   "asset": "PEPE",
-   "call": "watch",
-   "direction": "LONG",
-   "entry": 3.93e-06,
-   "target": null,
-   "stop": null,
-   "score": -5.3,
-   "confidence_calibrated": 53.9,
-   "ts_open": "2026-12-25T23:23:21.892835+00:00",
-   "status": "expired",
-   "last_price": 3.93e-06,
-   "seal": {
-    "v": 1,
-    "algo": "sha256",
-    "hash": "f023e6e8a851cff33e9ba30fd2959c928291cf775508a389669fed0517c7bf8a",
-    "fields": {
-     "id": "brain:PEPE:watch:1798241001",
-     "asset": "PEPE",
-     "call": "watch",
-     "direction": "LONG",
-     "entry": 3.93e-06,
-     "target": null,
-     "stop": null,
-     "ts_open": "2026-12-25T23:23:21.892835+00:00",
-     "confidence_calibrated": 53.9
-    }
-   },
-   "outcome": "expire",
-   "exit_price": 3.8e-06,
-   "result_pct": -3.308,
-   "paper_usd": -33.08,
-   "direction_hold": null,
-   "days_held": 1.353,
-   "ts_close": "2026-12-27T07:51:08.962744+00:00"
-  },
-  {
-   "id": "brain:ES:watch:1798241001",
-   "kind": "brain",
-   "asset": "ES",
-   "call": "watch",
-   "direction": "LONG",
-   "entry": 7499.75,
-   "target": 7528.33,
-   "stop": 7485.46,
-   "score": 6.3,
-   "confidence_calibrated": 47.2,
-   "ts_open": "2026-12-25T23:23:21.892835+00:00",
-   "status": "expired",
-   "last_price": 7494.25,
-   "seal": {
-    "v": 1,
-    "algo": "sha256",
-    "hash": "f19c59dac747b81c5bd37c2395a8887cb05738bb67294be81b54d21e8201b108",
-    "fields": {
-     "id": "brain:ES:watch:1798241001",
-     "asset": "ES",
-     "call": "watch",
-     "direction": "LONG",
-     "entry": 7499.75,
-     "target": 7528.33,
-     "stop": 7485.46,
-     "ts_open": "2026-12-25T23:23:21.892835+00:00",
-     "confidence_calibrated": 47.2
-    }
-   },
-   "outcome": "expire",
-   "exit_price": 7494.25,
-   "result_pct": -0.073,
-   "paper_usd": -0.73,
-   "direction_hold": null,
-   "days_held": 1.033,
-   "ts_close": "2026-12-27T00:11:02.742530+00:00"
-  },
   {
    "id": "brain:NQ:watch:1798241001",
    "kind": "brain",
@@ -9123,7 +8916,7 @@
    "score": -10.0,
    "confidence_calibrated": 58.8,
    "ts_open": "2026-12-28T21:09:16.395903+00:00",
-   "status": "open",
+   "status": "expired",
    "last_price": 0.172116,
    "seal": {
     "v": 1,
@@ -9140,7 +8933,14 @@
      "ts_open": "2026-12-28T21:09:16.395903+00:00",
      "confidence_calibrated": 58.8
     }
-   }
+   },
+   "outcome": "expire",
+   "exit_price": 0.164193,
+   "result_pct": -4.603,
+   "paper_usd": -46.03,
+   "direction_hold": null,
+   "days_held": 4.627,
+   "ts_close": "2027-01-02T12:11:32.520515+00:00"
   },
   {
    "id": "brain:CRO:watch:1798492156",
@@ -12676,7 +12476,7 @@
    "score": -7.1,
    "confidence_calibrated": 52.7,
    "ts_open": "2026-12-30T09:07:39.833998+00:00",
-   "status": "open",
+   "status": "expired",
    "last_price": 2.19,
    "seal": {
     "v": 1,
@@ -12693,7 +12493,14 @@
      "ts_open": "2026-12-30T09:07:39.833998+00:00",
      "confidence_calibrated": 52.7
     }
-   }
+   },
+   "outcome": "expire",
+   "exit_price": 1.93,
+   "result_pct": -8.095,
+   "paper_usd": -80.95,
+   "direction_hold": null,
+   "days_held": 3.128,
+   "ts_close": "2027-01-02T12:11:32.520515+00:00"
   },
   {
    "id": "brain:STABLE:watch:1798621659",
@@ -16134,7 +15941,7 @@
    "score": -6.3,
    "confidence_calibrated": 51.8,
    "ts_open": "2026-12-31T18:07:03.081858+00:00",
-   "status": "open",
+   "status": "expired",
    "last_price": 0.985624,
    "seal": {
     "v": 1,
@@ -16151,7 +15958,14 @@
      "ts_open": "2026-12-31T18:07:03.081858+00:00",
      "confidence_calibrated": 51.8
     }
-   }
+   },
+   "outcome": "expire",
+   "exit_price": 0.922083,
+   "result_pct": -5.023,
+   "paper_usd": -50.23,
+   "direction_hold": null,
+   "days_held": 1.753,
+   "ts_close": "2027-01-02T12:11:32.520515+00:00"
   },
   {
    "id": "brain:HTX:watch:1798740423",
@@ -17527,7 +17341,7 @@
    "score": 6.0,
    "confidence_calibrated": 50.9,
    "ts_open": "2027-01-01T09:04:36.653129+00:00",
-   "status": "open",
+   "status": "expired",
    "last_price": 1.56,
    "seal": {
     "v": 1,
@@ -17544,7 +17358,14 @@
      "ts_open": "2027-01-01T09:04:36.653129+00:00",
      "confidence_calibrated": 50.9
     }
-   }
+   },
+   "outcome": "expire",
+   "exit_price": 1.26,
+   "result_pct": -3.817,
+   "paper_usd": -38.17,
+   "direction_hold": null,
+   "days_held": 1.13,
+   "ts_close": "2027-01-02T12:11:32.520515+00:00"
   },
   {
    "id": "brain:M:watch:1798794276",
@@ -17634,7 +17455,7 @@
    "score": -6.5,
    "confidence_calibrated": 51.9,
    "ts_open": "2027-01-01T12:08:12.277522+00:00",
-   "status": "open",
+   "status": "expired",
    "last_price": 0.232729,
    "seal": {
     "v": 1,
@@ -17651,7 +17472,14 @@
      "ts_open": "2027-01-01T12:08:12.277522+00:00",
      "confidence_calibrated": 51.9
     }
-   }
+   },
+   "outcome": "expire",
+   "exit_price": 0.235407,
+   "result_pct": -10.839,
+   "paper_usd": -108.39,
+   "direction_hold": null,
+   "days_held": 1.002,
+   "ts_close": "2027-01-02T12:11:32.520515+00:00"
   },
   {
    "id": "brain:LDO:watch:1798805292",
@@ -18128,7 +17956,7 @@
    "confidence_calibrated": 50.6,
    "ts_open": "2027-01-01T18:08:27.556468+00:00",
    "status": "open",
-   "last_price": 0.00353495,
+   "last_price": 0.00356646,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -18283,7 +18111,7 @@
    "confidence_calibrated": 44.7,
    "ts_open": "2027-01-01T18:08:27.556468+00:00",
    "status": "open",
-   "last_price": 3.37,
+   "last_price": 3.39,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -18345,7 +18173,7 @@
    "confidence_calibrated": 57.7,
    "ts_open": "2027-01-01T21:11:01.790563+00:00",
    "status": "open",
-   "last_price": 0.00337728,
+   "last_price": 0.00337371,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -18569,7 +18397,7 @@
    "confidence_calibrated": 50.6,
    "ts_open": "2027-01-02T00:07:33.373079+00:00",
    "status": "open",
-   "last_price": 3.38e-06,
+   "last_price": 3.46e-06,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -18600,7 +18428,7 @@
    "confidence_calibrated": 49.7,
    "ts_open": "2027-01-02T00:07:33.373079+00:00",
    "status": "open",
-   "last_price": 0.068436,
+   "last_price": 0.068317,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -18631,7 +18459,7 @@
    "confidence_calibrated": 51.7,
    "ts_open": "2027-01-02T00:07:33.373079+00:00",
    "status": "open",
-   "last_price": 0.111133,
+   "last_price": 0.114185,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -18693,7 +18521,7 @@
    "confidence_calibrated": 50.5,
    "ts_open": "2027-01-02T00:07:33.373079+00:00",
    "status": "open",
-   "last_price": 0.061689,
+   "last_price": 0.059605,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -18941,7 +18769,7 @@
    "confidence_calibrated": 51.5,
    "ts_open": "2027-01-02T03:12:43.393894+00:00",
    "status": "open",
-   "last_price": 0.246423,
+   "last_price": 0.249246,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -19065,7 +18893,7 @@
    "confidence_calibrated": 50.6,
    "ts_open": "2027-01-02T03:12:43.393894+00:00",
    "status": "open",
-   "last_price": 0.107746,
+   "last_price": 0.108306,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -19344,7 +19172,7 @@
    "confidence_calibrated": 49.5,
    "ts_open": "2027-01-02T06:04:13.587488+00:00",
    "status": "open",
-   "last_price": 889.01,
+   "last_price": 913.81,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -19530,7 +19358,7 @@
    "confidence_calibrated": 51.0,
    "ts_open": "2027-01-02T09:06:21.647925+00:00",
    "status": "open",
-   "last_price": 0.087042,
+   "last_price": 0.089662,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -19561,7 +19389,7 @@
    "confidence_calibrated": 50.9,
    "ts_open": "2027-01-02T09:06:21.647925+00:00",
    "status": "open",
-   "last_price": 4.56,
+   "last_price": 4.57,
    "seal": {
     "v": 1,
     "algo": "sha256",
@@ -19671,7 +19499,193 @@
      "confidence_calibrated": 45.1
     }
    }
+  },
+  {
+   "id": "brain:CAP:buy:1798891892",
+   "kind": "brain",
+   "asset": "CAP",
+   "call": "buy",
+   "direction": "LONG",
+   "entry": 0.08999,
+   "target": 0.098989,
+   "stop": 0.087889,
+   "score": 24.5,
+   "confidence_calibrated": 54.2,
+   "ts_open": "2027-01-02T12:11:32.520515+00:00",
+   "status": "open",
+   "last_price": 0.089662,
+   "seal": {
+    "v": 1,
+    "algo": "sha256",
+    "hash": "83183ca2ef37922c4c1bee6e15dd64e51315e15ec5dde6413f4767f1850cb7de",
+    "fields": {
+     "id": "brain:CAP:buy:1798891892",
+     "asset": "CAP",
+     "call": "buy",
+     "direction": "LONG",
+     "entry": 0.08999,
+     "target": 0.098989,
+     "stop": 0.087889,
+     "ts_open": "2027-01-02T12:11:32.520515+00:00",
+     "confidence_calibrated": 54.2
+    }
+   }
+  },
+  {
+   "id": "brain:AR:watch:1798891892",
+   "kind": "brain",
+   "asset": "AR",
+   "call": "watch",
+   "direction": "LONG",
+   "entry": 1.93,
+   "target": null,
+   "stop": null,
+   "score": -6.0,
+   "confidence_calibrated": 51.3,
+   "ts_open": "2027-01-02T12:11:32.520515+00:00",
+   "status": "open",
+   "last_price": 1.93,
+   "seal": {
+    "v": 1,
+    "algo": "sha256",
+    "hash": "982e89ce36015d1c31bcc6546a6d6722276498b59339c20e112ba9da87e1f0c5",
+    "fields": {
+     "id": "brain:AR:watch:1798891892",
+     "asset": "AR",
+     "call": "watch",
+     "direction": "LONG",
+     "entry": 1.93,
+     "target": null,
+     "stop": null,
+     "ts_open": "2027-01-02T12:11:32.520515+00:00",
+     "confidence_calibrated": 51.3
+    }
+   }
+  },
+  {
+   "id": "brain:PENDLE:watch:1798891892",
+   "kind": "brain",
+   "asset": "PENDLE",
+   "call": "watch",
+   "direction": "LONG",
+   "entry": 0.922083,
+   "target": null,
+   "stop": null,
+   "score": -5.6,
+   "confidence_calibrated": 51.2,
+   "ts_open": "2027-01-02T12:11:32.520515+00:00",
+   "status": "open",
+   "last_price": 0.922083,
+   "seal": {
+    "v": 1,
+    "algo": "sha256",
+    "hash": "cfddedac6b34a342454fdac46149f7fda211b312ba7bd08a29ad2da61cdb25be",
+    "fields": {
+     "id": "brain:PENDLE:watch:1798891892",
+     "asset": "PENDLE",
+     "call": "watch",
+     "direction": "LONG",
+     "entry": 0.922083,
+     "target": null,
+     "stop": null,
+     "ts_open": "2027-01-02T12:11:32.520515+00:00",
+     "confidence_calibrated": 51.2
+    }
+   }
+  },
+  {
+   "id": "brain:FLUID:watch:1798891892",
+   "kind": "brain",
+   "asset": "FLUID",
+   "call": "watch",
+   "direction": "LONG",
+   "entry": 1.266,
+   "target": 1.3926,
+   "stop": 1.2423,
+   "score": 11.2,
+   "confidence_calibrated": 57.9,
+   "ts_open": "2027-01-02T12:11:32.520515+00:00",
+   "status": "open",
+   "last_price": 1.26,
+   "seal": {
+    "v": 1,
+    "algo": "sha256",
+    "hash": "9349b01c00641b3d6344ce3a584fa6f1d68e13ce24cfd1a85ae9d1e539ad9f54",
+    "fields": {
+     "id": "brain:FLUID:watch:1798891892",
+     "asset": "FLUID",
+     "call": "watch",
+     "direction": "LONG",
+     "entry": 1.266,
+     "target": 1.3926,
+     "stop": 1.2423,
+     "ts_open": "2027-01-02T12:11:32.520515+00:00",
+     "confidence_calibrated": 57.9
+    }
+   }
+  },
+  {
+   "id": "brain:TIA:watch:1798891892",
+   "kind": "brain",
+   "asset": "TIA",
+   "call": "watch",
+   "direction": "LONG",
+   "entry": 0.235407,
+   "target": null,
+   "stop": null,
+   "score": -6.0,
+   "confidence_calibrated": 45.1,
+   "ts_open": "2027-01-02T12:11:32.520515+00:00",
+   "status": "open",
+   "last_price": 0.235407,
+   "seal": {
+    "v": 1,
+    "algo": "sha256",
+    "hash": "455752f6e00f8daef3aa5ab0f251f3ba18331f1aafff153b29dad1a5a4e07578",
+    "fields": {
+     "id": "brain:TIA:watch:1798891892",
+     "asset": "TIA",
+     "call": "watch",
+     "direction": "LONG",
+     "entry": 0.235407,
+     "target": null,
+     "stop": null,
+     "ts_open": "2027-01-02T12:11:32.520515+00:00",
+     "confidence_calibrated": 45.1
+    }
+   }
+  },
+  {
+   "id": "brain:STX:watch:1798891892",
+   "kind": "brain",
+   "asset": "STX",
+   "call": "watch",
+   "direction": "LONG",
+   "entry": 0.164193,
+   "target": null,
+   "stop": null,
+   "score": -6.0,
+   "confidence_calibrated": 45.1,
+   "ts_open": "2027-01-02T12:11:32.520515+00:00",
+   "status": "open",
+   "last_price": 0.164193,
+   "seal": {
+    "v": 1,
+    "algo": "sha256",
+    "hash": "700156608e9a8aaa772e6e569c67fc573e0307807a94ad7c7a3e6c65034f8a65",
+    "fields": {
+     "id": "brain:STX:watch:1798891892",
+     "asset": "STX",
+     "call": "watch",
+     "direction": "LONG",
+     "entry": 0.164193,
+     "target": null,
+     "stop": null,
+     "ts_open": "2027-01-02T12:11:32.520515+00:00",
+     "confidence_calibrated": 45.1
+    }
+   }
   }
  ],
- "summary_plain": "Brain (shadow only) \u2014 0 buy / 0 sell / 39 watch. Fear & Greed 12, scare None/4, \ud83d\udd34 Conditions favor caution.\nWATCH BTW score +20.5 calibrated 40.7% (raw 70.5%)\n  entry None target None stop None \u2014 WATCH BTW \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). coiled (balance 0.744) \u2014 trap lane; washed out -17.11% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.\nWATCH MAGMA score +15.7 calibrated 51.4% (raw 65.7%)\n  entry 3.37 target 4.2496 stop 3.158 \u2014 WATCH MAGMA \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). coiled (balance 0.721) \u2014 trap lane; already ran +19.47% 24h \u2014 chase, penalized; playbook levels, reward/risk 4.15; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.\nWATCH GC score -12 calibrated 50.9% (raw 62.0%)\n  entry None target None stop None \u2014 WATCH GC \u2014 futures shadow until 30+ graded + Nic approval. no coil read; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; COT GOLD net +44.86% of OI (2026-12-28, weekly lagged).\nWATCH USO score +11.6 calibrated 52.3% (raw 56.8%)\n  entry 136.25 target 151.16 stop 130.04 \u2014 WATCH USO \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). no coil read; playbook levels, reward/risk 2.4; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.\nWATCH STRK score +10 calibrated 57.5% (raw 60.0%)\n  entry 0.0752 target 0.08272 stop 0.074193 \u2014 WATCH STRK \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.501); playbook levels, reward/risk 7.47; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.\nWATCH TIA score +9.1 calibrated 51.8% (raw 59.1%)\n  entry 0.233528 target 0.256881 stop 0.231804 \u2014 WATCH TIA \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.255); washed out -8.48% 24h \u2014 coil territory if it holds; playbook levels, reward/risk 13.55; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.\nWATCH BAN score +9 calibrated 52.2% (raw 56.5%)\n  entry 0.127153 target 0.173087 stop 0.111259 \u2014 WATCH BAN \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). no coil read; playbook levels, reward/risk 2.89; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.\nWATCH AVAX score -8.8 calibrated 52.1% (raw 58.8%)\n  entry None target None stop None \u2014 WATCH AVAX \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.262); no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.\nWATCH NQ score -7.9 calibrated 45.1% (raw 57.9%)\n  entry None target None stop None \u2014 WATCH NQ \u2014 futures shadow until 30+ graded + Nic approval. no coil read; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; COT NASDAQ MINI net +15.49% of OI (2026-12-28, weekly lagged).\nWATCH SKY score -6.6 calibrated 51.5% (raw 56.6%)\n  entry None target None stop None \u2014 WATCH SKY \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.372); no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.\nBrain shadow record: 13 decisive, win 7.7%, paper $-240.90, seals verified 500, mismatch 0. SHADOW ONLY \u2014 alert always False, never a buy gate. Coil gate remains the only alert lane. Promotion: 30+ decisive graded brain calls, >=55% wins, positive paper, Nic approval. Paper only."
+ "summary_plain": "Brain (shadow only) \u2014 1 buy / 0 sell / 38 watch. Fear & Greed 12, scare None/4, \ud83d\udd34 Conditions favor caution.\nBUY CAP score +24.5 calibrated 54.2% (raw 74.5%)\nBUY CAP \u2014 paper/shadow, Dec 11 playbook\nBuy at $0.08999\nStop $0.087889 (below normal wiggle; coil dead below stop)\nBank half at $0.098989\nRunner to $0.103488 \u2014 let it run, do not sell all at bank-half\nTrail stop: at $0.0944895 move stop to $0.08999 (breakeven); at $0.098989 move stop to $0.0944895 (bank half, trail runner); at $0.103488 move stop to $0.101387 (one risk-unit behind runner)\nOut by 2027-01-02 17:47 UTC (12:47 PM ET) \u2014 if neither bank-half nor stop hits, exit/expire; do not hold blind\nAmount: paper sizing \u2014 half free USDC rounded down to nearest $50, capped $250 (caution/PROTECT); none if free USDC under $100. 1 unit school; scale only when clean.\nWATCH MAGMA score +27.4 calibrated 40.7% (raw 77.4%)\n  entry 3.39 target 4.1912 stop 3.1872 \u2014 WATCH MAGMA \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). coiled (balance 0.802) \u2014 trap lane; moved +13.62% 24h \u2014 late, small penalty; playbook levels, reward/risk 3.95; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.\nWATCH BTW score +21.5 calibrated 40.7% (raw 71.5%)\n  entry None target None stop None \u2014 WATCH BTW \u2014 shadow-only \u2014 signal never alerts BUY (coil-first: alert before the move, grade the chase in shadow). coiled (balance 0.775) \u2014 trap lane; washed out -13.35% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.\nWATCH GC score -12 calibrated 50.9% (raw 62.0%)\n  entry None target None stop None \u2014 WATCH GC \u2014 futures shadow until 30+ graded + Nic approval. no coil read; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; COT GOLD net +44.86% of OI (2026-12-28, weekly lagged).\nWATCH USO score +11.6 calibrated 52.3% (raw 56.8%)\n  entry 136.25 target 151.16 stop 130.04 \u2014 WATCH USO \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). no coil read; playbook levels, reward/risk 2.4; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.\nWATCH FLUID score +11.2 calibrated 57.9% (raw 61.2%)\n  entry 1.266 target 1.3926 stop 1.2423 \u2014 WATCH FLUID \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.358); washed out -5.76% 24h \u2014 coil territory if it holds; playbook levels, reward/risk 5.34; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.\nWATCH BAN score +9 calibrated 52.2% (raw 56.5%)\n  entry 0.127153 target 0.173087 stop 0.111259 \u2014 WATCH BAN \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). no coil read; playbook levels, reward/risk 2.89; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; deep sources: no COT/macro read for this asset \u2014 scores 0.\nWATCH NQ score -7.9 calibrated 45.1% (raw 57.9%)\n  entry None target None stop None \u2014 WATCH NQ \u2014 futures shadow until 30+ graded + Nic approval. no coil read; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0; COT NASDAQ MINI net +15.49% of OI (2026-12-28, weekly lagged).\nWATCH AR score -6 calibrated 51.3% (raw 56.0%)\n  entry None target None stop None \u2014 WATCH AR \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.195); washed out -6.13% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.\nWATCH WIF score -6 calibrated 51.3% (raw 56.0%)\n  entry None target None stop None \u2014 WATCH WIF \u2014 shadow-only \u2014 no coil/trap context (need coiled, balance>=0.70, or coil_plan). not coiled (balance 0.191); washed out -7.83% 24h \u2014 coil territory if it holds; no complete playbook levels; Fear & Greed 12 extreme fear \u2014 contrarian tailwind for coils; positioning neutral/missing \u2014 scores 0.\nBrain shadow record: 13 decisive, win 7.7%, paper $-240.90, seals verified 500, mismatch 0. SHADOW ONLY \u2014 alert always False, never a buy gate. Coil gate remains the only alert lane. Promotion: 30+ decisive graded brain calls, >=55% wins, positive paper, Nic approval. Paper only."
 }
